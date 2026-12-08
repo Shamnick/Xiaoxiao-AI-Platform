@@ -26,7 +26,7 @@ import {
 
 const defaultSiteSettings: SiteSettings = {
   Notice: '',
-  SystemName: 'New API',
+  SystemName: '小小科技 AI 平台',
   Logo: '',
   Footer: '',
   About: '',

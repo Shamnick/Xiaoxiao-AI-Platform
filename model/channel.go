@@ -749,7 +749,7 @@ const pluginRefreshLockSpace = 0x6e617069
 func WithPluginCredentialRefreshLock(ctx context.Context, channelID int, refresh func() error) error {
 	switch {
 	case common.UsingMainDatabase(common.DatabaseTypeMySQL):
-		name := fmt.Sprintf("new-api:plugin-refresh:%d", channelID)
+		name := fmt.Sprintf("xx-ai:plugin-refresh:%d", channelID)
 		wait := 0
 		if deadline, ok := ctx.Deadline(); ok {
 			wait = max(int(time.Until(deadline)/time.Second), 0)

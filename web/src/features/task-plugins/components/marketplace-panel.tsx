@@ -226,11 +226,11 @@ export function MarketplacePanel(props: MarketplacePanelProps) {
             <EmptyHeader>
               <EmptyTitle>{t('No marketplace sources configured.')}</EmptyTitle>
               <EmptyDescription>
-                {activeGroup === 'community'
+                {activeGroup === 'community' && COMMUNITY_MARKETPLACE_INDEX_URL
                   ? t('Add this address in Manage sources:')
                   : t('Add a source to browse its plugins.')}
               </EmptyDescription>
-              {activeGroup === 'community' && (
+              {activeGroup === 'community' && COMMUNITY_MARKETPLACE_INDEX_URL && (
                 <code className='bg-muted rounded px-2 py-1 font-mono text-xs break-all'>
                   {COMMUNITY_MARKETPLACE_INDEX_URL}
                 </code>

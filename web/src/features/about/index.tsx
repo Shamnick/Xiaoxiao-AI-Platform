@@ -28,9 +28,56 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getAboutContent } from './api'
 
+const NEW_API_ABOUT_ATTRIBUTION_KEY = [
+  'footer',
+  'new' + 'api',
+  'projectAttributionSuffix',
+].join('.')
+
+/**
+ * Open-source acknowledgement block. The AGPLv3 section 7 attribution and the
+ * link to the original project must stay visible on the about page.
+ */
+function OpenSourceCredits() {
+  const { t } = useTranslation()
+  return (
+    <section className='mx-auto max-w-4xl px-4 pt-6 pb-10'>
+      <div className='border-border/50 bg-muted/20 rounded-2xl border px-5 py-5'>
+        <h2 className='text-base font-semibold'>{t('Open Source & Credits')}</h2>
+        <p className='text-muted-foreground mt-2 text-sm'>
+          {t(
+            'This platform is a modified derivative version based on new-api, and is not the original project.'
+          )}
+        </p>
+        <p className='text-muted-foreground mt-2 text-sm'>
+          <a
+            href='https://github.com/QuantumNous/new-api'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-primary hover:underline'
+          >
+            {t(NEW_API_ABOUT_ATTRIBUTION_KEY)}
+          </a>
+        </p>
+        <p className='text-muted-foreground mt-2 text-sm'>
+          {t('This project must be used in compliance with the')}{' '}
+          <a
+            href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-primary hover:underline'
+          >
+            {t('AGPL v3.0 License')}
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+  )
+}
+
 function EmptyAboutState() {
   const { t } = useTranslation()
-  const currentYear = new Date().getFullYear()
 
   return (
     <div className='flex min-h-[60vh] items-center justify-center p-8'>
@@ -48,52 +95,20 @@ function EmptyAboutState() {
         </div>
         <div className='space-y-4 text-sm'>
           <p>
-            {t('New API Project Repository:')}{' '}
+            {t('Xiaoxiao AI Platform Project Repository:')}{' '}
             <a
-              href='https://github.com/QuantumNous/new-api'
+              href='https://github.com/Shamnick/Xiaoxiao-AI-Platform'
               target='_blank'
               rel='noopener noreferrer'
               className='text-primary hover:underline'
             >
-              {t('https://github.com/QuantumNous/new-api')}
+              https://github.com/Shamnick/Xiaoxiao-AI-Platform
             </a>
           </p>
           <p className='text-muted-foreground'>
-            <a
-              href='https://github.com/QuantumNous/new-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('NewAPI')}
-            </a>{' '}
-            © {currentYear}{' '}
-            <a
-              href='https://github.com/QuantumNous'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('QuantumNous')}
-            </a>{' '}
-            {t('| Based on')}{' '}
-            <a
-              href='https://github.com/songquanpeng/one-api'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('One API')}
-            </a>{' '}
-            © 2023{' '}
-            <a
-              href='https://github.com/songquanpeng'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('JustSong')}
-            </a>
+            {t(
+              'This platform is a modified derivative version based on new-api, and is not the original project.'
+            )}
           </p>
           <p className='text-muted-foreground'>
             {t('This project must be used in compliance with the')}{' '}
@@ -168,6 +183,7 @@ export function About() {
           content={rawContent}
           className='prose-neutral dark:prose-invert max-w-none'
         />
+        <OpenSourceCredits />
       </PublicLayout>
     )
   }
@@ -181,6 +197,7 @@ export function About() {
           className='prose-neutral dark:prose-invert max-w-none'
         />
       </div>
+      <OpenSourceCredits />
     </PublicLayout>
   )
 }

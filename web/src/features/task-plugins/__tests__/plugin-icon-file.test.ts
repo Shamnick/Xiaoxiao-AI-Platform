@@ -158,7 +158,7 @@ describe('fetchPluginIconDataUri for files named by their digest', () => {
   const pngBytes = new Uint8Array([
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0,
   ])
-  const url = `https://www.newapi.ai/api/v1/community/files/${'a'.repeat(64)}`
+  const url = `https://xx-ai.example/api/v1/community/files/${'a'.repeat(64)}`
   const respond = (body: BodyInit) => async () =>
     new Response(body, {
       status: 200,

@@ -28,7 +28,7 @@ vi.mock('@/lib/lobe-icon', () => ({
 }))
 
 const INDEX_URL =
-  'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json'
+  'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json'
 
 function plugin(overrides?: Partial<MarketplacePlugin>): MarketplacePlugin {
   return {
@@ -39,7 +39,7 @@ function plugin(overrides?: Partial<MarketplacePlugin>): MarketplacePlugin {
     versions: [
       { version: '1.0.1', path: 'plugins/tasks/incho/1.0.1/plugin.js' },
     ],
-    iconFile: { path: 'plugins/tasks/incho/icon.svg' },
+    iconFile: { path: 'tasks/incho/icon.svg' },
     ...overrides,
   }
 }
@@ -85,7 +85,7 @@ describe('marketplace card logo', () => {
       )
     })
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/plugins/tasks/incho/icon.svg',
+      'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/tasks/incho/icon.svg',
       expect.anything()
     )
   })

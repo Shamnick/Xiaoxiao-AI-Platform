@@ -427,7 +427,7 @@ func TestStaticKeysKeepTheirBehavior(t *testing.T) {
 
 	gateway := upstream.sent(t, "/tasks/up-60")
 	assert.Equal(t, "Bearer sk-static", gateway.Header.Get("X-Seen-Auth"))
-	assert.Empty(t, gateway.Header.Get("X-Signature"), "a New API channel is another gateway, never signed")
+	assert.Empty(t, gateway.Header.Get("X-Signature"), "an upstream gateway channel is another gateway, never signed")
 	assert.NotContains(t, gateway.RawQuery, "signed")
 }
 

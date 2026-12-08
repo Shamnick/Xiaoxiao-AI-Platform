@@ -27,7 +27,7 @@ export const meta = {
                 conditions: [{ path: "model", mode: "prefix", value: "gpt-" }],
               },
               { path: "metadata", mode: "delete" },
-              { path: "X-Request-Source", mode: "set_header", value: "new-api" },
+              { path: "X-Request-Source", mode: "set_header", value: "xx-ai" },
             ],
           },
         ],

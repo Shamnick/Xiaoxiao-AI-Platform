@@ -373,9 +373,9 @@ func TestParamOverridePlugin(t *testing.T) {
 		},
 		{
 			name:     "header change",
-			override: `{"operations": [{"path": "X-Request-Source", "mode": "set_header", "value": "new-api"}]}`,
+			override: `{"operations": [{"path": "X-Request-Source", "mode": "set_header", "value": "xx-ai"}]}`,
 			body:     body,
-			header:   map[string]string{"X-Request-Source": "new-api"},
+			header:   map[string]string{"X-Request-Source": "xx-ai"},
 		},
 	}
 	for _, tc := range cases {

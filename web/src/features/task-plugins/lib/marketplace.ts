@@ -450,13 +450,14 @@ export function indexHasIntegrityHashes(index: MarketplaceIndex): boolean {
 }
 
 export const DEFAULT_MARKETPLACE_INDEX_URL =
-  'https://www.newapi.ai/api/v1/plugins/index.json'
+  'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json'
 
 export const GITHUB_MARKETPLACE_INDEX_URL =
-  'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json'
+  'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json'
 
-export const COMMUNITY_MARKETPLACE_INDEX_URL =
-  'https://www.newapi.ai/api/v1/community/index.json'
+// Community source is disabled by default. Administrators can still add their
+// own community index through Manage sources.
+export const COMMUNITY_MARKETPLACE_INDEX_URL = ''
 
 export type MarketplaceSourceKind = 'official' | 'community' | 'third_party'
 
@@ -473,7 +474,10 @@ export function marketplaceSourceKind(indexUrl: string): MarketplaceSourceKind {
   ) {
     return 'official'
   }
-  if (normalized === COMMUNITY_MARKETPLACE_INDEX_URL) return 'community'
+  // An unconfigured community source must never classify a blank address as
+  // community, otherwise an empty URL would be fetched as an index.
+  if (COMMUNITY_MARKETPLACE_INDEX_URL && normalized === COMMUNITY_MARKETPLACE_INDEX_URL)
+    return 'community'
   return 'third_party'
 }
 
@@ -502,6 +506,7 @@ export async function fetchMarketplaceIndex(
 export async function resolveCommunityPlugin(
   code: string
 ): Promise<MarketplacePlugin | null> {
+  if (!COMMUNITY_MARKETPLACE_INDEX_URL) return null
   const url = new URL('resolve', COMMUNITY_MARKETPLACE_INDEX_URL)
   url.searchParams.set('code', code.trim())
   const response = await fetchFromPluginSite(url, { cache: 'no-cache' })

@@ -1,365 +1,307 @@
 <div align="center">
 
-![new-api](/web/public/logo.png)
+# Xiaoxiao AI Platform
 
-# New API
-
-**An AI gateway for models, applications, and agents**
+**小小科技 AI 平台 · Enterprise-grade OpenAI-compatible AI gateway**
 
 <p align="center">
-  <a href="./README.zh_CN.md">简体中文</a> |
-  <a href="./README.zh_TW.md">繁體中文</a> |
-  <strong>English</strong> |
-  <a href="./README.fr.md">Français</a> |
-  <a href="./README.ja.md">日本語</a>
+  <a href="./README.md">简体中文</a> |
+  <strong>English</strong>
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Calcium-Ion/new-api/main/LICENSE">
-    <img src="https://img.shields.io/github/license/Calcium-Ion/new-api?color=brightgreen" alt="license">
-  </a>
-  <a href="https://github.com/Calcium-Ion/new-api/releases/latest">
-    <img src="https://img.shields.io/github/v/release/Calcium-Ion/new-api?color=brightgreen&include_prereleases" alt="release">
-  </a>
-  <a href="https://github.com/users/Calcium-Ion/packages/container/package/new-api">
-    <img src="https://img.shields.io/badge/docker-ghcr.io-blue" alt="docker">
-  </a>
-  <a href="https://hub.docker.com/r/CalciumIon/new-api">
-    <img src="https://img.shields.io/badge/docker-dockerHub-blue" alt="docker">
-  </a>
-  <a href="https://atomgit.com/QuantumNous/new-api" target="_blank">
-    <img alt="AtomGit G-Star" src="https://atomgit.com/QuantumNous/new-api/star/badge.svg"/>
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/20180" target="_blank">
-    <img src="https://trendshift.io/api/badge/repositories/20180" alt="QuantumNous%2Fnew-api | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/>
-  </a>
-  <br>
-  <a href="https://hellogithub.com/repository/QuantumNous/new-api" target="_blank">
-    <img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=539ac4217e69431684ad4a0bab768811&claim_uid=tbFPfKIDHpc4TzR" alt="Featured｜HelloGitHub" style="width: 250px; height: 54px;" width="250" height="54" />
-  </a>
-  <a href="https://atomgit.com/QuantumNous/new-api" target="_blank">
-    <img alt="AtomGit G-Star" src="https://atomgit.com/QuantumNous/new-api/star/new_badge.svg" width="250" height="55" />
-  </a>
-</p>
-
-<p align="center">
-  <a href="#screenshots">Screenshots</a> •
-  <a href="#capabilities">Capabilities</a> •
-  <a href="#quick-start">Quick start</a> •
-  <a href="#deployment">Deployment</a> •
-  <a href="#development">Development</a> •
-  <a href="#documentation">Documentation</a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPLv3-brightgreen" alt="license"></a>
+  <img src="https://img.shields.io/badge/version-v1.0.0-blue" alt="version">
+  <img src="https://img.shields.io/badge/image-ghcr.io%2Fshamnick%2Fxiaoxiao--ai--platform-2496ED" alt="image">
 </p>
 
 </div>
 
 ---
 
-## 📝 Project Description
+## Derivative notice
 
-New API is a self-hosted AI gateway for applications, agents, and teams. Connect upstream model services, expose a consistent API to your clients, and manage routing, access, usage, and costs in one place.
+> **This project is a modified derivative of [new-api](https://github.com/QuantumNous/new-api) (AGPLv3).** This repository is not the original project and has no official affiliation with or endorsement from it.
+>
+> **Frontend design and development by New API contributors.** This repository preserves that attribution, together with a visible link to the original project <https://github.com/QuantumNous/new-api>, in the footer and the About page of the user interface.
+>
+> **This repository keeps the engineering conventions from the upstream `AGENTS.md` and adapts them to this project.**
+>
+> Full attribution, license terms and modification notes are in [NOTICE](./NOTICE), [LICENSE](./LICENSE) and [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md).
 
-Use it to share authorized model access across a team, switch providers without configuring every client again, or operate a private multi-model service with a web console. Upstreams include OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Vertex AI, DeepSeek, Qwen, and other compatible services.
+---
 
-> [!NOTE]
-> This is an open-source project developed based on [One API](https://github.com/songquanpeng/one-api)
+## What it is
 
-<!-- -->
+Xiaoxiao AI Platform is a self-hosted AI gateway. It puts many upstream model services (OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Vertex AI, DeepSeek, Qwen and 40+ channel types in total) behind one consistent API, and manages channels, routing, users, tokens, quota and usage from a single console.
+
+Typical uses:
+
+- Share authorized model access across a team; clients only change the base URL and key
+- Switch upstream providers without reconfiguring every client
+- Run a private multi-model service with a web console and usage auditing
 
 > [!IMPORTANT]
-> - This project is intended solely for lawful and authorized AI API gateway, organization-level authentication, multi-model management, usage analytics, cost accounting, and private deployment scenarios.
-> - Users must lawfully obtain upstream API keys, accounts, model services, and interface permissions, and must comply with upstream terms of service and applicable laws and regulations.
-> - Users should ensure their use complies with upstream terms of service and applicable laws and regulations.
-> - When providing generative AI services to the public, users should comply with applicable regulatory requirements and fulfill all filing, licensing, content safety, real-name verification, log retention, tax, and upstream authorization obligations required by their jurisdiction.
+> This project is intended only for lawful, authorized AI API gateway, organization-level authentication, multi-model management, usage analytics and cost accounting scenarios. You must obtain upstream API keys and interface permissions lawfully and comply with upstream terms of service and applicable law. If you offer generative AI services to the public, you are responsible for the required filing, licensing, content safety, real-name verification, log retention and tax obligations in your jurisdiction.
 
-<!-- -->
+## Features
 
-> [!WARNING]
-> When operating this project as a public generative AI service or API resale service, users should first complete all required filing, licensing, content safety, real-name verification, log retention, tax, payment, and upstream authorization obligations.
+### Gateway
 
----
+- One entry point: OpenAI Chat Completions / Responses, Anthropic Messages and Gemini `generateContent` protocols are converted between each other; request, response and streaming conversion lives in `relaykit/`
+- 40+ upstream channel types covering major international and domestic model services
+- Streaming responses, tool calls, reasoning content and multimodal inputs where the channel and upstream model support them
+- WebSocket Realtime and Responses channels (requires a compatible upstream and channel configuration)
+- Asynchronous tasks: image, video and other long-running APIs can be extended with JavaScript task plugins, including task status and artifact retrieval
 
-<a id="screenshots"></a>
+### Billing and quota
 
-## Screenshots
+- User quota, token quota, subscriptions and top-ups (Stripe / Creem / Waffo payment configurations)
+- Per-model and per-group prices and ratios; cache accounting and expression-based tiered pricing
+- Pre-consume plus settlement/refund chain; quota conversion is centralized in `common/quota_math.go` to avoid overflow and negative charges
+- Consumption logs, quota reminders and usage export
 
-Accounts, channels, plugin installation states, usage, prices, and costs shown below are simulated data. The marketplace displays the official plugin catalog. Click an image to view it at full size.
+### Channels and routing
 
-| Usage dashboard | Plugin marketplace |
-| --- | --- |
-| [![Usage dashboard with simulated requests, costs, and performance metrics](assets/screenshots/dashboard.en.jpg)](assets/screenshots/dashboard.en.jpg) | [![Official plugin marketplace with simulated installation status](assets/screenshots/plugin-marketplace.en.jpg)](assets/screenshots/plugin-marketplace.en.jpg) |
-| **Model square** | **Usage logs** |
-| [![Model square with simulated model pricing and availability](assets/screenshots/models.en.jpg)](assets/screenshots/models.en.jpg) | [![Usage logs with simulated tokens, costs, and response times](assets/screenshots/usage-logs.en.jpg)](assets/screenshots/usage-logs.en.jpg) |
+- Channel priority, weight, retries, channel affinity and multi-key rotation
+- Model mapping and redirection, group authorization (user group ↔ channel group)
+- Channel tests, automatic disable/enable and model request rate limiting
 
----
+### Users and tokens
 
-## 🤝 Trusted Partners
+- Users, groups and fine-grained permissions (Casbin authorization in `service/authz/`)
+- API tokens and personal access tokens: expiry, quota cap, model allowlist and group restrictions
+- Sign-in options: password, GitHub / LinuxDO / Telegram / Discord / generic OIDC / WeChat auth; WebAuthn (passkeys), TOTP two-factor; session management and login session limits
 
-<p align="center">
-  <em>No particular order</em>
-</p>
+### Operations console
 
-<p align="center">
-  <a href="https://www.cherry-ai.com/" target="_blank">
-    <img src="./docs/images/cherry-studio.png" alt="Cherry Studio" height="80" />
-  </a>
-  <a href="https://bda.pku.edu.cn/" target="_blank">
-    <img src="./docs/images/pku.png" alt="Peking University" height="80" />
-  </a>
-  <a href="https://www.aliyun.com/" target="_blank">
-    <img src="./docs/images/aliyun.png" alt="Alibaba Cloud" height="80" />
-  </a>
-  <a href="https://io.net/" target="_blank">
-    <img src="./docs/images/io-net.png" alt="IO.NET" height="80" />
-  </a>
-</p>
+- One console for channels, models, prices, users, tokens, logs and auditing
+- Dashboard statistics, model square and an online playground
+- Interface languages: English, Simplified Chinese, Traditional Chinese, French, Japanese, Russian, Vietnamese; backend messages returned to AI clients, emails and notifications support en / zh-CN / zh-TW
 
----
+### Site capabilities
 
-## 🙏 Special Thanks
+- First-run setup wizard that creates the administrator
+- Registration switch, email verification, email domain and alias restrictions, Turnstile checks
+- Self-use mode, demo site mode, announcements and About page content
+- A dark (xx-tech) and a light theme
 
-<p align="center">
-  <a href="https://www.jetbrains.com/?from=new-api" target="_blank">
-    <img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.png" alt="JetBrains Logo" width="120" />
-  </a>
-</p>
+## Architecture
 
-<p align="center">
-  <strong>Thanks to <a href="https://www.jetbrains.com/?from=new-api">JetBrains</a> for providing free open-source development license for this project</strong>
-</p>
+A single Go binary with an embedded frontend:
 
----
+- **Entry**: `main.go` embeds the frontend build through `//go:embed web/dist`, so no separate static server is needed at runtime
+- **`router/` + `middleware/` + `controller/`**: HTTP routes, auth / rate-limit / distribution middleware, management and relay handlers
+- **`relay/`**: upstream channel adaptors and request routing; `relaykit/` is an independent Go module for protocol DTOs and conversions between the four text protocols
+- **`service/` + `model/`**: business logic and the data layer (GORM); `model/` keeps SQLite / MySQL / PostgreSQL compatibility and migrations
+- **`setting/`**: runtime configuration for system, billing, ratios, rate limits, console and task plugins
+- **`tokenkit/` / `pluginkit/` / `plugins/`**: independent token-counting module, the plugin API v1 contract and JavaScript task plugins (executed by moejs; `plugins/tasks/` is embedded with `//go:embed`)
+- **Cache and storage**: optional Redis (shared rate limits and cache) plus in-memory cache; SQLite / MySQL / PostgreSQL for the primary database, and an optionally separate log database that also supports ClickHouse
 
-<a id="capabilities"></a>
+## Directory layout
 
-## Capabilities
-
-| Area | What you can do |
-| --- | --- |
-| Model access | Use OpenAI Chat Completions, Responses, Anthropic Messages, and Gemini APIs; stream responses and use tools, reasoning, and multimodal inputs where supported |
-| Routing | Configure model mappings, channel priorities and weights, retries, channel affinity, and multiple upstream keys |
-| Usage and costs | Manage quotas, subscriptions, usage logs, cache accounting, and expression-based pricing for different usage tiers |
-| Access control | Manage users, groups, fine-grained permissions, and API key restrictions; use OAuth/OIDC, passkeys, two-factor authentication, and login session management |
-| Asynchronous tasks | Extend image, video, and other task APIs with JavaScript plugins, including task status and output retrieval |
-| Web console | Configure channels and models, inspect usage and audit logs, and try models in the playground; available in English, Simplified Chinese, Traditional Chinese, French, Japanese, Russian, and Vietnamese |
-
-### Protocols and endpoints
-
-| Interface | Common endpoints |
-| --- | --- |
-| OpenAI Chat / Responses | `POST /v1/chat/completions`, `POST /v1/responses` |
-| Anthropic Messages | `POST /v1/messages` |
-| Gemini | `POST /v1beta/models/{model}:generateContent`, `POST /v1beta/models/{model}:streamGenerateContent` |
-| Realtime / Responses WebSocket | `GET /v1/realtime`, `GET /v1/responses` (WebSocket upgrade) |
-| Images / audio | `/v1/images/generations`, `/v1/images/edits`, `/v1/audio/speech`, `/v1/audio/transcriptions`, `/v1/audio/translations` |
-| Embeddings / rerank | `POST /v1/embeddings`, `POST /v1/rerank` |
-| Task plugins | `POST /v1/tasks/{pluginKey}`, `GET /v1/tasks/{taskId}`, plus routes declared by each plugin |
-
-[RelayKit](./relaykit/README.md) provides request, response, and streaming conversion between the four text protocols. Available features depend on the channel, upstream model, and conversion path; protocol-specific tools and fields may not map exactly. WebSocket support also requires a compatible upstream and channel configuration.
-
-This README describes the current source tree. Check the release notes for the version you deploy.
-
-<a id="quick-start"></a>
+```
+.
+├── main.go                 # entry point, embeds web/dist
+├── router/                 # route registration (relay / api / plugin / task / video)
+├── middleware/             # auth, rate limit, distribution, stats
+├── controller/             # request handlers
+├── service/                # business logic (incl. authz/, billing settlement)
+├── model/                  # data layer and migrations
+├── relay/                  # upstream channel adaptors and relay logic
+├── relaykit/               # independent module: protocol DTOs and conversions
+├── tokenkit/               # independent module: token counting and estimation
+├── pluginkit/              # independent module: plugin API v1 contract and moejs runtime
+├── plugins/tasks/          # JavaScript task plugins (go:embed)
+├── setting/                # runtime configuration
+├── common/ dto/ constant/ types/ logger/ i18n/ oauth/ pkg/
+├── web/                    # React frontend (bun + rsbuild)
+├── bin/                    # build output and migration scripts
+├── tools/smoke/            # end-to-end gateway smoke test
+├── tools/brand-scan.sh     # brand residue scan
+├── Dockerfile / Dockerfile.dev / docker-compose*.yml / makefile
+└── xiaoxiao-ai.service     # example systemd unit
+```
 
 ## Quick start
 
-### Try locally with Docker
+### Docker Compose (recommended)
 
-This starts a single instance with SQLite and binds it to localhost:
-
-```bash
-mkdir -p data
-docker run --name new-api -d --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -e TZ=Asia/Shanghai \
-  -v "$(pwd)/data:/data" \
-  calciumion/new-api:latest
-```
-
-Open [http://localhost:3000](http://localhost:3000) and complete the setup wizard to create the administrator account. The `data` directory persists the SQLite database across container replacements.
-
-### Make your first request
-
-1. Add a channel with your upstream API key, available models, and group assignment; run a channel test.
-2. Configure model pricing and ensure the user has quota or a valid subscription.
-3. Create an API key in the console with access to the same group and models.
-4. Set your client's base URL to `http://localhost:3000/v1` for OpenAI-compatible clients and use the **New API-issued key**.
-
-Set `NEW_API_KEY` in your shell to that key. List the models accessible to it:
+The bundled [docker-compose.yml](./docker-compose.yml) starts the **gateway + PostgreSQL + Redis** by default and keeps example configurations for MySQL and a separate ClickHouse log database.
 
 ```bash
-curl --fail-with-body http://localhost:3000/v1/models \
-  -H "Authorization: Bearer ${NEW_API_KEY}"
+git clone https://github.com/Shamnick/Xiaoxiao-AI-Platform.git
+cd Xiaoxiao-AI-Platform
 ```
 
-Then call Responses, replacing `your-enabled-model` with an enabled model that supports this interface:
-
-```bash
-curl --fail-with-body http://localhost:3000/v1/responses \
-  -H "Authorization: Bearer ${NEW_API_KEY}" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"your-enabled-model","input":"Hello!"}'
-```
-
-<a id="deployment"></a>
-
-## Deployment
-
-### Docker Compose
-
-The repository's [Compose configuration](./docker-compose.yml) starts **New API + PostgreSQL + Redis** by default. It also contains examples for MySQL and a separate ClickHouse log database.
-
-```bash
-git clone https://github.com/QuantumNous/new-api.git
-cd new-api
-```
-
-Before starting, edit `docker-compose.yml`: replace the database and Redis example passwords in both the services and connection strings, and set a persistent random `SESSION_SECRET` (generate one with `openssl rand -hex 32`). For an HTTPS console, configure `SESSION_COOKIE_SECURE=true` and `SESSION_COOKIE_TRUSTED_URL` with its exact public HTTPS origin.
+Before starting, replace the example database and Redis passwords in `docker-compose.yml` and set a persistent random `SESSION_SECRET` (`openssl rand -hex 32`). For an HTTPS console, configure `SESSION_COOKIE_SECURE=true` and `SESSION_COOKIE_TRUSTED_URL`.
 
 ```bash
 docker compose up -d
-docker compose logs -f new-api
+docker compose logs -f xiaoxiao-ai
 ```
 
-### Storage and configuration
+Open <http://localhost:3000> and complete the setup wizard to create the administrator account.
+
+### Single container with SQLite
+
+```bash
+mkdir -p data
+docker run --name xiaoxiao-ai -d --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  -e TZ=Asia/Shanghai \
+  -v "$(pwd)/data:/data" \
+  ghcr.io/shamnick/xiaoxiao-ai-platform:latest
+```
+
+The `data` directory persists the SQLite database; SQLite is used when `SQL_DSN` is unset.
+
+### Choosing a database
 
 | Component | Options |
 | --- | --- |
-| Main database | SQLite, MySQL ≥ 5.7.8, or PostgreSQL ≥ 9.6 |
-| Separate log database | Configure with `LOG_SQL_DSN`; also supports ClickHouse |
-| Cache | Optional Redis plus in-memory caching; use shared Redis when application nodes need shared rate limits |
-| Container platforms | Linux amd64 / arm64 |
+| Primary database | SQLite (default), MySQL ≥ 5.7.8, PostgreSQL ≥ 9.6 |
+| Separate log database | Configured with `LOG_SQL_DSN`; also supports ClickHouse |
+| Cache | Optional Redis plus in-memory cache; use one shared Redis when nodes must share rate limits |
+
+### First request
+
+1. Add a channel in the console with your upstream key, available models and group, then run a channel test
+2. Make sure model pricing is configured and the user has quota
+3. Create an API token in the console for the same group and models
+4. Point your client's base URL to `http://localhost:3000/v1` and use the platform-issued key
+
+```bash
+export XX_AI_KEY="sk-..."
+
+curl --fail-with-body http://localhost:3000/v1/models \
+  -H "Authorization: Bearer ${XX_AI_KEY}"
+
+curl --fail-with-body http://localhost:3000/v1/chat/completions \
+  -H "Authorization: Bearer ${XX_AI_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"your-enabled-model","messages":[{"role":"user","content":"Hello!"}]}'
+```
+
+## Common environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `SQL_DSN` | Main database connection; unset uses SQLite |
+| `SQL_DSN` | Primary database connection; unset uses SQLite |
+| `SQLITE_PATH` | SQLite file path (default `xiaoxiao-ai.db`) |
 | `LOG_SQL_DSN` | Optional separate log database connection |
-| `REDIS_CONN_STRING` | Redis connection string |
-| `SESSION_SECRET` | Persistent authentication secret; all nodes must use the same value |
+| `REDIS_CONN_STRING` | Redis connection string; Redis is disabled when unset |
+| `SESSION_SECRET` | Login session secret; all nodes must use the same value |
 | `CRYPTO_SECRET` | Defaults to `SESSION_SECRET`; nodes sharing Redis must use the same effective value |
-| `SESSION_COOKIE_SECURE` | Set to `true` for an HTTPS console; enables Secure refresh cookies and strict refresh/logout origin checks |
-| `SESSION_COOKIE_TRUSTED_URL` | Required in Secure mode: comma-separated exact HTTPS origins, without paths or wildcards; leave unset for local HTTP |
-| `TRUSTED_PROXIES` | Trusted reverse-proxy IPs/CIDRs, or `none`; explicitly configure for your network |
+| `SESSION_COOKIE_SECURE` | Set to `true` for an HTTPS console; enables Secure cookies and strict refresh/logout origin checks |
+| `SESSION_COOKIE_TRUSTED_URL` | Required in Secure mode: comma-separated exact HTTPS origins, no wildcards or paths |
+| `TRUSTED_PROXIES` | Trusted reverse-proxy IPs/CIDRs, or `none` to trust no proxies |
+| `TZ` | Time zone, for example `Asia/Shanghai` |
+| `NODE_NAME` | Node name used to identify the node in audit logs |
+| `DEFAULT_LANGUAGE` | Default language for backend logs and messages: `en`, `zh-CN`, `zh-TW` |
+| `STREAMING_TIMEOUT` | Streaming no-response timeout in seconds, default 120 |
+| `BATCH_UPDATE_ENABLED` | Whether batch update is enabled |
+| `ERROR_LOG_ENABLED` | Whether error logging is enabled |
 
-See the [environment example](./.env.example), [environment reference](https://docs.newapi.ai/en/docs/installation/config-maintenance/environment-variables), and [authentication and session guide](./docs/authentication.md) for full configuration. Configure container variables in Compose's `environment` or `env_file`; copying `.env.example` alone does not inject variables into the container.
+See [.env.example](./.env.example) for the full example. Configure container variables through Compose `environment` or `env_file`; copying `.env.example` alone does not inject variables into the container.
 
-For production, put the console behind HTTPS and configure your reverse proxy for streaming and WebSocket upgrades. Persist and back up the database and mounted data. Multi-node deployments must share the main database and authentication secrets; separate Redis instances or in-memory rate limiters count limits independently per node. The session guide describes propagation behavior for each topology.
+In production, put the console behind HTTPS and configure your reverse proxy for streaming and WebSocket upgrades. Multi-node deployments must share the primary database and authentication secrets.
 
-Pin an image version from [Releases](https://github.com/QuantumNous/new-api/releases), review its upgrade notes, and back up before upgrading. The `latest` tag follows published builds and can change; migrations and compatibility must be assessed for your existing installation.
+## API overview
 
-<a id="development"></a>
+| Interface | Endpoints |
+| --- | --- |
+| OpenAI Chat Completions | `POST /v1/chat/completions`, `POST /v1/completions` |
+| OpenAI Responses | `POST /v1/responses`, `GET /v1/responses` (WebSocket) |
+| Anthropic Messages | `POST /v1/messages` |
+| Gemini | `POST /v1beta/models/{model}:generateContent`, `POST /v1beta/models/{model}:streamGenerateContent` |
+| Model list | `GET /v1/models`, `GET /v1/models/{model}` |
+| Embeddings | `POST /v1/embeddings` |
+| Rerank | `POST /v1/rerank` |
+| Images | `POST /v1/images/generations`, `POST /v1/images/edits` |
+| Audio | `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `POST /v1/audio/translations` |
+| Video | `POST /v1/videos`, `GET /v1/videos/{task_id}` |
+| Realtime | `GET /v1/realtime` (WebSocket) |
+| Task plugins | `POST /v1/tasks/{pluginKey}`, `GET /v1/tasks/{taskId}` plus routes declared by each plugin |
 
-## Development and extensions
+Available features depend on the channel type, upstream model and conversion path; protocol-specific tools and fields are not guaranteed to map one to one. Endpoints that are not implemented, such as `/v1/files`, `/v1/fine-tunes` and `/v1/images/variations`, return an explicit not-implemented response.
 
-The backend uses Go and Gin. The web console uses React 19, TypeScript, Rsbuild, TanStack, and Tailwind CSS 4. Use Bun for frontend dependencies and scripts; see [go.mod](./go.mod) for the Go language baseline and [Dockerfile](./Dockerfile) for the container build toolchain.
+## Development
 
-Build the frontend before starting the backend, which embeds `web/dist`:
+The backend is Go (Gin + GORM); the frontend is React 19 + TypeScript + Rsbuild + Tailwind CSS 4, with Bun as the package manager. **Build the frontend first**, because `web/dist` is embedded into the binary with `//go:embed`.
 
 ```bash
-# Repository root
+# frontend
 cd web
 bun install --frozen-lockfile
 bun run build
 cd ..
-go run .
+
+# backend (output bin/xx-ai)
+make build
+# or: go build -o bin/xx-ai .
 ```
 
-In a second terminal, start the frontend development server:
+Development mode:
 
 ```bash
-cd web
-bun run dev -- --port 5173
+make dev-api   # start backend + PostgreSQL + Redis from docker-compose.dev.yml
+make dev-web   # start the Rsbuild dev server (http://localhost:5173, API proxied to :3000)
+make test      # run Go tests for the root module and relaykit / tokenkit / pluginkit
 ```
 
-Open [http://localhost:5173](http://localhost:5173); the development server proxies API requests to the backend on port 3000. For a containerized development backend, see [docker-compose.dev.yml](./docker-compose.dev.yml) and the `make dev` target in [makefile](./makefile).
+`relaykit/`, `tokenkit/` and `pluginkit/` must remain independently buildable: after changing them, run `GOWORK=off go build ./...` inside the module.
 
-| Location | Responsibility |
+Engineering conventions (Go style, three-database compatibility, the billing read gate, frontend component reuse, plugin rules) are in [AGENTS.md](./AGENTS.md) and [web/AGENTS.md](./web/AGENTS.md).
+
+## Smoke test and brand scan
+
+### Smoke test
+
+`tools/smoke/` contains an end-to-end gateway smoke test. It starts a mock upstream plus the gateway binary and verifies setup, login, channel creation, token creation, `/v1/models`, a real relay call, quota deduction and the consumption log.
+
+```bash
+# requires node, sqlite3 and an executable gateway binary (default bin/xx-ai; run make build first)
+bash tools/smoke/run.sh
+```
+
+Ports default to 13000 (gateway) and 18080 (mock upstream) to avoid the production port 3000. The database is written to `tools/smoke/.data/smoke.db` and logs to `logs/smoke/`. The script cleans up its processes on exit and returns a non-zero status on failure.
+
+Overridable environment variables:
+
+| Variable | Default |
 | --- | --- |
-| `router/`, `middleware/`, `controller/` | HTTP routes, access checks, and API handlers |
-| `relay/` | Upstream adapters and request routing |
-| `service/`, `model/` | Business logic and persistence |
-| [relaykit/](./relaykit/README.md) | Independently buildable Go module for protocol DTOs and conversions |
-| [plugins/tasks/](./plugins/tasks/) | JavaScript task plugins; see [Task Plugin API v1](./pluginkit/v1.md) for authoring and host boundaries |
-| `web/` | Web console; see [frontend conventions](./web/AGENTS.md) |
-| [electron/](./electron/README.md) | Desktop wrapper and packaging |
+| `BIN` | `<repo>/bin/xx-ai` |
+| `PORT` / `MOCK_PORT` | `13000` / `18080` |
+| `BASE` | `http://127.0.0.1:$PORT` |
+| `MOCK` | `http://127.0.0.1:$MOCK_PORT` |
+| `DB` | `<repo>/tools/smoke/.data/smoke.db` |
+| `LOG_DIR` | `<repo>/logs/smoke` |
+| `SMOKE_USER` / `SMOKE_PASS` | `root` / `Xx2026!pass` |
 
-Read [AGENTS.md](./AGENTS.md) before contributing. Run checks appropriate to your change, including `make test` for the Go modules and `bun check -b`, `bun run lint`, `bun run test`, and `bun run build` in `web/` for frontend changes. Changes to RelayKit must also pass `GOWORK=off go build ./...` from `relaykit/`.
+```bash
+PORT=13100 MOCK_PORT=18180 bash tools/smoke/run.sh
+```
 
-<a id="documentation"></a>
+### Brand scan
 
-## Documentation and community
+```bash
+bash tools/brand-scan.sh          # report residue
+bash tools/brand-scan.sh --quiet  # conclusion only (for CI)
+```
 
-| Resource | Link |
-| --- | --- |
-| Official documentation | [Guides](https://docs.newapi.ai/en/docs) · [Installation](https://docs.newapi.ai/en/docs/installation) · [API reference](https://docs.newapi.ai/en/docs/api) |
-| Project exploration | [DeepWiki](https://deepwiki.com/QuantumNous/new-api) |
-| Questions and discussion | [FAQ](https://docs.newapi.ai/en/docs/support/faq) · [Community](https://docs.newapi.ai/en/docs/support/community-interaction) |
-| Bugs and feature requests | [GitHub Issues](https://github.com/QuantumNous/new-api/issues) |
-| Security reports | Follow the [security policy](./.github/SECURITY.md) for private reporting |
+The scan reports upstream brand residue while allowing legal attribution, the Go module path and functional third-party dependencies. Exit code 0 means clean.
 
-For bug reports, include the version, deployment method, reproduction steps, and redacted logs. Documentation, translations, provider integrations, and focused regression tests are all welcome contributions.
-
----
-
-## 🔗 Related Projects
-
-### Upstream Projects
-
-| Project | Description |
-|------|------|
-| [One API](https://github.com/songquanpeng/one-api) | Original project base |
-| [Midjourney-Proxy](https://github.com/novicezk/midjourney-proxy) | Midjourney interface support |
-
-### Supporting Tools
-
-| Project | Description |
-|------|------|
-| [new-api-key-tool](https://github.com/Calcium-Ion/new-api-key-tool) | Key quota query tool |
-| [new-api-horizon](https://github.com/Calcium-Ion/new-api-horizon) | New API high-performance optimized version |
-
----
-
-## 📜 License
+## License
 
 This project is licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](./LICENSE).
 
-Additional terms under AGPLv3 Section 7 apply. Modified versions must preserve
-the author attribution notice `Frontend design and development by New API
-contributors.` in the appropriate legal notices and in any prominent about,
-legal, footer, or attribution location presented by the user interface.
+Additional terms under AGPLv3 Section 7 apply: modified versions must preserve the attribution `Frontend design and development by New API contributors.` in the appropriate legal notices and in any prominent about, legal, footer or attribution location presented by the user interface; modified versions that present a user interface must also preserve a visible link to the original project <https://github.com/QuantumNous/new-api>; modified versions must not misrepresent the origin of the software and must mark their changes in accordance with AGPLv3 Section 7(c).
 
-Modified versions that present a user interface must also preserve a visible
-link to the original project: <https://github.com/QuantumNous/new-api>.
+How to obtain the source:
 
-This is an open-source project developed based on [One API](https://github.com/songquanpeng/one-api) (MIT License).
+- This repository is the complete source: <https://github.com/Shamnick/Xiaoxiao-AI-Platform>
+- The container image `ghcr.io/shamnick/xiaoxiao-ai-platform` and the standalone binary ship with `LICENSE`, `NOTICE` and `THIRD-PARTY-LICENSES.md` (at `/licenses/` inside the image)
+- Network services that deploy this software must offer the corresponding source to their users under AGPLv3
 
-If your organization's policies do not permit the use of AGPLv3-licensed software, or if you wish to avoid the open-source obligations of AGPLv3, please contact us at: [support@quantumnous.com](mailto:support@quantumnous.com)
-
-See [NOTICE](./NOTICE) and [third-party licenses](./THIRD-PARTY-LICENSES.md) for attribution and dependency notices.
-
----
-
-## 🌟 Star History
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Calcium-Ion/new-api&type=Date)](https://star-history.com/#Calcium-Ion/new-api&Date)
-
-</div>
-
----
-
-<div align="center">
-
-### 💖 Thank you for using New API
-
-If this project is helpful to you, welcome to give us a ⭐️ Star！
-
-**[Official Documentation](https://docs.newapi.ai/en/docs)** • **[Issue Feedback](https://github.com/Calcium-Ion/new-api/issues)** • **[Latest Release](https://github.com/Calcium-Ion/new-api/releases)**
-
-<sub>Built with ❤️ by QuantumNous</sub>
-
-</div>
+Third-party copyright and license notices are in [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md); attribution and modification notes are in [NOTICE](./NOTICE).

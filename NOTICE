@@ -55,4 +55,34 @@ Desktop distributions include Electron, which embeds Chromium, Node.js, V8,
 and other third-party components. Electron and Chromium third-party license
 notices must remain available with desktop installers and installed apps.
 
+==== Modification Notice (AGPLv3 Section 7(c)) ====
+
+This distribution is a MODIFIED VERSION of new-api, rebranded and extended as
+"Xiaoxiao AI Platform" (小小科技 AI 平台). It is not the original project.
+
+- Modified distribution: https://github.com/Shamnick/Xiaoxiao-AI-Platform
+- Original project: https://github.com/QuantumNous/new-api
+
+Summary of the modifications made relative to the upstream project:
+
+1. Branding: product name, logo, favicon, default site settings, startup
+   banner, HTTP version header, user-facing copy and localized strings were
+   replaced with the Xiaoxiao AI Platform identity.
+2. External endpoints: upstream telemetry placeholders, upstream update-check
+   endpoints, upstream plugin-marketplace and community endpoints were removed
+   or repointed to this distribution.
+3. Frontend: the design system, theme presets and page layouts were replaced
+   with a new dark "xx-tech" theme plus a light theme variant.
+4. Packaging: binary renamed to `xx-ai`, container image published as
+   `ghcr.io/shamnick/xiaoxiao-ai-platform`, Compose service/database/network
+   names renamed.
+5. Removed components: the Electron desktop wrapper, upstream documentation
+   tree and upstream screenshots.
+
+The attribution required by the Additional Terms above ("Frontend design and
+development by New API contributors." together with the visible link to
+https://github.com/QuantumNous/new-api) is preserved in the footer and the
+About page of the user interface, and this NOTICE file is shipped with Docker
+images, standalone binaries and frontend bundles.
+
 ==== End of Notices ====

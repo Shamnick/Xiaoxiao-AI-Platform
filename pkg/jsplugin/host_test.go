@@ -16,7 +16,7 @@ import (
 )
 
 // pluginkit owns the plugin contract's copies of these host values; they
-// must not drift from new-api's.
+// must not drift from the host's.
 func TestPluginkitConstantsMatchHost(t *testing.T) {
 	assert.Equal(t, constant.ChannelTypeNewAPI, pluginkit.ChannelTypeNewAPI)
 	assert.Equal(t, constant.ChannelTypeTaskPlugin, pluginkit.ChannelTypeTaskPlugin)

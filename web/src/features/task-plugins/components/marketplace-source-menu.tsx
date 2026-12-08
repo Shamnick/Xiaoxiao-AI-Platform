@@ -54,42 +54,20 @@ type SourceChoice = {
 }
 
 /**
- * Where plugins are downloaded from: the main site www.newapi.ai, the backup
- * site www.newapi.pro, or another list such as GitHub. Managing the lists sits
- * at the bottom.
+ * Where plugins are downloaded from: the official list, or another list such
+ * as a custom index. Managing the lists sits at the bottom.
  */
 export function MarketplaceSourceMenu(props: MarketplaceSourceMenuProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const site = usePluginSiteStore((state) => state.site)
   const setSite = usePluginSiteStore((state) => state.setSite)
-  const siteSources = props.sources.filter((source) =>
-    followsPluginSite(source.index_url)
-  )
   const choices = props.sources.flatMap((source): SourceChoice[] => {
     if (!followsPluginSite(source.index_url)) {
       return [{ value: source.index_url, label: t(source.name), source }]
     }
-    // Two lists on www.newapi.ai would read the same without their names.
-    const prefix = siteSources.length > 1 ? `${t(source.name)} · ` : ''
-    return [
-      {
-        value: `${source.index_url}|ai`,
-        label: prefix + t('Main site ({{site}})', { site: 'www.newapi.ai' }),
-        source,
-        site: 'ai',
-      },
-      {
-        value: `${source.index_url}|pro`,
-        label: prefix + t('Backup site ({{site}})', { site: 'www.newapi.pro' }),
-        source,
-        site: 'pro',
-      },
-    ]
+    return [{ value: source.index_url, label: t(source.name), source }]
   })
-  const current = followsPluginSite(props.selected.index_url)
-    ? `${props.selected.index_url}|${site}`
-    : props.selected.index_url
+  const current = props.selected.index_url
   const currentLabel =
     choices.find((choice) => choice.value === current)?.label ??
     t(props.selected.name)

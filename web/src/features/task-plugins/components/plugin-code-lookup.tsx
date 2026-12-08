@@ -44,7 +44,7 @@ type PluginCodeLookupProps = {
   onResult: (match: PluginCodeMatch | null) => void
 }
 
-/** newapi.ai gives every official and community plugin an 8-digit code. */
+/** Every official and community plugin is listed with an 8-digit code. */
 const PLUGIN_CODE = /^\d{8}$/
 
 /** Finds a plugin by its code; the panel shows it as a card to install from. */

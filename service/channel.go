@@ -70,7 +70,7 @@ func ShouldDisableChannel(err *types.NewAPIError) bool {
 		return false
 	}
 	// Channel key and config errors fail for every request, so they disable.
-	// Errors new-api raised itself never do: the request may not have reached
+	// Errors the gateway raised itself never do: the request may not have reached
 	// the upstream, and their message can carry client input that would
 	// otherwise match a disable keyword.
 	switch RelayErrorSource(err) {

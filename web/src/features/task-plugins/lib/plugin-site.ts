@@ -18,11 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { usePluginSiteStore } from '@/stores/plugin-site-store'
 
-const AI_ORIGIN = 'https://www.newapi.ai'
-const PRO_ORIGIN = 'https://www.newapi.pro'
+// No plugin host is proxied between sites any more: the official index and all
+// plugin files are served from this project's own repository. The site choice
+// is kept for compatibility with stored preferences but no longer rewrites
+// any address.
+const AI_ORIGIN = ''
+const PRO_ORIGIN = ''
 
-/** Whether an address is on www.newapi.ai, so the site choice applies to it. */
+/** Whether an address is on the plugin site, so the site choice applies to it. */
 export function followsPluginSite(address: string): boolean {
+  if (!AI_ORIGIN) return false
   try {
     return new URL(address).origin === AI_ORIGIN
   } catch {
@@ -31,11 +36,8 @@ export function followsPluginSite(address: string): boolean {
 }
 
 /**
- * `fetch` for plugin lists, plugin files and logos. Requests to www.newapi.ai
- * go to the backup site www.newapi.pro when the user picked it; both sites
- * serve the same plugins, and every file is still checked against its sha256.
- * Other addresses are fetched unchanged. Saved source addresses stay on
- * newapi.ai.
+ * `fetch` for plugin lists, plugin files and logos. Addresses are fetched
+ * unchanged; every file is still checked against its sha256.
  */
 export function fetchFromPluginSite(
   input: RequestInfo | URL,

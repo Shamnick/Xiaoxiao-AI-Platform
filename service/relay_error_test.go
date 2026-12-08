@@ -127,7 +127,7 @@ func TestProcessChannelErrorMasksDisableReasonAndNotification(t *testing.T) {
 }
 
 // Only addresses the admin configured are masked: a channel on the base URL
-// new-api presets reaches a public official endpoint, and so do adaptors that
+// the gateway presets reaches a public official endpoint, and so do adaptors that
 // build official endpoints themselves.
 func TestUpstreamAddressesMaskOnlyConfiguredAddresses(t *testing.T) {
 	for _, tc := range []struct {
@@ -280,7 +280,7 @@ func TestRequestPolicyEventsReachLogAdminInfo(t *testing.T) {
 }
 
 // Automatic disabling only reacts to failures that say something about the
-// channel. Errors new-api raised itself before or without an upstream answer
+// channel. Errors the gateway raised itself before or without an upstream answer
 // never disable it, even when their text matches a disable keyword, while
 // upstream credential failures and channel errors still do.
 func TestShouldDisableChannelIgnoresLocalErrors(t *testing.T) {

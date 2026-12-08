@@ -22,8 +22,8 @@ import { usePluginSiteStore } from '@/stores/plugin-site-store'
 
 import { fetchFromPluginSite } from '../lib/plugin-site'
 
-const AI_INDEX = 'https://www.newapi.ai/api/v1/community/index.json?x=1'
-const PRO_INDEX = 'https://www.newapi.pro/api/v1/community/index.json?x=1'
+const OFFICIAL_INDEX =
+  'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json'
 
 const requested = (fetchMock: ReturnType<typeof vi.fn>) =>
   fetchMock.mock.calls.map(([input]) => String(input))
@@ -39,68 +39,72 @@ afterEach(() => {
 })
 
 describe('fetchFromPluginSite', () => {
-  test('the main site is used as is and keeps the request options', async () => {
-    const fetchMock = vi.fn(async () => new Response('ai'))
+  test('the official index is used as is and keeps the request options', async () => {
+    const fetchMock = vi.fn(async () => new Response('ok'))
     vi.stubGlobal('fetch', fetchMock)
 
-    const response = await fetchFromPluginSite(AI_INDEX, { cache: 'no-cache' })
+    const response = await fetchFromPluginSite(OFFICIAL_INDEX, {
+      cache: 'no-cache',
+    })
 
-    expect(await response.text()).toBe('ai')
-    expect(requested(fetchMock)).toEqual([AI_INDEX])
-    expect(fetchMock.mock.calls[0]).toEqual([AI_INDEX, { cache: 'no-cache' }])
+    expect(await response.text()).toBe('ok')
+    expect(requested(fetchMock)).toEqual([OFFICIAL_INDEX])
+    expect(fetchMock.mock.calls[0]).toEqual([
+      OFFICIAL_INDEX,
+      { cache: 'no-cache' },
+    ])
   })
 
-  test('the main site failing never switches to the backup site by itself', async () => {
+  test('a failing request never switches to another site by itself', async () => {
     const fetchMock = vi.fn(async () => {
       throw new TypeError('Failed to fetch')
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(fetchFromPluginSite(AI_INDEX)).rejects.toThrow(
+    await expect(fetchFromPluginSite(OFFICIAL_INDEX)).rejects.toThrow(
       'Failed to fetch'
     )
-    await expect(fetchFromPluginSite(AI_INDEX)).rejects.toThrow(
+    await expect(fetchFromPluginSite(OFFICIAL_INDEX)).rejects.toThrow(
       'Failed to fetch'
     )
 
-    expect(requested(fetchMock)).toEqual([AI_INDEX, AI_INDEX])
+    expect(requested(fetchMock)).toEqual([OFFICIAL_INDEX, OFFICIAL_INDEX])
     expect(usePluginSiteStore.getState().site).toBe('ai')
   })
 
-  test('with the backup site picked, newapi.ai addresses go to newapi.pro only', async () => {
+  test('with the backup site picked, addresses are still fetched unchanged', async () => {
     usePluginSiteStore.getState().setSite('pro')
     const fetchMock = vi.fn(async () => new Response('pro'))
     vi.stubGlobal('fetch', fetchMock)
     const signal = new AbortController().signal
 
-    await fetchFromPluginSite(AI_INDEX, { cache: 'no-cache', signal })
+    await fetchFromPluginSite(OFFICIAL_INDEX, { cache: 'no-cache', signal })
 
     expect(fetchMock.mock.calls).toEqual([
-      [PRO_INDEX, { cache: 'no-cache', signal }],
+      [OFFICIAL_INDEX, { cache: 'no-cache', signal }],
     ])
   })
 
-  test('picking the main site again goes back to newapi.ai', async () => {
+  test('picking the main site again keeps the same address', async () => {
     usePluginSiteStore.getState().setSite('pro')
     usePluginSiteStore.getState().setSite('ai')
-    const fetchMock = vi.fn(async () => new Response('ai'))
+    const fetchMock = vi.fn(async () => new Response('ok'))
     vi.stubGlobal('fetch', fetchMock)
 
-    await fetchFromPluginSite(AI_INDEX)
+    await fetchFromPluginSite(OFFICIAL_INDEX)
 
-    expect(requested(fetchMock)).toEqual([AI_INDEX])
+    expect(requested(fetchMock)).toEqual([OFFICIAL_INDEX])
   })
 
   test('other addresses are fetched unchanged even with the backup site picked', async () => {
     usePluginSiteStore.getState().setSite('pro')
     const fetchMock = vi.fn(async () => new Response('raw'))
     vi.stubGlobal('fetch', fetchMock)
-    const github =
-      'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json'
+    const custom = 'https://example.com/plugins/index.json'
 
-    await fetchFromPluginSite(github)
+    await fetchFromPluginSite(custom)
 
-    expect(requested(fetchMock)).toEqual([github])
+    expect(requested(fetchMock)).toEqual([custom])
   })
 })
 

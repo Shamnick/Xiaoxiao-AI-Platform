@@ -12,11 +12,11 @@ const (
 	TaskPluginMarketplaceSourcesKey  = "TaskPluginMarketplaceSources"
 	TaskPluginDisabledFactoryKeysKey = "TaskPluginDisabledFactoryKeys"
 
-	officialTaskPluginMarketplaceIndexURL = "https://www.newapi.ai/api/v1/plugins/index.json"
-	githubTaskPluginMarketplaceIndexURL   = "https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json"
-	// CommunityTaskPluginMarketplaceIndexURL lists plugins their authors publish
-	// on newapi.ai. Install counts go to this site only.
-	CommunityTaskPluginMarketplaceIndexURL = "https://www.newapi.ai/api/v1/community/index.json"
+	officialTaskPluginMarketplaceIndexURL = "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"
+	githubTaskPluginMarketplaceIndexURL   = "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"
+	// CommunityTaskPluginMarketplaceIndexURL is empty: the community source is
+	// disabled by default, so no community index is listed.
+	CommunityTaskPluginMarketplaceIndexURL = ""
 )
 
 // The kind of a marketplace source is decided by its address, never by what
@@ -31,10 +31,11 @@ const (
 // the built-in official addresses are official, the built-in community address
 // is community, and anything else is a third-party source.
 func TaskPluginMarketplaceSourceKind(indexURL string) string {
-	switch strings.TrimSpace(indexURL) {
-	case officialTaskPluginMarketplaceIndexURL, githubTaskPluginMarketplaceIndexURL:
+	trimmed := strings.TrimSpace(indexURL)
+	if trimmed == officialTaskPluginMarketplaceIndexURL || trimmed == githubTaskPluginMarketplaceIndexURL {
 		return TaskPluginMarketplaceKindOfficial
-	case CommunityTaskPluginMarketplaceIndexURL:
+	}
+	if trimmed == CommunityTaskPluginMarketplaceIndexURL {
 		return TaskPluginMarketplaceKindCommunity
 	}
 	return TaskPluginMarketplaceKindThirdParty
@@ -49,7 +50,6 @@ func defaultTaskPluginMarketplaceSources() []TaskPluginMarketplaceSource {
 	return []TaskPluginMarketplaceSource{
 		{Name: "Official", IndexURL: officialTaskPluginMarketplaceIndexURL},
 		{Name: "GitHub", IndexURL: githubTaskPluginMarketplaceIndexURL},
-		{Name: "Community", IndexURL: CommunityTaskPluginMarketplaceIndexURL},
 	}
 }
 

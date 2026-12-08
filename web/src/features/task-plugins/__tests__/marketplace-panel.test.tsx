@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
@@ -25,11 +25,7 @@ import { usePluginSiteStore } from '@/stores/plugin-site-store'
 
 import type { MarketplaceInstallTarget } from '../components/marketplace-install-dialog'
 import { MarketplacePanel } from '../components/marketplace-panel'
-import {
-  COMMUNITY_MARKETPLACE_INDEX_URL,
-  DEFAULT_MARKETPLACE_INDEX_URL,
-  GITHUB_MARKETPLACE_INDEX_URL,
-} from '../lib/marketplace'
+import { DEFAULT_MARKETPLACE_INDEX_URL } from '../lib/marketplace'
 import type { MarketplaceIndex, MarketplaceSource } from '../types'
 
 vi.mock('../components/marketplace-install-dialog', () => ({
@@ -63,7 +59,7 @@ const officialSource: MarketplaceSource = {
 }
 const githubSource: MarketplaceSource = {
   name: 'GitHub',
-  index_url: GITHUB_MARKETPLACE_INDEX_URL,
+  index_url: 'https://github.example/raw/index.json',
 }
 
 const officialIndex: MarketplaceIndex = {
@@ -80,7 +76,7 @@ const githubIndex: MarketplaceIndex = {
 const queryClients: QueryClient[] = []
 
 function renderPanel(
-  sources: MarketplaceSource[] = [officialSource, githubSource]
+  sources: MarketplaceSource[] = [officialSource]
 ): QueryClient {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -106,8 +102,7 @@ function requestedUrls(fetchMock: ReturnType<typeof vi.fn>): string[] {
 function installIndexFetchMock() {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
-    const index =
-      url === GITHUB_MARKETPLACE_INDEX_URL ? githubIndex : officialIndex
+    const index = url === githubSource.index_url ? githubIndex : officialIndex
     return new Response(JSON.stringify(index), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -148,20 +143,21 @@ describe('MarketplacePanel source switch', () => {
       })
     ).toBeInTheDocument()
     expect(screen.queryByText(DEFAULT_MARKETPLACE_INDEX_URL)).toBeNull()
-    expect(screen.queryByText(GITHUB_MARKETPLACE_INDEX_URL)).toBeNull()
-    expect(sourceMenu()).toHaveTextContent('Main site (www.newapi.ai)')
+    expect(screen.queryByText(githubSource.index_url)).toBeNull()
+    expect(sourceMenu()).toHaveTextContent('Official')
     expect(requestedUrls(fetchMock)).toContain(DEFAULT_MARKETPLACE_INDEX_URL)
-    expect(requestedUrls(fetchMock)).not.toContain(GITHUB_MARKETPLACE_INDEX_URL)
+    expect(requestedUrls(fetchMock)).not.toContain(githubSource.index_url)
   })
 
-  test('loads GitHub only after the administrator switches to it', async () => {
+  test('loads a second source only after the administrator switches to it', async () => {
     const fetchMock = installIndexFetchMock()
     const user = userEvent.setup()
-    renderPanel()
+    renderPanel([officialSource, githubSource])
     await screen.findByRole('heading', { name: officialIndex.name })
 
-    expect(requestedUrls(fetchMock)).not.toContain(GITHUB_MARKETPLACE_INDEX_URL)
+    expect(requestedUrls(fetchMock)).not.toContain(githubSource.index_url)
 
+    await user.click(screen.getByRole('button', { name: 'Community plugins' }))
     await user.click(sourceMenu())
     await user.click(screen.getByRole('menuitemradio', { name: 'GitHub' }))
 
@@ -172,10 +168,10 @@ describe('MarketplacePanel source switch', () => {
       screen.queryByRole('heading', { name: officialIndex.name })
     ).toBeNull()
     expect(sourceMenu()).toHaveTextContent('GitHub')
-    expect(requestedUrls(fetchMock)).toContain(GITHUB_MARKETPLACE_INDEX_URL)
+    expect(requestedUrls(fetchMock)).toContain(githubSource.index_url)
   })
 
-  test('does not request GitHub automatically when the official source fails', async () => {
+  test('does not request a second source automatically when the official source fails', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url === DEFAULT_MARKETPLACE_INDEX_URL) {
@@ -184,13 +180,13 @@ describe('MarketplacePanel source switch', () => {
       return new Response(JSON.stringify(githubIndex), { status: 200 })
     })
     vi.stubGlobal('fetch', fetchMock)
-    renderPanel()
+    renderPanel([officialSource, githubSource])
 
     expect(
       await screen.findByText('Could not load this source')
     ).toBeInTheDocument()
     expect(requestedUrls(fetchMock)).toContain(DEFAULT_MARKETPLACE_INDEX_URL)
-    expect(requestedUrls(fetchMock)).not.toContain(GITHUB_MARKETPLACE_INDEX_URL)
+    expect(requestedUrls(fetchMock)).not.toContain(githubSource.index_url)
   })
 
   test('revalidates the index instead of reusing a stale browser-cached copy', async () => {
@@ -215,9 +211,11 @@ describe('MarketplacePanel source switch', () => {
   })
 })
 
+// The built-in community source is disabled, so the community group is
+// exercised with a source the administrator added themselves.
 const communitySource: MarketplaceSource = {
   name: 'Community',
-  index_url: COMMUNITY_MARKETPLACE_INDEX_URL,
+  index_url: 'https://community.example/index.json',
 }
 
 function communityPlugin(key: string, recommended = false) {
@@ -238,7 +236,7 @@ describe('MarketplacePanel community plugins', () => {
     }
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const index =
-        String(input) === COMMUNITY_MARKETPLACE_INDEX_URL
+        String(input) === communitySource.index_url
           ? {
               indexVersion: 1,
               name: 'Community catalog',
@@ -261,24 +259,23 @@ describe('MarketplacePanel community plugins', () => {
     await user.click(screen.getByRole('button', { name: 'Community plugins' }))
 
     expect(
-      await screen.findByRole('heading', { name: 'Recommended' })
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'More plugins' })).toBeVisible()
+      await screen.findByRole('region', { name: 'Community catalog' })
+    ).toBeVisible()
     expect(
       screen.getByText(
         'Community plugins are published and maintained by their authors. Check the source before you install.'
       )
     ).toBeVisible()
-    expect(await menuChoices(user)).toEqual([
-      'Main site (www.newapi.ai)',
-      'Backup site (www.newapi.pro)',
-      'Mirror',
-    ])
+    expect(await menuChoices(user)).toEqual(['Community', 'Mirror'])
+    // An administrator-added list cannot mark plugins recommended, so the
+    // plugins are listed without recommended/more groups.
+    expect(screen.queryByRole('heading', { name: 'Recommended' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'More plugins' })).toBeNull()
     expect(screen.getByLabelText('Plugin code')).toHaveAttribute(
       'placeholder',
       '12345678'
     )
-    expect(requestedUrls(fetchMock)).toContain(COMMUNITY_MARKETPLACE_INDEX_URL)
+    expect(requestedUrls(fetchMock)).toContain(communitySource.index_url)
   })
 
   test('the official list shows its recommended plugins in their own group', async () => {
@@ -347,11 +344,7 @@ describe('MarketplacePanel community plugins', () => {
           (button) => button.getAttribute('aria-label') ?? button.textContent
         )
     ).toEqual(['Plugin download site', 'Refresh'])
-    expect(await menuChoices(user)).toEqual([
-      'Main site (www.newapi.ai)',
-      'Backup site (www.newapi.pro)',
-      'GitHub',
-    ])
+    expect(await menuChoices(user)).toEqual(['Official'])
 
     const topRow = screen
       .getByLabelText('Plugin code')
@@ -379,7 +372,7 @@ describe('MarketplacePanel community plugins', () => {
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const index =
-          String(input) === COMMUNITY_MARKETPLACE_INDEX_URL
+          String(input) === communitySource.index_url
             ? {
                 indexVersion: 1,
                 name: 'Community catalog',
@@ -408,31 +401,36 @@ describe('MarketplacePanel community plugins', () => {
     expect(input).toHaveClass('w-36')
   })
 
-  test('names the community address when the source list has none', async () => {
+  test('tells the administrator to add a source when the community list has none', async () => {
     installIndexFetchMock()
     const user = userEvent.setup()
     renderPanel()
     await screen.findByRole('heading', { name: officialIndex.name })
     await user.click(screen.getByRole('button', { name: 'Community plugins' }))
-    expect(
-      screen.getByText('Add this address in Manage sources:')
-    ).toBeVisible()
-    expect(screen.getByText(COMMUNITY_MARKETPLACE_INDEX_URL)).toBeVisible()
+    expect(screen.getByText('Add a source to browse its plugins.')).toBeVisible()
     // Official plugin codes can still be looked up.
     expect(screen.getByLabelText('Plugin code')).toBeVisible()
   })
 
-  test('a pasted plugin code opens the install dialog for the community source', async () => {
+  test('a pasted plugin code is looked up in the official sources only', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      const url = new URL(String(input))
-      if (url.pathname.endsWith('/resolve')) {
-        if (url.searchParams.get('code') !== '40817265') {
-          return new Response('', { status: 404 })
-        }
+      const url = String(input)
+      if (url === DEFAULT_MARKETPLACE_INDEX_URL) {
         return new Response(
           JSON.stringify({
             indexVersion: 1,
-            plugins: [communityPlugin('alice_foo')],
+            name: officialIndex.name,
+            plugins: [
+              {
+                key: 'alice_foo',
+                name: 'alice_foo',
+                latest: '1.0.0',
+                code: '40817265',
+                versions: [
+                  { version: '1.0.0', path: 'tasks/alice_foo/1.0.0/plugin.js' },
+                ],
+              },
+            ],
           }),
           { status: 200 }
         )
@@ -443,11 +441,11 @@ describe('MarketplacePanel community plugins', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    renderPanel([communitySource])
+    renderPanel([officialSource])
     const input = await screen.findByLabelText('Plugin code')
 
     // Only 8 digits can be looked up; the old owner/repo form is not a code.
-    await user.type(input, 'alice/newapi-plugins/foo')
+    await user.type(input, 'alice/community-plugins/foo')
     expect(screen.getByRole('button', { name: 'Find' })).toBeDisabled()
 
     await user.clear(input)
@@ -470,13 +468,14 @@ describe('MarketplacePanel community plugins', () => {
       within(result).getByRole('button', { name: 'Card alice_foo' })
     )
     expect(
-      await screen.findByText('Installing alice_foo from Community')
+      await screen.findByText('Installing alice_foo from Official')
     ).toBeVisible()
     await user.click(within(result).getByRole('button', { name: 'Clear' }))
     expect(screen.queryByText('Result for plugin code 40817265')).toBeNull()
-    expect(requestedUrls(fetchMock)).toContain(
-      'https://www.newapi.ai/api/v1/community/resolve?code=40817265'
-    )
+    // No community site is contacted for a code lookup.
+    expect(
+      requestedUrls(fetchMock).some((url) => url.includes('/resolve'))
+    ).toBe(false)
   })
 
   test('an official plugin code opens the install dialog for the official source', async () => {
@@ -526,62 +525,13 @@ describe('MarketplacePanel community plugins', () => {
       requestedUrls(fetchMock).some((url) => url.includes('/resolve'))
     ).toBe(false)
 
-    // Not an official code: the community site is asked next.
+    // Not an official code: no community site exists to ask next.
     await user.clear(input)
     await user.type(input, '12345679')
     await user.click(screen.getByRole('button', { name: 'Find' }))
     expect(await screen.findByText('No plugin has this code.')).toBeVisible()
-    expect(requestedUrls(fetchMock)).toContain(
-      'https://www.newapi.ai/api/v1/community/resolve?code=12345679'
-    )
-  })
-})
-
-describe('MarketplacePanel download site', () => {
-  test('picking the backup site reloads the list from www.newapi.pro', async () => {
-    const fetchMock = installIndexFetchMock()
-    renderPanel([officialSource])
     expect(
-      await screen.findByRole('heading', { name: officialIndex.name })
-    ).toBeInTheDocument()
-    expect(requestedUrls(fetchMock)).toEqual([DEFAULT_MARKETPLACE_INDEX_URL])
-
-    await userEvent.click(sourceMenu())
-    await userEvent.click(
-      screen.getByRole('menuitemradio', {
-        name: 'Backup site (www.newapi.pro)',
-      })
-    )
-
-    await waitFor(() =>
-      expect(requestedUrls(fetchMock)).toContain(
-        'https://www.newapi.pro/api/v1/plugins/index.json'
-      )
-    )
-    expect(sourceMenu()).toHaveTextContent('Backup site (www.newapi.pro)')
-    expect(usePluginSiteStore.getState().site).toBe('pro')
-  })
-
-  test('from the backup site the main site can be picked again', async () => {
-    usePluginSiteStore.setState({ site: 'pro' })
-    const fetchMock = installIndexFetchMock()
-    renderPanel([officialSource])
-    expect(
-      await screen.findByRole('heading', { name: officialIndex.name })
-    ).toBeInTheDocument()
-    expect(requestedUrls(fetchMock)).toEqual([
-      'https://www.newapi.pro/api/v1/plugins/index.json',
-    ])
-
-    await userEvent.click(sourceMenu())
-    await userEvent.click(
-      screen.getByRole('menuitemradio', { name: 'Main site (www.newapi.ai)' })
-    )
-
-    await waitFor(() =>
-      expect(requestedUrls(fetchMock)).toContain(DEFAULT_MARKETPLACE_INDEX_URL)
-    )
-    expect(sourceMenu()).toHaveTextContent('Main site (www.newapi.ai)')
-    expect(usePluginSiteStore.getState().site).toBe('ai')
+      requestedUrls(fetchMock).some((url) => url.includes('/resolve'))
+    ).toBe(false)
   })
 })

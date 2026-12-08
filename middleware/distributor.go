@@ -241,7 +241,7 @@ func pinnedEndpointCandidateForChannel(c *gin.Context, channel *model.Channel, e
 		if candidate.Meta.Key == expected {
 			expectedOwned = true
 		}
-		// A New API channel may bind several candidates, and a built-in
+		// An upstream gateway channel may bind several candidates, and a built-in
 		// channel type may be declared by several. The first candidate in
 		// generation order that the channel serves executes, so the billing
 		// provider depends only on the channel and the request, never on

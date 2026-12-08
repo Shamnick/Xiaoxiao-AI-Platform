@@ -20,8 +20,8 @@ var SchemaV1 []byte
 //go:embed v1.d.ts
 var TypesV1 []byte
 
-// New API channel types a plugin may not declare in meta.channelTypes: a
-// type-61 channel binds a plugin by key, and a type-60 New API channel
+// Upstream gateway channel types a plugin may not declare in meta.channelTypes: a
+// type-61 channel binds a plugin by key, and a type-60 upstream gateway channel
 // extends with plugins through its own setting.
 const (
 	ChannelTypeNewAPI     = 60
@@ -31,10 +31,10 @@ const (
 // MaxPluginKeyLength is the longest plugin key, in bytes.
 const MaxPluginKeyLength = 30
 
-// newAPIReservedKeys are the keys new-api refuses because /{key} would collide
+// newAPIReservedKeys are the keys the host refuses because /{key} would collide
 // with its own paths: api, the first segments of its routes and reserved route
 // namespaces, and the route prefixes its built-in plugins own. A root-module
-// test derives the set from new-api's routers and checks this list.
+// test derives the set from the host's routers and checks this list.
 var newAPIReservedKeys = []string{
 	"401", "403", "404", "500", "503", "about", "ali", "api", "assets", "channels", "chat", "chat2link",
 	"console", "dashboard", "errors", "forbidden", "forgot-password", "keys", "login", "mj", "models",
@@ -44,9 +44,9 @@ var newAPIReservedKeys = []string{
 	"user", "user-agreement", "users", "v1", "v1beta", "wallet",
 }
 
-// NewAPIReservedKeys returns, sorted, the plugin keys new-api refuses because
+// NewAPIReservedKeys returns, sorted, the plugin keys the host refuses because
 // they collide with its own paths, for another host that warns authors of
-// plugins meant for new-api too. Each call returns a new slice.
+// plugins meant for this platform too. Each call returns a new slice.
 func NewAPIReservedKeys() []string {
 	return slices.Clone(newAPIReservedKeys)
 }

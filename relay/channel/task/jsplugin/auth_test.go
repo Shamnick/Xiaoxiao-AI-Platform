@@ -151,5 +151,5 @@ export function buildContentRequest(ctx){return {url:ctx.baseUrl+"/content/"+ctx
 			}
 		})
 	}
-	assert.Equal(t, 1, exchanges, "the vendor token exchange runs only for the oauth2_jwt vendor channel, never for a New API channel")
+	assert.Equal(t, 1, exchanges, "the vendor token exchange runs only for the oauth2_jwt vendor channel, never for an upstream gateway channel")
 }

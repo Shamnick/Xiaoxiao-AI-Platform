@@ -97,9 +97,9 @@ func (s *RequestPolicyState) BeginAttempt(channel *model.Channel, group string) 
 
 // RelayErrorSource tells where a failed attempt went wrong: "channel" for the
 // channel's own key or config (channel:* codes), "transport" when the
-// upstream could not be reached, "local" for an error new-api raised itself
+// upstream could not be reached, "local" for an error the gateway raised itself
 // before or without an upstream answer, and "upstream" for an upstream error
-// response. Adaptors also report what the upstream answered with new-api
+// response. Adaptors also report what the upstream answered with gateway
 // error values, so the response codes count as upstream, and a local error
 // that wraps another relay error takes that error's source.
 func RelayErrorSource(err *types.NewAPIError) string {

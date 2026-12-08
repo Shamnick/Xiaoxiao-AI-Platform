@@ -36,9 +36,9 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at:
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the community leaders responsible for enforcement through a GitHub Security Advisory:
 
-**Email:** support@quantumnous.com
+**Private report:** https://github.com/Shamnick/Xiaoxiao-AI-Platform/security/advisories/new
 
 All complaints will be reviewed and investigated promptly and fairly.
 

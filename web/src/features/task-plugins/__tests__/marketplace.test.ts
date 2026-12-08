@@ -21,7 +21,6 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'vitest'
 
 import {
-  COMMUNITY_MARKETPLACE_INDEX_URL,
   deriveInstallState,
   findMarketplaceVersion,
   findRevokedEntry,
@@ -40,7 +39,8 @@ import type {
   TaskPluginListItem,
 } from '../types'
 
-const OFFICIAL_INDEX_URL = 'https://www.newapi.ai/api/v1/plugins/index.json'
+const OFFICIAL_INDEX_URL =
+  'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json'
 
 function marketplacePlugin(
   overrides: Partial<MarketplacePlugin> = {}
@@ -110,7 +110,7 @@ describe('marketplace source path resolution', () => {
   test('resolves against a root index without dropping the path', () => {
     assert.equal(
       resolvePluginSourceUrl(OFFICIAL_INDEX_URL, 'x/1.0.0/plugin.js'),
-      'https://www.newapi.ai/api/v1/plugins/x/1.0.0/plugin.js'
+      'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/x/1.0.0/plugin.js'
     )
   })
 
@@ -718,18 +718,16 @@ describe('source integrity and trust labels', () => {
     )
   })
 
-  test('labels the built-in community address as community', () => {
-    assert.equal(
-      marketplaceSourceKind(` ${COMMUNITY_MARKETPLACE_INDEX_URL} `),
-      'community'
-    )
+  test('labels a blank address as third-party when no community source is built in', () => {
+    assert.equal(marketplaceSourceKind(''), 'third_party')
+    assert.equal(marketplaceSourceKind('   '), 'third_party')
   })
 
   test.each([
     'https://mirror.example/index.json',
-    `${COMMUNITY_MARKETPLACE_INDEX_URL}?official=1`,
+    `${OFFICIAL_INDEX_URL}?official=1`,
     OFFICIAL_INDEX_URL.replace('https:', 'http:'),
-    'https://newapi.ai/api/v1/community/index.json',
+    'https://example.com/api/v1/community/index.json',
   ])('labels %s as third-party', (indexUrl) => {
     assert.equal(marketplaceSourceKind(indexUrl), 'third_party')
   })
@@ -814,7 +812,7 @@ describe('community index fields', () => {
         {
           ...marketplacePlugin({ key: 'alice_foo' }),
           author: { login: ' alice ', url: 'https://github.com/alice' },
-          repo: 'https://github.com/alice/newapi-plugins',
+          repo: 'https://github.com/alice/community-plugins',
           code: ' 40817265 ',
           installs30d: 12,
           recommended: true,
@@ -826,7 +824,7 @@ describe('community index fields', () => {
       login: 'alice',
       url: 'https://github.com/alice',
     })
-    assert.equal(plugin.repo, 'https://github.com/alice/newapi-plugins')
+    assert.equal(plugin.repo, 'https://github.com/alice/community-plugins')
     assert.equal(plugin.code, '40817265')
     assert.equal(plugin.installs30d, 12)
     assert.equal(plugin.recommended, true)

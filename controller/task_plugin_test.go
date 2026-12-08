@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -1659,8 +1658,8 @@ func TestUploadTaskPluginReportsUnknownMetaField(t *testing.T) {
 	}
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
 	assert.False(t, response.Success)
-	assert.Equal(t, `Plugin metadata contains an unknown field "futureField". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.`, response.Message)
-	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.`, response.MessageKey)
+	assert.Equal(t, `Plugin metadata contains an unknown field "futureField". If this plugin was downloaded from the official marketplace, it may require a newer version of this platform. Try updating this platform and installing the plugin again.`, response.Message)
+	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of this platform. Try updating this platform and installing the plugin again.`, response.MessageKey)
 	assert.Equal(t, map[string]any{"field": "futureField"}, response.MessageParams)
 }
 
@@ -1831,9 +1830,8 @@ func TestGetTaskPluginMarketplaceSourcesDefaultWhenUnset(t *testing.T) {
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
 	require.True(t, response.Success)
 	require.Equal(t, []setting.TaskPluginMarketplaceSource{
-		{Name: "Official", IndexURL: "https://www.newapi.ai/api/v1/plugins/index.json"},
-		{Name: "GitHub", IndexURL: "https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/index.json"},
-		{Name: "Community", IndexURL: "https://www.newapi.ai/api/v1/community/index.json"},
+		{Name: "Official", IndexURL: "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"},
+		{Name: "GitHub", IndexURL: "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"},
 	}, response.Data)
 	var count int64
 	require.NoError(t, model.DB.Model(&model.Option{}).Where("key = ?", setting.TaskPluginMarketplaceSourcesKey).Count(&count).Error)
@@ -1844,7 +1842,7 @@ func TestUpdateTaskPluginMarketplaceSourcesRoundTrip(t *testing.T) {
 	setupTaskPluginMarketplaceSourcesTest(t)
 	payload := []setting.TaskPluginMarketplaceSource{
 		{Name: "Mirror", IndexURL: "https://example.com/plugins/index.json"},
-		{Name: "Official", IndexURL: "https://www.newapi.ai/api/v1/plugins/index.json"},
+		{Name: "Official", IndexURL: "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"},
 	}
 	body, err := common.Marshal(payload)
 	require.NoError(t, err)
@@ -2216,7 +2214,7 @@ export function outbound() { return {action: "continue"}; }`, jsplugin.Options{}
 	assert.Contains(t, body, "Plugin rp-scoped changed where it runs")
 }
 
-func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t *testing.T) {
+func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndDoesNotReportInstalls(t *testing.T) {
 	setupTaskPluginFactoryDisableTest(t)
 	// The install count runs beside the request; :memory: needs one connection.
 	sqlDB, err := model.DB.DB()
@@ -2231,20 +2229,15 @@ func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t 
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	t.Cleanup(server.Close)
-	// newapi.ai cannot be reached, so the count goes to the second site.
-	unreachable, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-	unreachableURL := "http://" + unreachable.Addr().String() + "/api/v1/community/installs"
-	require.NoError(t, unreachable.Close())
 	previousInstallsURLs := communityPluginInstallsURLs
-	communityPluginInstallsURLs = []string{unreachableURL, server.URL + "/api/v1/community/installs"}
+	communityPluginInstallsURLs = []string{server.URL + "/api/v1/community/installs"}
 	t.Cleanup(func() { communityPluginInstallsURLs = previousInstallsURLs })
 
-	const officialURL = "https://www.newapi.ai/api/v1/plugins/index.json"
+	const officialURL = "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"
 	const thirdPartyURL = "https://plugins.example.com/index.json"
 	common.OptionMapRWMutex.Lock()
-	common.OptionMap[setting.TaskPluginMarketplaceSourcesKey] = fmt.Sprintf(`[{"name":"Official","index_url":%q},{"name":"Community","index_url":%q},{"name":"Mirror","index_url":%q}]`,
-		officialURL, setting.CommunityTaskPluginMarketplaceIndexURL, thirdPartyURL)
+	common.OptionMap[setting.TaskPluginMarketplaceSourcesKey] = fmt.Sprintf(`[{"name":"Official","index_url":%q},{"name":"Mirror","index_url":%q}]`,
+		officialURL, thirdPartyURL)
 	common.OptionMapRWMutex.Unlock()
 
 	upload := func(key, indexURL string) string {
@@ -2263,8 +2256,8 @@ func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t 
 
 	rejected := []struct{ key, indexURL, message string }{
 		{"alice_foo", "https://unlisted.example.com/index.json", "not in the source list"},
-		{"kling", setting.CommunityTaskPluginMarketplaceIndexURL, "cannot use the key of the built-in plugin kling"},
-		{"foo", setting.CommunityTaskPluginMarketplaceIndexURL, "an underscore, like alice_foo"},
+		{"kling", thirdPartyURL, "cannot use the key of the built-in plugin kling"},
+		{"foo", thirdPartyURL, "an underscore, like alice_foo"},
 		{"bar", thirdPartyURL, "an underscore, like alice_foo"},
 	}
 	for _, tc := range rejected {
@@ -2277,13 +2270,7 @@ func TestUploadTaskPluginAppliesMarketplaceKeyRulesAndCountsCommunityInstalls(t 
 
 	assert.Contains(t, upload("official-only", officialURL), `"success":true`)
 	assert.Contains(t, upload("bob_bar", thirdPartyURL), `"success":true`)
-	assert.Contains(t, upload("alice_foo", setting.CommunityTaskPluginMarketplaceIndexURL), `"success":true`)
 
 	communityInstallReports.Wait()
-	require.Len(t, received, 1, "only the built-in community source counts installs")
-	count := <-received
-	gateway, err := model.GetTaskPluginGatewayID()
-	require.NoError(t, err)
-	assert.Equal(t, map[string]string{"key": "alice_foo", "version": "1.0.0", "gateway": gateway, "path": "/api/v1/community/installs"}, count)
-	assert.Regexp(t, `^[0-9a-f]{64}$`, gateway)
+	assert.Empty(t, received, "the community source is disabled by default, so no install is counted")
 }

@@ -35,7 +35,7 @@ const maxTaskPluginSourceBytes = 8 << 20
 func taskPluginCompileError(c *gin.Context, err error) {
 	var unknownField *jsplugin.UnknownMetaFieldError
 	if errors.As(err, &unknownField) {
-		common.ApiErrorT(c, "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of new-api. Try updating new-api and installing the plugin again.", map[string]any{"field": unknownField.Field})
+		common.ApiErrorT(c, "Plugin metadata contains an unknown field \"{{field}}\". If this plugin was downloaded from the official marketplace, it may require a newer version of this platform. Try updating this platform and installing the plugin again.", map[string]any{"field": unknownField.Field})
 		return
 	}
 	common.ApiError(c, err)
@@ -55,13 +55,10 @@ type taskPluginUploadRequest struct {
 }
 
 // communityPluginInstallsURLs receive the install count of a plugin installed
-// from the built-in community source, tried in order: www.newapi.ai, then the
-// backup site www.newapi.pro when newapi.ai does not answer. Both
-// sites count into the same list. Tests point them at local servers.
-var communityPluginInstallsURLs = []string{
-	"https://www.newapi.ai/api/v1/community/installs",
-	"https://www.newapi.pro/api/v1/community/installs",
-}
+// from the built-in community source, tried in order. The list is empty by
+// default, so no install count is reported anywhere. Tests point it at local
+// servers.
+var communityPluginInstallsURLs = []string{}
 
 // communityInstallReports tracks the install counts still being sent.
 var communityInstallReports sync.WaitGroup

@@ -3,7 +3,7 @@ package jsplugin
 import "github.com/QuantumNous/new-api/pluginkit"
 
 // The plugin API v1 contract, host utilities and execution engine live in
-// the pluginkit module. These names keep the package surface new-api code
+// the pluginkit module. These names keep the package surface host code
 // has always used.
 
 type (

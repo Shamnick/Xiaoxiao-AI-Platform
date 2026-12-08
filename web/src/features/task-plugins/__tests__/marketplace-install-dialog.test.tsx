@@ -959,7 +959,7 @@ function renderSourceDialog(indexUrl: string, pluginSource: string) {
             name: 'Foo',
             latest: '1.0.0',
             author: { login: 'alice', url: 'https://github.com/alice' },
-            repo: 'https://github.com/alice/newapi-plugins',
+            repo: 'https://github.com/alice/community-plugins',
             versions: [{ version: '1.0.0', path: 'plugin.js' }],
           },
           version: '1.0.0',
@@ -979,9 +979,9 @@ const communityPluginSource = `export const meta = {
 }
 export function request() {}`
 
-test('a community plugin names its author and what it can reach, and says what installing reports', async () => {
+test('a plugin from an administrator-added source names its author and what it can reach', async () => {
   renderSourceDialog(
-    'https://www.newapi.ai/api/v1/community/index.json',
+    'https://community.example/index.json',
     communityPluginSource
   )
   expect(screen.getByRole('link', { name: '@alice' })).toHaveAttribute(
@@ -990,7 +990,7 @@ test('a community plugin names its author and what it can reach, and says what i
   )
   expect(screen.getByRole('link', { name: 'Repository' })).toHaveAttribute(
     'href',
-    'https://github.com/alice/newapi-plugins'
+    'https://github.com/alice/community-plugins'
   )
   expect(
     await screen.findByText('Other addresses: api.foo.example, cdn.foo.example')
@@ -999,9 +999,10 @@ test('a community plugin names its author and what it can reach, and says what i
     screen.getByText('The keys and API addresses of the channels that use it')
   ).toBeVisible()
   expect(screen.getByText('The requests and replies it handles')).toBeVisible()
+  // No built-in community source exists, so nothing reports installs.
   expect(
-    screen.getByText(/random ID of this gateway to newapi\.ai/)
-  ).toBeVisible()
+    screen.queryByText(/random ID of this gateway/)
+  ).not.toBeInTheDocument()
   expect(
     screen.queryByText(/Plugins can access channel credentials/)
   ).not.toBeInTheDocument()
@@ -1012,12 +1013,12 @@ test('a third-party source shows what the plugin can reach but reports no instal
   expect(
     await screen.findByText('Other addresses: api.foo.example, cdn.foo.example')
   ).toBeVisible()
-  expect(screen.queryByText(/newapi\.ai/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/community site/i)).not.toBeInTheDocument()
 })
 
 test('an official plugin keeps the short credentials notice', async () => {
   renderSourceDialog(
-    'https://www.newapi.ai/api/v1/plugins/index.json',
+    'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json',
     communityPluginSource
   )
   expect(

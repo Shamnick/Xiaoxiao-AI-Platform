@@ -1,16 +1,23 @@
 WEB_DIR = ./web
 API_DIR = .
+BIN_DIR = ./bin
+BIN_NAME = xx-ai
 DEV_WEB_PORT ?= 5173
 DEV_COMPOSE_FILE = docker-compose.dev.yml
 DEV_POSTGRES_SERVICE = postgres
-DEV_API_SERVICE = new-api
-DEV_POSTGRES_DB = new-api
+DEV_API_SERVICE = xiaoxiao-ai
+DEV_POSTGRES_DB = xiaoxiao_ai
 DEV_POSTGRES_USER = root
-DEV_SQLITE_PATH ?= one-api.db
+DEV_SQLITE_PATH ?= xiaoxiao-ai.db
 
-.PHONY: all build-web build-all-web start-api dev dev-api dev-api-rebuild dev-web reset-setup test
+.PHONY: all build build-web build-all-web start-api dev dev-api dev-api-rebuild dev-web reset-setup test
 
 all: build-all-web start-api
+
+build:
+	@echo "Building $(BIN_NAME)..."
+	@mkdir -p $(BIN_DIR)
+	@cd $(API_DIR) && go build -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=$$(cat VERSION)'" -o $(BIN_DIR)/$(BIN_NAME)
 
 build-web:
 	@echo "Building web frontend..."

@@ -104,32 +104,25 @@ describe('changelog path and language resolution', () => {
     expect(
       resolvePluginChangelogUrl(GITHUB_MARKETPLACE_INDEX_URL, plugin, '1.2.0')
     ).toBe(
-      'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/plugins/tasks/demo/1.2.0/CHANGELOG.md'
+      'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/plugins/tasks/demo/1.2.0/CHANGELOG.md'
     )
     expect(resolvePluginChangelogUrl(indexUrl, plugin, '9.0.0')).toBeNull()
   })
 
-  test('the official proxy index resolves only its registered key/version to the official repository', () => {
-    const proxyPlugin = {
+  test('the official index resolves the sidecar beside its registered path', () => {
+    const officialPlugin = {
       ...plugin,
-      versions: [{ version: '1.2.0', path: 'demo/1.2.0/plugin.js' }],
+      versions: [{ version: '1.2.0', path: 'tasks/demo/1.2.0/plugin.js' }],
     }
     expect(
       resolvePluginChangelogUrl(
         DEFAULT_MARKETPLACE_INDEX_URL,
-        proxyPlugin,
+        officialPlugin,
         '1.2.0'
       )
     ).toBe(
-      'https://raw.githubusercontent.com/QuantumNous/new-api-plugins/main/plugins/tasks/demo/1.2.0/CHANGELOG.md'
+      'https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/tasks/demo/1.2.0/CHANGELOG.md'
     )
-    expect(
-      resolvePluginChangelogUrl(
-        DEFAULT_MARKETPLACE_INDEX_URL,
-        { ...proxyPlugin, key: 'other' },
-        '1.2.0'
-      )
-    ).toBeNull()
   })
 
   test.each([
@@ -544,19 +537,19 @@ describe('changelogs listed in the index', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  test('newapi.ai files follow the plugin site choice', async () => {
+  test('custom source files are fetched unchanged regardless of the site choice', async () => {
     usePluginSiteStore.setState({ site: 'pro' })
     const fetchMock = vi.fn(async (_url: string) => new Response(english))
     vi.stubGlobal('fetch', fetchMock)
     await fetchPluginChangelog({
-      indexUrl: 'https://www.newapi.ai/api/v1/community/index.json',
+      indexUrl: 'https://example.com/api/v1/community/index.json',
       plugin: listed,
       version: '1.2.0',
       language: 'en',
       signal: new AbortController().signal,
     })
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      'https://www.newapi.pro/api/v1/community/files/changelog',
+      'https://example.com/api/v1/community/files/changelog',
     ])
   })
 })
