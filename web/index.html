@@ -13,20 +13,19 @@
       content="小小科技 AI 平台 — 统一 AI API 网关与管理控制台。"
     />
 
-    <meta name="theme-color" content="#fff" />
+    <meta name="theme-color" content="#060b14" />
     <!-- Resolve the theme before first paint so the page never flashes light
          and one-shot detectors (e.g. Dark Reader) see the real theme.
+         Default is dark; an explicit saved preference always wins.
          Keep in sync with ThemeProvider and THEME_STORAGE_KEYS.mode. -->
     <script>
       ;(function () {
-        var theme = 'system'
+        var theme = 'dark'
         try {
-          theme = localStorage.getItem('xx-ai:theme:v1:mode') || 'system'
+          theme = localStorage.getItem('xx-ai:theme:v1:mode') || 'dark'
         } catch (e) {}
         if (theme !== 'dark' && theme !== 'light') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light'
+          theme = 'dark'
         }
         document.documentElement.classList.add(theme)
       })()

@@ -1,0 +1,278 @@
+/*
+ * 小小科技 xx-tech 视觉层
+ *
+ * 深色（默认）：星云径向光 + 青色网格背景、玻璃面板、霓虹描边、渐变字、终端面板、KPI 卡。
+ * 浅色：保留清爽青绿体系，仅做极淡光晕。
+ *
+ * 约定：
+ * - 基础令牌（颜色/圆角/字体）在 theme.css 的 :root 与 .dark 中定义；
+ * - 本文件只提供背景层、通用 class 与「深色模式下的组件增强」，不改变任何组件结构与布局；
+ * - 组件增强全部以 html.dark + [data-slot] 选择器限定，浅色模式不受影响。
+ */
+
+@layer base {
+  /* 深色：星云径向光 + 青色网格，固定在视口，不参与滚动 */
+  html.dark body {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(1100px 620px at 78% -10%, rgba(34, 211, 238, 0.13), transparent 60%),
+      radial-gradient(900px 560px at 6% 8%, rgba(255, 77, 246, 0.08), transparent 62%),
+      linear-gradient(180deg, #060b14, #04070e 60%, #03060c),
+      linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      auto,
+      48px 48px,
+      48px 48px;
+    background-attachment: fixed;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+  }
+
+  /* 浅色：极淡青绿光晕，保持清爽 */
+  html:not(.dark) body {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(ellipse 70% 48% at 0% 0%, rgba(20, 184, 166, 0.06), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(6, 182, 212, 0.04), transparent 55%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  /* 深色细滚动条 */
+  html.dark ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgba(90, 140, 200, 0.3);
+    border-radius: 8px;
+  }
+  html.dark ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* ── 通用 class ─────────────────────────────────────────────────────── */
+
+  /* 玻璃面板：半透明卡片 + 模糊 + 细描边 */
+  .xx-glass {
+    background: color-mix(in oklch, var(--card) 82%, transparent);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* 悬停提亮 + 青色描边 */
+  .xx-hover {
+    transition:
+      transform 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .xx-hover:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+    box-shadow: 0 18px 50px rgba(2, 8, 18, 0.55);
+  }
+
+  /* 霓虹外发光 */
+  .xx-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 35%, transparent),
+      0 18px 50px rgba(2, 8, 18, 0.55);
+  }
+
+  /* 渐变标题字（青 → 蓝 → 粉，带流光） */
+  .xx-gradient-text {
+    background: linear-gradient(112deg, #ffffff 6%, var(--primary) 40%, #a5f3fc 56%, #ff4df6 96%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: xx-shine 7s linear infinite;
+  }
+
+  /* 主按钮：蓝青渐变 + 光晕 */
+  .xx-btn-primary {
+    background: linear-gradient(135deg, #0066ff, #0088cc);
+    color: #ffffff;
+    border: 1px solid transparent;
+    box-shadow: 0 4px 24px rgba(0, 102, 255, 0.35);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .xx-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(0, 102, 255, 0.5);
+  }
+
+  /* 胶囊徽标 + 脉冲点 */
+  .xx-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklch, var(--primary) 40%, transparent);
+    background: color-mix(in oklch, var(--primary) 8%, transparent);
+    color: var(--primary);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .xx-badge-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+    animation: xx-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* 终端面板 */
+  .xx-terminal {
+    background: #050a12;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: #cfe6ff;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .xx-terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    color: var(--muted-foreground);
+  }
+  .xx-terminal-bar i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: rgba(90, 140, 200, 0.35);
+  }
+
+  /* KPI 数字卡 */
+  .xx-kpi {
+    background: color-mix(in oklch, var(--card) 90%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .xx-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, var(--primary), #0066ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* 霓虹 chip（模型能力标签） */
+  .xx-chip {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 6px;
+    background: color-mix(in oklch, var(--primary) 10%, transparent);
+    border: 1px solid color-mix(in oklch, var(--primary) 22%, transparent);
+    color: color-mix(in oklch, var(--primary) 70%, #ffffff);
+    font-size: 0.72rem;
+  }
+
+  /* ── 深色模式组件增强（仅视觉，不改结构）─────────────────────────────── */
+
+  /* 卡片：玻璃 + 深投影，悬停描边泛青 */
+  html.dark [data-slot='card'] {
+    background: color-mix(in oklch, var(--card) 88%, transparent);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 18px 50px rgba(2, 8, 18, 0.35);
+  }
+  html.dark [data-slot='card']:hover {
+    border-color: color-mix(in oklch, var(--primary) 32%, var(--border));
+  }
+
+  /* 主按钮：蓝青渐变 + 光晕 */
+  html.dark [data-slot='button'][class*='bg-primary'] {
+    background-image: linear-gradient(135deg, #0066ff, #0ea5c4);
+    box-shadow: 0 4px 24px rgba(0, 102, 255, 0.28);
+  }
+  html.dark [data-slot='button'][class*='bg-primary']:hover {
+    filter: brightness(1.08);
+  }
+
+  /* 输入类：半透明底 + 聚焦霓虹环 */
+  html.dark :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']) {
+    background: color-mix(in oklch, var(--card) 70%, transparent);
+  }
+  html.dark :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  /* 表格：表头更深、行悬停青色微光 */
+  html.dark [data-slot='table-header'] {
+    background: var(--table-header);
+  }
+  html.dark [data-slot='table-row']:hover {
+    background: color-mix(in oklch, var(--primary) 6%, var(--background));
+  }
+
+  /* 弹层：玻璃面板 + 青色描边 */
+  html.dark :is(
+    [data-slot='dialog-content'],
+    [data-slot='sheet-content'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='select-content']
+  ) {
+    background: color-mix(in oklch, var(--popover) 92%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-color: color-mix(in oklch, var(--primary) 22%, var(--border));
+    box-shadow: 0 24px 60px rgba(2, 8, 18, 0.6);
+  }
+
+  /* 侧栏：选中项霓虹指示 */
+  html.dark [data-slot='sidebar'] [data-active] {
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+}
+
+@keyframes xx-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.5;
+  }
+}
+
+@keyframes xx-shine {
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xx-gradient-text,
+  .xx-badge-dot {
+    animation: none;
+  }
+  .xx-hover:hover,
+  .xx-btn-primary:hover {
+    transform: none;
+  }
+}
