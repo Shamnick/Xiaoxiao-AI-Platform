@@ -212,7 +212,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
   const right = visible.slice(half)
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
+    <section className='xx-card overflow-hidden rounded-lg'>
       {/* Chart block ----------------------------------------------------- */}
       <header className='px-5 py-4'>
         <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
@@ -279,8 +279,8 @@ function VendorList(props: {
     <ul>
       {props.rows.map((vendor) => (
         <li key={vendor.vendor} className='flex items-center gap-3 py-2.5'>
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
-            {vendor.rank}.
+          <span className={vendor.rank <= 3 ? 'xx-rank xx-rank-top' : 'xx-rank'}>
+            {vendor.rank}
           </span>
           <span
             aria-hidden
@@ -289,12 +289,22 @@ function VendorList(props: {
               backgroundColor: props.colourMap[vendor.vendor] ?? '#94a3b8',
             }}
           />
-          <VendorLink
-            vendor={vendor.vendor}
-            className='text-foreground min-w-0 flex-1 truncate text-sm font-medium'
-          >
-            {vendor.vendor}
-          </VendorLink>
+          <div className='min-w-0 flex-1'>
+            <VendorLink
+              vendor={vendor.vendor}
+              className='text-foreground block min-w-0 truncate text-sm font-medium'
+            >
+              {vendor.vendor}
+            </VendorLink>
+            <div className='xx-progress mt-1.5' aria-hidden>
+              <div
+                className='xx-progress-bar'
+                style={{
+                  width: `${Math.min(100, Math.max(2, vendor.share * 100)).toFixed(2)}%`,
+                }}
+              />
+            </div>
+          </div>
           <div className='shrink-0 text-right'>
             <div className='text-foreground font-mono text-sm font-semibold tabular-nums'>
               {formatTokens(vendor.total_tokens)}

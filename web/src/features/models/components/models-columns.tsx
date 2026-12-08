@@ -106,8 +106,8 @@ export function useModelsColumns(
           const iconKey = model.icon || vendor?.icon || model.model_name[0]
           return (
             <div className='flex max-w-[320px] min-w-0 items-start gap-2.5 py-1'>
-              <span className='mt-1 flex size-6 shrink-0 items-center justify-center'>
-                {getLobeIcon(iconKey, 24)}
+              <span className='xx-icon-gradient mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg'>
+                {getLobeIcon(iconKey, 18)}
               </span>
               <div className='min-w-0 flex-1'>
                 <div className='flex min-w-0 items-center gap-1'>
@@ -254,7 +254,13 @@ export function useModelsColumns(
             expandable
             max={1}
             items={parseModelTags(row.original.tags ?? '').map((tag) => (
-              <StatusBadge key={tag} label={tag} variant='neutral' size='sm' />
+              <StatusBadge
+                key={tag}
+                label={tag}
+                variant='neutral'
+                size='sm'
+                className='xx-chip'
+              />
             ))}
           />
         ),

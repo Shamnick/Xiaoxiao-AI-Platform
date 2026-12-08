@@ -79,8 +79,12 @@ function ModelList(props: {
               : 'flex items-center gap-3 py-2.5'
           }
         >
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
-            {row.rank}.
+          <span
+            className={
+              row.rank <= 3 ? 'xx-rank xx-rank-top' : 'xx-rank'
+            }
+          >
+            {row.rank}
           </span>
           <span className='shrink-0'>
             {getLobeIcon(row.vendor_icon, compact ? 20 : 22)}
@@ -108,6 +112,14 @@ function ModelList(props: {
                 {row.vendor.toLowerCase()}
               </VendorLink>
             </p>
+            <div className='xx-progress mt-1.5' aria-hidden>
+              <div
+                className='xx-progress-bar'
+                style={{
+                  width: `${Math.min(100, Math.max(2, row.share * 100)).toFixed(2)}%`,
+                }}
+              />
+            </div>
           </div>
           <div className='shrink-0 text-right'>
             <div

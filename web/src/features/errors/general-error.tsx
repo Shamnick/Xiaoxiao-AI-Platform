@@ -21,7 +21,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+
+import { ErrorShell } from './error-shell'
 
 const FEEDBACK_URL =
   'https://github.com/Shamnick/Xiaoxiao-AI-Platform/issues'
@@ -79,22 +80,24 @@ export function GeneralError({
     : t('Please try again later.')
 
   return (
-    <div className={cn('h-svh w-full', className)}>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center gap-2'>
-        {!minimal && status !== undefined && (
-          <h1 className='text-[7rem] leading-tight font-bold'>{status}</h1>
-        )}
-        <span className='font-medium'>{title}</span>
-        <p className='text-muted-foreground text-center'>
-          {t('We apologize for the inconvenience.')} <br /> {description}
-        </p>
-        {!minimal && (
-          <p className='text-muted-foreground text-center text-sm'>
-            {t('If this keeps happening, please report it on GitHub Issues.')}
-          </p>
-        )}
-        {!minimal && (
-          <div className='mt-6 flex flex-wrap justify-center gap-4'>
+    <ErrorShell
+      className={className}
+      code={minimal ? undefined : status}
+      title={title}
+      description={
+        <>
+          <p>{t('We apologize for the inconvenience.')}</p>
+          <p>{description}</p>
+        </>
+      }
+      hint={
+        minimal
+          ? undefined
+          : t('If this keeps happening, please report it on GitHub Issues.')
+      }
+      actions={
+        minimal ? undefined : (
+          <>
             <Button variant='outline' onClick={() => history.go(-1)}>
               {t('Go Back')}
             </Button>
@@ -110,12 +113,15 @@ export function GeneralError({
             >
               {t('Report an issue')}
             </Button>
-            <Button onClick={() => navigate({ to: '/' })}>
+            <Button
+              className='xx-btn-primary'
+              onClick={() => navigate({ to: '/' })}
+            >
               {t('Back to Home')}
             </Button>
-          </div>
-        )}
-      </div>
-    </div>
+          </>
+        )
+      }
+    />
   )
 }
