@@ -534,6 +534,7 @@ export function ChannelsTable() {
             'No channels available. Create your first channel to get started.'
           )}
           skeletonKeyPrefix='channel-skeleton'
+          tableClassName='xx-table-shell'
           enableCardView
           viewMode={viewMode}
           onViewModeChange={setViewMode}

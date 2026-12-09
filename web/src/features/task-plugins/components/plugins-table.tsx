@@ -454,6 +454,7 @@ export function PluginsTable(props: PluginsTableProps) {
         applyHeaderSize
         enableCardView
         viewModeStorageKey={VIEW_MODE_STORAGE_KEY}
+        tableClassName='xx-table-shell'
         renderCard={(row) => (
           <PluginCard
             row={row}

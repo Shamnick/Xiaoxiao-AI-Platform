@@ -163,6 +163,7 @@ export function ChannelsPrimaryButtons() {
         <Tooltip>
           <TooltipTrigger render={<span className='inline-flex' />}>
             <Button
+              className='xx-btn-primary'
               onClick={() => {
                 if (!canEditSensitive) return
                 setCurrentRow(null)

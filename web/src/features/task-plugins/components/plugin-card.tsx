@@ -101,7 +101,7 @@ function PluginCardComponent({
             <div className='truncate text-sm font-medium'>
               {localizedPluginName(row.original.meta, i18n.language)}
             </div>
-            <div className='text-muted-foreground truncate font-mono text-xs'>
+            <div className='xx-readout text-muted-foreground truncate text-xs'>
               {row.original.meta.key}
             </div>
           </div>
