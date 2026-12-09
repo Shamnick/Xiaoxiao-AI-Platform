@@ -61,6 +61,7 @@ export function SubscriptionsTable() {
       )}
       skeletonKeyPrefix='subscriptions-skeleton'
       applyHeaderSize
+      tableClassName='xx-table-shell'
     />
   )
 }

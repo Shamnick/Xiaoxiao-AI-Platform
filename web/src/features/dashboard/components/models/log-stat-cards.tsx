@@ -144,7 +144,7 @@ export function LogStatCards(props: LogStatCardsProps) {
   })
 
   return (
-    <div className='overflow-hidden rounded-lg border'>
+    <div className='xx-panel overflow-hidden rounded-lg'>
       <div className='divide-border/60 grid min-w-0 grid-cols-2 divide-x sm:grid-cols-3 lg:grid-cols-7'>
         {items.map((it, idx) => {
           const Icon = it.icon
@@ -171,7 +171,7 @@ export function LogStatCards(props: LogStatCardsProps) {
             valueContent = (
               <>
                 <div
-                  className='text-foreground mt-1 max-w-full truncate font-mono text-base leading-tight font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl sm:leading-normal'
+                  className='xx-value-gradient mt-1 max-w-full truncate font-mono text-base leading-tight font-bold tracking-tight sm:mt-2 sm:text-2xl sm:leading-normal'
                   title={it.fullValue}
                 >
                   {it.value}
@@ -205,7 +205,7 @@ export function LogStatCards(props: LogStatCardsProps) {
                   <Icon />
                 </IconBadge>
                 <div
-                  className='text-muted-foreground truncate text-[11px] leading-4 font-medium tracking-wide uppercase sm:text-xs sm:tracking-wider'
+                  className='xx-mono-label truncate text-[11px] leading-4 sm:text-xs'
                   title={it.title}
                 >
                   {it.title}

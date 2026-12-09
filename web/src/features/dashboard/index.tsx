@@ -181,18 +181,28 @@ function PerformanceOverviewFallback() {
   )
 }
 
-const SECTION_META: Record<DashboardSectionId, { titleKey: string }> = {
+const SECTION_META: Record<
+  DashboardSectionId,
+  { titleKey: string; descriptionKey: string }
+> = {
   overview: {
     titleKey: 'Overview',
+    descriptionKey:
+      'A focused home for keys, balance, routing, and service health.',
   },
   models: {
     titleKey: 'Model Call Analytics',
+    descriptionKey:
+      'Track model usage, token throughput, and call distribution.',
   },
   flow: {
     titleKey: 'Flow',
+    descriptionKey:
+      'Inspect how requests move between users, keys, and models.',
   },
   users: {
     titleKey: 'User Analytics',
+    descriptionKey: 'Compare consumption and request trends across users.',
   },
 }
 
@@ -329,6 +339,9 @@ export function Dashboard() {
   return (
     <SectionPageLayout>
       <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
+      <SectionPageLayout.Description>
+        {t(meta.descriptionKey)}
+      </SectionPageLayout.Description>
       <SectionPageLayout.Content>
         <div className='space-y-3 sm:space-y-4'>
           <div className='flex flex-wrap items-center justify-between gap-1.5 sm:gap-2'>

@@ -15,8 +15,16 @@
   html.dark body {
     background-color: var(--background);
     background-image:
-      radial-gradient(1100px 620px at 78% -10%, rgba(34, 211, 238, 0.13), transparent 60%),
-      radial-gradient(900px 560px at 6% 8%, rgba(255, 77, 246, 0.08), transparent 62%),
+      radial-gradient(
+        1100px 620px at 78% -10%,
+        rgba(34, 211, 238, 0.13),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 560px at 6% 8%,
+        rgba(255, 77, 246, 0.08),
+        transparent 62%
+      ),
       linear-gradient(180deg, #060b14, #04070e 60%, #03060c),
       linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
       linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
@@ -34,8 +42,16 @@
   html:not(.dark) body {
     background-color: var(--background);
     background-image:
-      radial-gradient(ellipse 70% 48% at 0% 0%, rgba(20, 184, 166, 0.06), transparent 58%),
-      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(6, 182, 212, 0.04), transparent 55%);
+      radial-gradient(
+        ellipse 70% 48% at 0% 0%,
+        rgba(20, 184, 166, 0.06),
+        transparent 58%
+      ),
+      radial-gradient(
+        ellipse 50% 40% at 100% 100%,
+        rgba(6, 182, 212, 0.04),
+        transparent 55%
+      );
     background-attachment: fixed;
     background-repeat: no-repeat;
   }
@@ -87,7 +103,13 @@
 
   /* 渐变标题字（青 → 蓝 → 粉，带流光） */
   .xx-gradient-text {
-    background: linear-gradient(112deg, #ffffff 6%, var(--primary) 40%, #a5f3fc 56%, #ff4df6 96%);
+    background: linear-gradient(
+      112deg,
+      #ffffff 6%,
+      var(--primary) 40%,
+      #a5f3fc 56%,
+      #ff4df6 96%
+    );
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -209,10 +231,20 @@
   }
 
   /* 输入类：半透明底 + 聚焦霓虹环 */
-  html.dark :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']) {
+  html.dark
+    :is(
+      [data-slot='input'],
+      [data-slot='textarea'],
+      [data-slot='select-trigger']
+    ) {
     background: color-mix(in oklch, var(--card) 70%, transparent);
   }
-  html.dark :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible {
+  html.dark
+    :is(
+      [data-slot='input'],
+      [data-slot='textarea'],
+      [data-slot='select-trigger']
+    ):focus-visible {
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 22%, transparent);
   }
 
@@ -225,13 +257,14 @@
   }
 
   /* 弹层：玻璃面板 + 青色描边 */
-  html.dark :is(
-    [data-slot='dialog-content'],
-    [data-slot='sheet-content'],
-    [data-slot='popover-content'],
-    [data-slot='dropdown-menu-content'],
-    [data-slot='select-content']
-  ) {
+  html.dark
+    :is(
+      [data-slot='dialog-content'],
+      [data-slot='sheet-content'],
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='select-content']
+    ) {
     background: color-mix(in oklch, var(--popover) 92%, transparent);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
@@ -332,7 +365,8 @@ html.dark .xx-icon-gradient {
     color-mix(in oklch, var(--primary) 26%, transparent),
     color-mix(in oklch, var(--primary) 6%, transparent)
   );
-  box-shadow: inset 0 0 18px color-mix(in oklch, var(--primary) 14%, transparent);
+  box-shadow: inset 0 0 18px
+    color-mix(in oklch, var(--primary) 14%, transparent);
 }
 
 /* 等宽技术标签：大写 + 字距 */
@@ -521,4 +555,213 @@ html:not(.dark) .xx-gradient-text {
     #c026d3 96%
   );
   background-size: 220% 100%;
+}
+
+/* ── Batch 4：用户中心（统一壳层 + 控制台各页面）────────────────────────── */
+
+/* 顶栏：玻璃化 + 底部细描边（不叠加背景，仅替换表面） */
+.xx-shell-header {
+  background: color-mix(in oklch, var(--background) 78%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+html.dark .xx-shell-header {
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+  border-bottom-color: color-mix(in oklch, var(--primary) 16%, var(--border));
+}
+
+/* 侧栏：玻璃表面 + 细描边 */
+.xx-shell-sidebar {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+html.dark .xx-shell-sidebar {
+  background: color-mix(in oklch, var(--sidebar) 82%, transparent);
+  border-right: 1px solid color-mix(in oklch, var(--primary) 14%, var(--border));
+}
+
+/* 侧栏分组标题：等宽大写 + 字距 */
+.xx-nav-group-label {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--muted-foreground) 80%, transparent);
+}
+
+/* 侧栏菜单项：悬停青色微光 + 选中霓虹指示 */
+.xx-nav-item {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.xx-nav-item:hover {
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  color: color-mix(in oklch, var(--primary) 70%, var(--foreground));
+}
+html.dark .xx-nav-item[data-active] {
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+html.dark .xx-nav-item[data-active]:hover {
+  background: color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+/* 顶栏导航链接：悬停青色下划线流光 */
+.xx-top-nav-link {
+  position: relative;
+  transition: color 0.15s ease;
+}
+.xx-top-nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.35rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.xx-top-nav-link:hover::after {
+  opacity: 1;
+}
+
+/* 页面标题区：标题 + 描述 + 右侧操作区 */
+.xx-page-header {
+  border-bottom: 1px solid
+    color-mix(in oklch, var(--primary) 12%, var(--border));
+}
+.xx-page-title {
+  letter-spacing: -0.01em;
+}
+html.dark .xx-page-title {
+  background: linear-gradient(135deg, #ffffff 12%, var(--primary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.xx-page-desc {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+/* 控制台面板：玻璃 + 1px 青调描边 + 深投影（表格外壳 / 筛选工具栏 / 统计条） */
+.xx-panel {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 14px 40px rgba(2, 8, 18, 0.1);
+}
+html.dark .xx-panel {
+  border-color: color-mix(in oklch, var(--primary) 16%, var(--border));
+  box-shadow: 0 18px 50px rgba(2, 8, 18, 0.42);
+}
+
+/* 表格外壳：玻璃 + 表头更沉 + 描边泛青 */
+.xx-table-shell {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 86%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+html.dark .xx-table-shell {
+  border-color: color-mix(in oklch, var(--primary) 18%, var(--border));
+  box-shadow: 0 18px 50px rgba(2, 8, 18, 0.4);
+}
+
+/* 筛选工具栏：玻璃条 */
+.xx-toolbar {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 80%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+html.dark .xx-toolbar {
+  border-color: color-mix(in oklch, var(--primary) 14%, var(--border));
+}
+
+/* 渐变读数：仅叠加渐变与等宽数字，不改字号（与既有字号工具类组合使用） */
+.xx-value-gradient {
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--primary), #0066ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html:not(.dark) .xx-value-gradient {
+  background-image: linear-gradient(135deg, #0d9488, #0284c7);
+}
+
+/* 统计瓦片：玻璃小卡 + 悬停上浮 */
+.xx-stat-tile {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 78%, transparent);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.xx-stat-tile:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklch, var(--primary) 45%, transparent);
+}
+html.dark .xx-stat-tile:hover {
+  box-shadow: 0 14px 36px rgba(2, 8, 18, 0.5);
+}
+
+/* 套餐卡：玻璃 + 悬停上浮；推荐档加霓虹描边 */
+.xx-plan-card {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.xx-plan-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+}
+html.dark .xx-plan-card:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--primary) 20%, transparent),
+    0 24px 60px rgba(2, 8, 18, 0.6);
+}
+.xx-plan-featured {
+  border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent);
+}
+html.dark .xx-plan-featured {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--primary) 34%, transparent),
+    0 0 26px color-mix(in oklch, var(--primary) 20%, transparent);
+}
+
+/* 详情抽屉 / 弹层内的分组小标题 */
+.xx-detail-label {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xx-nav-item,
+  .xx-top-nav-link,
+  .xx-top-nav-link::after,
+  .xx-stat-tile,
+  .xx-plan-card {
+    transition: none;
+  }
+  .xx-stat-tile:hover,
+  .xx-plan-card:hover {
+    transform: none;
+  }
 }

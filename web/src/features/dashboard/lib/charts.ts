@@ -16,8 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { dataScheme as vchartDefaultDataScheme } from '@visactor/vchart/esm/theme/color-scheme/builtin/default'
-
 import { MAX_CHART_TREND_POINTS } from '@/features/dashboard/constants'
 import type {
   QuotaDataItem,
@@ -39,15 +37,66 @@ type TooltipLineItem = {
   shapeSize?: number
 }
 
-export function getDashboardChartColors(domainLength: number): string[] {
-  const scheme =
-    vchartDefaultDataScheme.find(
-      (item) => !item.maxDomainLength || domainLength <= item.maxDomainLength
-    ) ?? vchartDefaultDataScheme.at(-1)
+const CHART_TOKEN_NAMES = [
+  '--chart-1',
+  '--chart-2',
+  '--chart-3',
+  '--chart-4',
+  '--chart-5',
+] as const
 
-  return (scheme?.scheme ?? []).filter(
-    (color): color is string => typeof color === 'string'
-  )
+// theme.css 的 --chart-1..5 在取不到计算样式时（jsdom / 首帧）使用的兜底值。
+const CHART_TOKEN_FALLBACK: Record<'light' | 'dark', string[]> = {
+  light: ['#0d9488', '#06b6d4', '#2f7be0', '#c9971a', '#7c3aed'],
+  dark: ['#22d3ee', '#0066ff', '#ff4df6', '#22c55e', '#f59e0b'],
+}
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+
+function readChartTokens(): string[] {
+  const isDark =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('dark')
+  const fallback = isDark
+    ? CHART_TOKEN_FALLBACK.dark
+    : CHART_TOKEN_FALLBACK.light
+  if (typeof getComputedStyle !== 'function') return fallback
+
+  const styles = getComputedStyle(document.documentElement)
+  return CHART_TOKEN_NAMES.map((name, index) => {
+    const value = styles.getPropertyValue(name).trim()
+    return HEX_COLOR.test(value) ? value : fallback[index]
+  })
+}
+
+function mixHex(from: string, to: string, ratio: number): string {
+  const source = Number.parseInt(from.slice(1), 16)
+  const target = Number.parseInt(to.slice(1), 16)
+  const channel = (shift: number) =>
+    Math.round(
+      ((source >> shift) & 255) * (1 - ratio) +
+        ((target >> shift) & 255) * ratio
+    )
+  const toHex = (value: number) => value.toString(16).padStart(2, '0')
+  return `#${toHex(channel(16))}${toHex(channel(8))}${toHex(channel(0))}`
+}
+
+/**
+ * 图表配色：取 theme.css 的 --chart-1..5（深色青/蓝/粉/绿/琥珀，浅色青绿体系），
+ * 序列数超过 5 时向相邻色标插值，保证同域内颜色可区分且仍为 6 位十六进制。
+ */
+export function getDashboardChartColors(domainLength: number): string[] {
+  const tokens = readChartTokens()
+  const count = Math.max(1, Math.trunc(domainLength) || 1)
+
+  return Array.from({ length: count }, (_, index) => {
+    const base = tokens[index % tokens.length]
+    const cycle = Math.floor(index / tokens.length)
+    if (cycle === 0) return base
+
+    const next = tokens[(index + cycle) % tokens.length]
+    return mixHex(base, next, 0.2 + ((cycle - 1) % 4) * 0.2)
+  })
 }
 
 function renderQuotaCompat(rawQuota: number, digits = 4): string {
@@ -693,19 +742,6 @@ export function processChartData(
   }
 }
 
-const USER_COLORS = [
-  '#5B8FF9',
-  '#5AD8A6',
-  '#F6BD16',
-  '#E8684A',
-  '#6DC8EC',
-  '#9270CA',
-  '#FF9D4D',
-  '#269A99',
-  '#FF99C3',
-  '#5D7092',
-]
-
 export function processUserChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
@@ -715,6 +751,7 @@ export function processUserChartData(
   const tt: TFunction = t ?? ((x) => x)
   const { config } = getCurrencyDisplay()
   const quotaPerUnit = config.quotaPerUnit
+  const userColors = getDashboardChartColors(limit)
 
   const formatVal = (raw: number) => renderQuotaCompat(raw, 2)
 
@@ -732,7 +769,7 @@ export function processUserChartData(
         subtext: tt('No data available'),
       },
       legends: { visible: false },
-      color: { type: 'ordinal', range: USER_COLORS },
+      color: { type: 'ordinal', range: userColors },
       background: { fill: 'transparent' },
     },
     spec_user_trend: {
@@ -747,7 +784,7 @@ export function processUserChartData(
         subtext: tt('No data available'),
       },
       legends: { visible: true, selectMode: 'single' },
-      color: { type: 'ordinal', range: USER_COLORS },
+      color: { type: 'ordinal', range: userColors },
       point: { visible: false },
       background: { fill: 'transparent' },
     },
@@ -775,7 +812,7 @@ export function processUserChartData(
 
   const userColorMap = topUsers.reduce<Record<string, string>>(
     (acc, user, i) => {
-      acc[user] = USER_COLORS[i % USER_COLORS.length]
+      acc[user] = userColors[i % userColors.length]
       return acc
     },
     {}

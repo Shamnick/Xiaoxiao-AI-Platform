@@ -125,7 +125,7 @@ export function ApiKeyQuotaCell(props: ApiKeyQuotaCellProps) {
       <span
         data-slot='api-key-quota-values'
         className={cn(
-          'grid w-full min-w-0 items-baseline gap-x-2 gap-y-1 text-sm',
+          'xx-readout grid w-full min-w-0 items-baseline gap-x-2 gap-y-1 text-sm',
           props.variant === 'card'
             ? 'grid-cols-[auto_minmax(0,1fr)]'
             : 'grid-cols-2'

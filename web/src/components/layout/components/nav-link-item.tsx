@@ -33,7 +33,7 @@ interface NavLinkItemProps {
  */
 export function NavLinkItem({ link, className }: NavLinkItemProps) {
   const linkClassName = cn(
-    'text-muted-foreground hover:text-foreground transition-colors',
+    'xx-top-nav-link text-muted-foreground hover:text-primary text-sm font-medium transition-colors',
     link.disabled && 'pointer-events-none opacity-50',
     className
   )
@@ -76,9 +76,9 @@ export function NavLinkList({
 }: NavLinkListProps) {
   return (
     <>
-      {links.map((link, index) => (
+      {links.map((link) => (
         <NavLinkItem
-          key={index}
+          key={link.href}
           link={link}
           className={cn(className, itemClassName)}
         />

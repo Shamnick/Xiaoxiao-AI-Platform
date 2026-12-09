@@ -43,15 +43,22 @@ import {
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 const TASK_LOG_SECTIONS = ['drawing', 'task'] as const
 
-const SECTION_META: Record<UsageLogsSectionId, { titleKey: string }> = {
+const SECTION_META: Record<
+  UsageLogsSectionId,
+  { titleKey: string; descriptionKey: string }
+> = {
   common: {
     titleKey: 'Common Logs',
+    descriptionKey:
+      'Filter requests by time, model, token, and billing source.',
   },
   drawing: {
     titleKey: 'Drawing Logs',
+    descriptionKey: 'Review image and drawing generation requests.',
   },
   task: {
     titleKey: 'Task Logs',
+    descriptionKey: 'Follow asynchronous task submissions and their results.',
   },
 }
 
@@ -128,6 +135,9 @@ function UsageLogsContent() {
         <SectionPageLayout.Title>
           {t(pageMeta.titleKey)}
         </SectionPageLayout.Title>
+        <SectionPageLayout.Description>
+          {t(pageMeta.descriptionKey)}
+        </SectionPageLayout.Description>
         <SectionPageLayout.Actions>
           {canManageScope && (
             <Tabs value={viewScope} onValueChange={handleViewScopeChange}>

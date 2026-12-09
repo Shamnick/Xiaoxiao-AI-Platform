@@ -49,7 +49,11 @@ export function AppSidebar() {
   const shouldReduce = useReducedMotion()
 
   return (
-    <Sidebar collapsible={collapsible} variant={variant}>
+    <Sidebar
+      collapsible={collapsible}
+      variant={variant}
+      className='xx-shell-sidebar'
+    >
       {view && <SidebarViewHeader view={view} />}
 
       <SidebarContent className='py-2'>

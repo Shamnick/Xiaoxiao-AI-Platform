@@ -19,6 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 // Static translation keys that don't get picked up by the t('...') regex.
 // These cover dynamic labels (e.g. constants, configs) that are passed into t at runtime.
 export const STATIC_I18N_KEYS = [
+  'Track model usage, token throughput, and call distribution.',
+  'Inspect how requests move between users, keys, and models.',
+  'Compare consumption and request trends across users.',
+  'Filter requests by time, model, token, and billing source.',
+  'Review image and drawing generation requests.',
+  'Follow asynchronous task submissions and their results.',
   'Generic / Gemini',
   'GPT',
   'Cache reads',

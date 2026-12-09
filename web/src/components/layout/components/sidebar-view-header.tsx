@@ -52,6 +52,7 @@ export function SidebarViewHeader(props: SidebarViewHeaderProps) {
           <SidebarMenuButton
             tooltip={t(props.view.parent.label)}
             className={cn(
+              'xx-nav-item',
               'text-muted-foreground hover:text-foreground',
               'gap-1.5 font-medium'
             )}
