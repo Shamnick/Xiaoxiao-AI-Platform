@@ -12,7 +12,6 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPLv3-brightgreen" alt="license"></a>
   <img src="https://img.shields.io/badge/version-v1.0.0-blue" alt="version">
-  <img src="https://img.shields.io/badge/image-ghcr.io%2Fshamnick%2Fxiaoxiao--ai--platform-2496ED" alt="image">
 </p>
 
 </div>
@@ -84,7 +83,18 @@
 - 首次启动的初始化向导（创建管理员）
 - 注册开关、邮箱验证、邮箱域名与别名限制、Turnstile 人机校验
 - 自用模式、演示站点模式、公告与关于页等站点内容配置
-- 暗色（xx-tech）与浅色两套主题
+
+## 页面导览
+
+| 想做什么 | 页面入口 |
+| --- | --- |
+| 了解平台、查接入示例 | 首页 `/`、API 文档 `/docs`、关于 `/about` |
+| 选模型、查看价格与排行 | 模型广场 `/pricing`、排行榜 `/rankings`，可见性取决于站点配置 |
+| 登录后调用模型 | 在 `/keys` 创建 API 令牌，在 `/playground` 试用模型 |
+| 查看用量与余额 | 仪表盘 `/dashboard`、使用日志 `/usage-logs`、钱包 `/wallet` |
+| 管理网关（需相应权限） | 渠道 `/channels`、用户 `/users`、任务插件 `/task-plugins`、系统设置 `/system-settings` |
+
+首次访问默认使用 **xx-tech 深色主题**，以深色背景、青色光晕和发光描边突出面板。**浅色主题**使用浅色背景和淡青绿光晕。打开公共页面页眉的主题菜单，可选浅色、深色或跟随系统。浏览器会记住该站点的选择，跟随系统时会响应系统外观变化。
 
 ## 架构概览
 
@@ -129,9 +139,10 @@
 
 仓库自带的 [docker-compose.yml](./docker-compose.yml) 默认启动 **网关 + PostgreSQL + Redis**，并保留了 MySQL 与独立 ClickHouse 日志库的示例配置。
 
+以下命令从本版本的 Go 源码根目录执行（含 `go.mod`、`main.go` 和 `web/`）。先构建本地镜像，再把 `docker-compose.yml` 中 `xiaoxiao-ai` 服务的 `image` 改为 `xiaoxiao-ai:local`。
+
 ```bash
-git clone https://github.com/Shamnick/Xiaoxiao-AI-Platform.git
-cd Xiaoxiao-AI-Platform
+docker build -t xiaoxiao-ai:local .
 ```
 
 启动前请修改 `docker-compose.yml` 中的数据库与 Redis 示例密码，并设置一个固定的随机 `SESSION_SECRET`（`openssl rand -hex 32`）；若控制台走 HTTPS，请配置 `SESSION_COOKIE_SECURE=true` 与 `SESSION_COOKIE_TRUSTED_URL`。
@@ -146,12 +157,13 @@ docker compose logs -f xiaoxiao-ai
 ### 单容器 + SQLite
 
 ```bash
+docker build -t xiaoxiao-ai:local .
 mkdir -p data
 docker run --name xiaoxiao-ai -d --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
   -e TZ=Asia/Shanghai \
   -v "$(pwd)/data:/data" \
-  ghcr.io/shamnick/xiaoxiao-ai-platform:latest
+  xiaoxiao-ai:local
 ```
 
 `data` 目录持久化 SQLite 数据库；不设置 `SQL_DSN` 时默认使用 SQLite。
@@ -246,9 +258,10 @@ make build
 
 ```bash
 make dev-api   # 用 docker-compose.dev.yml 起后端 + PostgreSQL + Redis
-make dev-web   # 启动 Rsbuild 开发服务器（http://localhost:5173，API 代理到 :3000）
-make test      # 运行根 module 与 relaykit / tokenkit / pluginkit 的 Go 测试
+make dev-web   # 前台运行 Rsbuild（http://localhost:5173，API 代理到 :3000）
 ```
+
+另开终端运行 `make test` 可测试根 module 与 `relaykit`、`tokenkit`、`pluginkit`。
 
 `relaykit/`、`tokenkit/`、`pluginkit/` 必须保持可独立构建：改动它们后需在各自目录内执行 `GOWORK=off go build ./...`。
 
@@ -300,8 +313,8 @@ AGPLv3 第 7 条附加条款同样适用：修改版必须在适当的法律声�
 
 源码获取方式：
 
-- 本仓库即完整源码：<https://github.com/Shamnick/Xiaoxiao-AI-Platform>
-- 容器镜像 `ghcr.io/shamnick/xiaoxiao-ai-platform` 与独立二进制均随附 `LICENSE`、`NOTICE`、`THIRD-PARTY-LICENSES.md`（镜像内位于 `/licenses/`）
+- 本项目自有仓库为 [Shamnick/Xiaoxiao-AI-Platform](https://github.com/Shamnick/Xiaoxiao-AI-Platform)，其当前 `main` 分支为 Node.js 实现。部署本 Go 版本时，请使用与构建产物对应的源码。
+- 使用本项目 Dockerfile 构建的镜像在 `/licenses/` 中包含 `LICENSE`、`NOTICE` 和 `THIRD-PARTY-LICENSES.md`。
 - 部署本服务的网络服务须按 AGPLv3 向使用者提供对应源码
 
 第三方依赖的版权与许可见 [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md)，署名与修改说明见 [NOTICE](./NOTICE)。

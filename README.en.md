@@ -12,7 +12,6 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPLv3-brightgreen" alt="license"></a>
   <img src="https://img.shields.io/badge/version-v1.0.0-blue" alt="version">
-  <img src="https://img.shields.io/badge/image-ghcr.io%2Fshamnick%2Fxiaoxiao--ai--platform-2496ED" alt="image">
 </p>
 
 </div>
@@ -84,7 +83,18 @@ Typical uses:
 - First-run setup wizard that creates the administrator
 - Registration switch, email verification, email domain and alias restrictions, Turnstile checks
 - Self-use mode, demo site mode, announcements and About page content
-- A dark (xx-tech) and a light theme
+
+## Page guide
+
+| Task | Where to go |
+| --- | --- |
+| Learn about the platform and find integration examples | Home `/`, API docs `/docs`, About `/about` |
+| Compare models, prices and rankings | Model catalog `/pricing` and rankings `/rankings`, subject to site settings |
+| Call a model after signing in | Create an API key at `/keys` and try a model in `/playground` |
+| Check usage and balance | Dashboard `/dashboard`, usage logs `/usage-logs`, wallet `/wallet` |
+| Administer the gateway (requires the relevant permissions) | Channels `/channels`, users `/users`, task plugins `/task-plugins`, system settings `/system-settings` |
+
+On first visit, the **xx-tech dark theme** highlights panels with cyan glows and luminous borders against a dark background. The **light theme** uses a pale background with subtle teal highlights. Use the theme menu in the public page header to choose Light, Dark or System. The browser remembers your choice for this site. System follows changes to your operating system’s appearance.
 
 ## Architecture
 
@@ -129,9 +139,10 @@ A single Go binary with an embedded frontend:
 
 The bundled [docker-compose.yml](./docker-compose.yml) starts the **gateway + PostgreSQL + Redis** by default and keeps example configurations for MySQL and a separate ClickHouse log database.
 
+Run these commands from the root of this Go source tree (containing `go.mod`, `main.go` and `web/`). Build the image locally, then set `image` for the `xiaoxiao-ai` service in `docker-compose.yml` to `xiaoxiao-ai:local`.
+
 ```bash
-git clone https://github.com/Shamnick/Xiaoxiao-AI-Platform.git
-cd Xiaoxiao-AI-Platform
+docker build -t xiaoxiao-ai:local .
 ```
 
 Before starting, replace the example database and Redis passwords in `docker-compose.yml` and set a persistent random `SESSION_SECRET` (`openssl rand -hex 32`). For an HTTPS console, configure `SESSION_COOKIE_SECURE=true` and `SESSION_COOKIE_TRUSTED_URL`.
@@ -146,12 +157,13 @@ Open <http://localhost:3000> and complete the setup wizard to create the adminis
 ### Single container with SQLite
 
 ```bash
+docker build -t xiaoxiao-ai:local .
 mkdir -p data
 docker run --name xiaoxiao-ai -d --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
   -e TZ=Asia/Shanghai \
   -v "$(pwd)/data:/data" \
-  ghcr.io/shamnick/xiaoxiao-ai-platform:latest
+  xiaoxiao-ai:local
 ```
 
 The `data` directory persists the SQLite database; SQLite is used when `SQL_DSN` is unset.
@@ -246,9 +258,10 @@ Development mode:
 
 ```bash
 make dev-api   # start backend + PostgreSQL + Redis from docker-compose.dev.yml
-make dev-web   # start the Rsbuild dev server (http://localhost:5173, API proxied to :3000)
-make test      # run Go tests for the root module and relaykit / tokenkit / pluginkit
+make dev-web   # run Rsbuild in the foreground (http://localhost:5173, API proxied to :3000)
 ```
+
+In a separate terminal, run `make test` to test the root module, `relaykit`, `tokenkit` and `pluginkit`.
 
 `relaykit/`, `tokenkit/` and `pluginkit/` must remain independently buildable: after changing them, run `GOWORK=off go build ./...` inside the module.
 
@@ -300,8 +313,8 @@ Additional terms under AGPLv3 Section 7 apply: modified versions must preserve t
 
 How to obtain the source:
 
-- This repository is the complete source: <https://github.com/Shamnick/Xiaoxiao-AI-Platform>
-- The container image `ghcr.io/shamnick/xiaoxiao-ai-platform` and the standalone binary ship with `LICENSE`, `NOTICE` and `THIRD-PARTY-LICENSES.md` (at `/licenses/` inside the image)
+- The project's own repository is [Shamnick/Xiaoxiao-AI-Platform](https://github.com/Shamnick/Xiaoxiao-AI-Platform). Its current `main` contains a Node.js implementation. Use the source tree corresponding to the deployed Go build.
+- Images built with this Dockerfile include `LICENSE`, `NOTICE` and `THIRD-PARTY-LICENSES.md` under `/licenses/`.
 - Network services that deploy this software must offer the corresponding source to their users under AGPLv3
 
 Third-party copyright and license notices are in [THIRD-PARTY-LICENSES.md](./THIRD-PARTY-LICENSES.md); attribution and modification notes are in [NOTICE](./NOTICE).
