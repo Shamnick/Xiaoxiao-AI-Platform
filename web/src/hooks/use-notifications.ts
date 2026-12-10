@@ -21,7 +21,7 @@ import { useState, useMemo } from 'react'
 
 import { useStatus } from '@/hooks/use-status'
 import { getNotice } from '@/lib/api'
-import { requireServerSuccess } from '@/lib/server-error-message'
+import { getServerErrorStatus, requireServerSuccess } from '@/lib/server-error-message'
 import { useNotificationStore } from '@/stores/notification-store'
 
 function hashString(input: string): string {
@@ -76,8 +76,18 @@ export function useNotifications() {
     refetch: refetchNotice,
   } = useQuery({
     queryKey: ['notice'],
-    queryFn: async () => requireServerSuccess(await getNotice()),
+    queryFn: async () => {
+      try {
+        return requireServerSuccess(await getNotice())
+      } catch (error) {
+        if (getServerErrorStatus(error) === 404) return null
+        throw error
+      }
+    },
     staleTime: 1000 * 60 * 5, // 5 minutes
+    // The notification center is ambient: when the API is unreachable it should
+    // simply stay empty instead of raising a request error over the page.
+    meta: { errorToast: false },
   })
 
   // Fetch Announcements from status

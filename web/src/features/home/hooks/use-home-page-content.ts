@@ -16,11 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import i18next from 'i18next'
 import { useEffect, useState } from 'react'
 
 import { isHttpUrl } from '@/lib/content-format'
-import { handleServerError } from '@/lib/handle-server-error'
 
 import { getHomePageContent } from '../api'
 import type { HomePageContentResult } from '../types'
@@ -59,9 +57,10 @@ export function useHomePageContent(): HomePageContentResult {
           setContent('')
           localStorage.removeItem(STORAGE_KEY)
         }
-      } catch (error) {
-        if (!mounted) return
-        handleServerError(error, i18next.t('Failed to load home page content'))
+      } catch {
+        // Custom home content is optional decoration: when the endpoint is
+        // missing or the API is unreachable, keep the cached content (or the
+        // built-in landing page) instead of surfacing a raw request error.
       } finally {
         if (mounted) {
           setIsLoaded(true)

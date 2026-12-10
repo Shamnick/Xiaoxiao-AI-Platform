@@ -1,13 +1,12 @@
 /*
  * 小小科技 xx-tech 视觉层
  *
- * 深色（默认）：星云径向光 + 青色网格背景、玻璃面板、霓虹描边、渐变字、终端面板、KPI 卡。
- * 浅色：保留清爽青绿体系，仅做极淡光晕。
+ * 星云径向光 + 青色网格背景、玻璃面板、霓虹描边、渐变字、终端面板、KPI 卡。
  *
  * 约定：
  * - 基础令牌（颜色/圆角/字体）在 theme.css 的 :root 与 .dark 中定义；
- * - 本文件只提供背景层、通用 class 与「深色模式下的组件增强」，不改变任何组件结构与布局；
- * - 组件增强全部以 html.dark + [data-slot] 选择器限定，浅色模式不受影响。
+ * - 本文件只提供背景层、通用 class 与「组件增强」，不改变任何组件结构与布局；
+ * - 控制台只发布一套深色配色，因此这里没有浅色分支。
  */
 
 @layer base {
@@ -38,24 +37,6 @@
     background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   }
 
-  /* 浅色：极淡青绿光晕，保持清爽 */
-  html:not(.dark) body {
-    background-color: var(--background);
-    background-image:
-      radial-gradient(
-        ellipse 70% 48% at 0% 0%,
-        rgba(20, 184, 166, 0.06),
-        transparent 58%
-      ),
-      radial-gradient(
-        ellipse 50% 40% at 100% 100%,
-        rgba(6, 182, 212, 0.04),
-        transparent 55%
-      );
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-  }
-
   /* 深色细滚动条 */
   html.dark ::-webkit-scrollbar {
     width: 10px;
@@ -71,6 +52,64 @@
 }
 
 @layer components {
+  .xx-hero {
+    isolation: isolate;
+  }
+
+  .xx-hero-glow {
+    animation: xx-hero-glow 12s ease-in-out infinite alternate;
+  }
+
+  .xx-hero-orbit {
+    position: absolute;
+    z-index: -1;
+    width: min(42vw, 34rem);
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in oklch, var(--primary) 16%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: rotate(-18deg) scaleY(0.34);
+    filter: blur(0.2px);
+  }
+
+  .xx-hero-orbit::after {
+    position: absolute;
+    inset: 8%;
+    border: 1px solid color-mix(in oklch, #0066ff 18%, transparent);
+    border-radius: inherit;
+    content: '';
+  }
+
+  .xx-hero-orbit-one {
+    top: 16%;
+    right: -7%;
+    animation: xx-orbit-drift 16s ease-in-out infinite;
+  }
+
+  .xx-hero-orbit-two {
+    bottom: 9%;
+    left: -15%;
+    opacity: 0.65;
+    transform: rotate(22deg) scaleY(0.28);
+    animation: xx-orbit-drift-reverse 20s ease-in-out infinite;
+  }
+
+  .xx-hero-scanline {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--primary) 42%, transparent), transparent);
+    box-shadow: 0 0 18px color-mix(in oklch, var(--primary) 30%, transparent);
+    pointer-events: none;
+    animation: xx-scanline 8s linear infinite;
+  }
+
+  .xx-hero-terminal {
+    animation: xx-terminal-float 7s ease-in-out 1.2s infinite;
+  }
+
   /* ── 通用 class ─────────────────────────────────────────────────────── */
 
   /* 玻璃面板：半透明卡片 + 模糊 + 细描边 */
@@ -299,9 +338,46 @@
   }
 }
 
+@keyframes xx-hero-glow {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(0.98);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes xx-orbit-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-18deg) scaleY(0.34); }
+  50% { transform: translate3d(-3%, 5%, 0) rotate(-8deg) scaleY(0.34); }
+}
+
+@keyframes xx-orbit-drift-reverse {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(22deg) scaleY(0.28); }
+  50% { transform: translate3d(4%, -4%, 0) rotate(32deg) scaleY(0.28); }
+}
+
+@keyframes xx-scanline {
+  from { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  to { transform: translateY(42rem); opacity: 0; }
+}
+
+@keyframes xx-terminal-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -8px, 0) rotate(0.35deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xx-gradient-text,
-  .xx-badge-dot {
+  .xx-badge-dot,
+  .xx-hero-glow,
+  .xx-hero-orbit,
+  .xx-hero-scanline,
+  .xx-hero-terminal {
     animation: none;
   }
   .xx-hover:hover,
@@ -545,18 +621,6 @@ html.dark .xx-chat-panel {
   }
 }
 
-/* 浅色模式：渐变标题改用深色起点与更深的色标，保证在浅底上的对比度 */
-html:not(.dark) .xx-gradient-text {
-  background-image: linear-gradient(
-    112deg,
-    #0f172a 6%,
-    #0d9488 40%,
-    #0284c7 56%,
-    #c026d3 96%
-  );
-  background-size: 220% 100%;
-}
-
 /* ── Batch 4：用户中心（统一壳层 + 控制台各页面）────────────────────────── */
 
 /* 顶栏：玻璃化 + 底部细描边（不叠加背景，仅替换表面） */
@@ -692,10 +756,6 @@ html.dark .xx-toolbar {
   background-clip: text;
   color: transparent;
 }
-html:not(.dark) .xx-value-gradient {
-  background-image: linear-gradient(135deg, #0d9488, #0284c7);
-}
-
 /* 统计瓦片：玻璃小卡 + 悬停上浮 */
 .xx-stat-tile {
   border: 1px solid var(--border);

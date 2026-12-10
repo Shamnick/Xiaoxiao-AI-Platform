@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,22 +14,8 @@
     />
 
     <meta name="theme-color" content="#060b14" />
-    <!-- Resolve the theme before first paint so the page never flashes light
-         and one-shot detectors (e.g. Dark Reader) see the real theme.
-         Default is dark; an explicit saved preference always wins.
-         Keep in sync with ThemeProvider and THEME_STORAGE_KEYS.mode. -->
-    <script>
-      ;(function () {
-        var theme = 'dark'
-        try {
-          theme = localStorage.getItem('xx-ai:theme:v1:mode') || 'dark'
-        } catch (e) {}
-        if (theme !== 'dark' && theme !== 'light') {
-          theme = 'dark'
-        }
-        document.documentElement.classList.add(theme)
-      })()
-    </script>
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <!--umami-->
     <!--Google Analytics-->
   </head>

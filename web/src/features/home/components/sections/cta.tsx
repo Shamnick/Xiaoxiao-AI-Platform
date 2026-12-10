@@ -36,7 +36,7 @@ export function CTA(props: CTAProps) {
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
+    <section data-home-pet-section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
       <AnimateInView
         className='xx-card mx-auto max-w-3xl rounded-2xl px-6 py-12 text-center md:px-12 md:py-16'
         animation='scale-in'

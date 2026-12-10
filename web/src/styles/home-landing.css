@@ -1,0 +1,69 @@
+.xx-neural-canvas[aria-hidden] {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, #22d3ee, #a855f7);
+  transform: scaleX(var(--home-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.home-stage {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(6rem, 11vh, 9.375rem) 6vw clamp(3rem, 8vh, 5.625rem);
+  background: radial-gradient(ellipse at 12% 18%, #22d3ee19, transparent 55%),
+    radial-gradient(ellipse at 88% 82%, #d946ef14, transparent 62%);
+}
+
+.home-stage-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.home-stage-outline {
+  position: absolute;
+  top: -.85em;
+  font: 800 clamp(2rem, 6vw, 6.5rem)/1 monospace;
+  letter-spacing: .14em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 17%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-stage-brand {
+  font-size: clamp(3.4rem, 9.6vw, 10.25rem);
+  font-weight: 900;
+  line-height: 1.12;
+  color: transparent;
+  background: linear-gradient(110deg, #075985, #0e7490, #7e22ce, #075985) 0 0 / 220% 100% text;
+}
+
+.dark .home-stage-brand {
+  background-image: linear-gradient(110deg, #fff, #22d3ee, #a5f3fc, #e879f9, #fff);
+  filter: drop-shadow(0 0 24px #22d3ee40);
+}
+
+@media (min-width: 60rem) {
+  .home-stage-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-stage-brand { animation: home-brand-shine 7s ease-in-out infinite alternate; }
+}
+
+@keyframes home-brand-shine {
+  to { background-position: 100% 0; }
+}

@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { CherryStudio } from '@lobehub/icons'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -25,26 +24,11 @@ import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 
 import { HeroTerminalDemo } from '../hero-terminal-demo'
-import { NeuralNetworkCanvas } from '../neural-network-canvas'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
-
-// Stylized three-dots indicator representing "More"
-const MoreIcon = () => (
-  <svg
-    className='text-muted-foreground/60 group-hover:text-foreground size-6 shrink-0 transition-colors'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <circle cx='6' cy='12' r='2' fill='currentColor' />
-    <circle cx='12' cy='12' r='2' fill='currentColor' />
-    <circle cx='18' cy='12' r='2' fill='currentColor' />
-  </svg>
-)
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
@@ -81,14 +65,11 @@ export function Hero(props: HeroProps) {
   }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 pt-24 pb-16 md:pt-32 md:pb-24 lg:pt-36 lg:pb-28'>
-      {/* Neural network backdrop */}
-      <NeuralNetworkCanvas />
-
+    <section id='home' aria-labelledby='home-brand' data-home-pet-section className='xx-hero home-stage relative z-10 overflow-hidden'>
       {/* Radial glow behind the copy */}
       <div
         aria-hidden
-        className='pointer-events-none absolute inset-0 -z-10 opacity-30 dark:opacity-25'
+        className='xx-hero-glow pointer-events-none absolute inset-0 -z-10 opacity-25'
         style={{
           background: [
             'radial-gradient(ellipse 60% 50% at 20% 20%, color-mix(in oklch, var(--primary) 55%, transparent) 0%, transparent 70%)',
@@ -97,9 +78,13 @@ export function Hero(props: HeroProps) {
         }}
       />
 
-      <div className='relative mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-8'>
-        {/* Left Column: Title, description, action buttons and application support */}
-        <div className='flex flex-col items-start text-left lg:col-span-6'>
+      <div aria-hidden className='xx-hero-orbit xx-hero-orbit-one' />
+      <div aria-hidden className='xx-hero-orbit xx-hero-orbit-two' />
+      <div aria-hidden className='xx-hero-scanline' />
+
+      <div className='home-stage-grid'>
+        <div className='relative flex min-w-0 flex-col items-start text-left'>
+          <span aria-hidden className='home-stage-outline'>XIAOXIAO</span>
           {/* Top Pill Badge */}
           <div
             className='landing-animate-fade-up xx-badge mb-5 opacity-0'
@@ -109,16 +94,17 @@ export function Hero(props: HeroProps) {
             <span>{t('AI Application Infrastructure Foundation')}</span>
           </div>
 
-          <h1
-            className='landing-animate-fade-up text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.15] font-bold tracking-tight'
+          <h1 id='home-brand' className='home-stage-brand'>小小科技</h1>
+          <p
+            className='landing-animate-fade-up mt-4 text-balance text-[clamp(1.5rem,2.8vw,3rem)] leading-tight font-bold'
             style={{ animationDelay: '60ms' }}
           >
             {t('Unified API Gateway for')}
-            <br />
+            {' '}
             <span className='xx-gradient-text'>
               {t('Vast Range of AI Models')}
             </span>
-          </h1>
+          </p>
           <p
             className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
             style={{ animationDelay: '120ms' }}
@@ -164,75 +150,14 @@ export function Hero(props: HeroProps) {
             )}
           </div>
 
-          {/* Supported Apps */}
-          <div
-            className='landing-animate-fade-up mt-10 w-full max-w-xl opacity-0'
-            style={{ animationDelay: '240ms' }}
-          >
-            <div className='mb-4 flex flex-col gap-1'>
-              <span className='xx-mono-label'>
-                {t('Supported Applications')}
-              </span>
-              <p className='text-muted-foreground/60 text-xs leading-relaxed'>
-                {t(
-                  'Supports one-click configuration and perfectly adapts to Xiaoxiao AI Platform multi-protocol configuration.'
-                )}
-              </p>
-            </div>
-            <div className='flex flex-wrap items-center gap-3'>
-              {/* Cherry Studio */}
-              <a
-                href='https://cherry-ai.com'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='xx-glass xx-hover group text-foreground/80 hover:text-foreground flex items-center gap-3 rounded-full px-5 py-2.5 text-sm font-medium'
-              >
-                <CherryStudio.Color size={24} className='shrink-0' />
-                <span>Cherry Studio</span>
-              </a>
-
-              {/* CC Switch */}
-              <a
-                href='https://ccswitch.io'
-                target='_blank'
-                rel='noopener noreferrer'
-                className='xx-glass xx-hover group text-foreground/80 hover:text-foreground flex items-center gap-3 rounded-full px-5 py-2.5 text-sm font-medium'
-              >
-                <img
-                  src='https://ccswitch.io/favicon.png'
-                  alt='CC Switch'
-                  className='size-6 shrink-0 rounded-md object-contain'
-                  onError={(e) => {
-                    // Fallback to a styled text avatar if the remote favicon fails to load in sandbox or local environments
-                    e.currentTarget.style.display = 'none'
-                    const fallback = e.currentTarget.nextSibling as HTMLElement
-                    if (fallback) fallback.style.display = 'flex'
-                  }}
-                />
-                <span
-                  style={{ display: 'none' }}
-                  className='bg-primary/10 text-primary size-6 shrink-0 items-center justify-center rounded-md text-[10px] font-bold'
-                >
-                  CC
-                </span>
-                <span>CC Switch</span>
-              </a>
-
-              {/* "更多" */}
-              <div className='xx-glass xx-hover group text-foreground/55 hover:text-foreground flex cursor-default items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-medium'>
-                <MoreIcon />
-                <span>{t('More Apps')}</span>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Hero Terminal API Demo */}
         <div
-          className='landing-animate-fade-up flex w-full justify-center opacity-0 lg:col-span-6'
+          className='xx-hero-terminal landing-animate-fade-up flex min-w-0 justify-center opacity-0'
           style={{ animationDelay: '320ms' }}
         >
-          <HeroTerminalDemo className='mt-8 lg:mt-0' />
+          <HeroTerminalDemo />
         </div>
       </div>
     </section>

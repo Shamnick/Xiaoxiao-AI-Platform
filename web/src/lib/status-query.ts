@@ -20,6 +20,7 @@ import { queryOptions, type QueryClient } from '@tanstack/react-query'
 
 import { getStatus } from '@/lib/api'
 import { DEFAULT_SYSTEM_NAME, DEFAULT_LOGO } from '@/lib/constants'
+import { getServerErrorStatus } from '@/lib/server-error-message'
 import {
   useSystemConfigStore,
   type CurrencyConfig,
@@ -152,6 +153,11 @@ async function fetchStatus(): Promise<StatusData | null> {
 export const statusQueryOptions = queryOptions({
   queryKey: STATUS_QUERY_KEY,
   queryFn: fetchStatus,
+  meta: { errorToast: false },
+  retry: (failureCount, error) =>
+    !import.meta.env.DEV &&
+    failureCount <= 3 &&
+    ![401, 403, 404].includes(getServerErrorStatus(error) ?? 0),
   // Data becomes stale after 5 minutes
   staleTime: 5 * 60 * 1000,
   // Cache expires after 30 minutes

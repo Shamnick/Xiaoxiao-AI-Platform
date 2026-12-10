@@ -83,6 +83,7 @@ function Counter(props: CounterProps) {
   )
 }
 
+import { AnimateInView } from '@/components/animate-in-view'
 interface StatsProps {
   className?: string
 }
@@ -105,18 +106,19 @@ export function Stats(_props: StatsProps) {
   ]
 
   return (
-    <div className='relative z-10 px-6'>
+    <div data-home-pet-section className='relative z-10 px-6'>
       <div className='mx-auto grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6'>
-        {stats.map((s) => (
-          <div
+        {stats.map((s, index) => (
+          <AnimateInView
             key={s.label}
+            delay={index * 70}
             className='xx-kpi xx-hover flex flex-col items-center text-center'
           >
             <span className='xx-kpi-value'>
               <Counter end={s.end} suffix={s.suffix} decimals={s.decimals} />
             </span>
             <span className='xx-mono-label mt-1.5'>{s.label}</span>
-          </div>
+          </AnimateInView>
         ))}
       </div>
     </div>

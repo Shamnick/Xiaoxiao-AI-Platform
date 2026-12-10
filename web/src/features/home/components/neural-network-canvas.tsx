@@ -18,8 +18,6 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useRef } from 'react'
 
-import { useTheme } from '@/context/theme-provider'
-
 /** Node count scales with the canvas area but stays inside the 50–70 budget. */
 const MIN_NODES = 50
 const MAX_NODES = 70
@@ -28,9 +26,12 @@ const POINTER_RADIUS = 190
 const POINTER_PULL = 0.012
 const MAX_SPEED = 0.42
 
+/** 控制台只有深色主题，画布配色随之固定。 */
 const PALETTE = {
-  dark: { node: '34, 211, 238', link: '34, 211, 238', nodeAlpha: 0.75, linkAlpha: 0.2 },
-  light: { node: '13, 148, 136', link: '13, 148, 136', nodeAlpha: 0.45, linkAlpha: 0.12 },
+  node: '34, 211, 238',
+  link: '34, 211, 238',
+  nodeAlpha: 0.75,
+  linkAlpha: 0.2,
 } as const
 
 type Node = { x: number; y: number; vx: number; vy: number; radius: number }
@@ -58,7 +59,6 @@ function nodeCountFor(width: number, height: number): number {
  */
 export function NeuralNetworkCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const { resolvedTheme } = useTheme()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -66,7 +66,6 @@ export function NeuralNetworkCanvas() {
     const context = canvas.getContext('2d')
     if (!context) return
 
-    const palette = resolvedTheme === 'dark' ? PALETTE.dark : PALETTE.light
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = { x: 0, y: 0, active: false }
 
@@ -98,8 +97,8 @@ export function NeuralNetworkCanvas() {
           const dy = node.y - other.y
           const distance = Math.hypot(dx, dy)
           if (distance > LINK_DISTANCE) continue
-          const alpha = (1 - distance / LINK_DISTANCE) * palette.linkAlpha
-          context.strokeStyle = `rgba(${palette.link}, ${alpha.toFixed(3)})`
+          const alpha = (1 - distance / LINK_DISTANCE) * PALETTE.linkAlpha
+          context.strokeStyle = `rgba(${PALETTE.link}, ${alpha.toFixed(3)})`
           context.lineWidth = 1
           context.beginPath()
           context.moveTo(node.x, node.y)
@@ -108,7 +107,7 @@ export function NeuralNetworkCanvas() {
         }
       }
 
-      context.fillStyle = `rgba(${palette.node}, ${palette.nodeAlpha})`
+      context.fillStyle = `rgba(${PALETTE.node}, ${PALETTE.nodeAlpha})`
       for (const node of nodes) {
         context.beginPath()
         context.arc(node.x, node.y, node.radius, 0, Math.PI * 2)
@@ -209,7 +208,7 @@ export function NeuralNetworkCanvas() {
       document.removeEventListener('visibilitychange', syncPlayback)
       motionQuery.removeEventListener('change', syncPlayback)
     }
-  }, [resolvedTheme])
+  }, [])
 
   return (
     <canvas

@@ -89,13 +89,17 @@ const ThemeCustomizationContext =
 export function ThemeCustomizationProvider(props: {
   children: React.ReactNode
 }) {
-  const [preset, _setPreset] = useState<ThemePreset>(() =>
-    readThemePreference<ThemePreset>(
+  const [preset, _setPreset] = useState<ThemePreset>(() => {
+    const stored = readThemePreference<ThemePreset>(
       THEME_STORAGE_KEYS.preset,
       THEME_PRESET_VALUES,
       DEFAULT_THEME_CUSTOMIZATION.preset
     )
-  )
+    // The brand palette is fixed, so palette ids written by releases that
+    // shipped multiple presets are dropped instead of being kept around.
+    writeThemePreference(THEME_STORAGE_KEYS.preset, null)
+    return stored
+  })
   const [font, _setFont] = useState<ThemeFont>(() =>
     readThemePreference<ThemeFont>(
       THEME_STORAGE_KEYS.font,
@@ -134,11 +138,11 @@ export function ThemeCustomizationProvider(props: {
     )
   }, [preset])
 
-  // Resolve Auto into the preset font or the browser's sans-serif while
-  // keeping an explicit Sans choice distinct from that browser fallback.
+  // Resolve Auto into the browser's sans-serif while keeping an explicit Sans
+  // choice distinct from that browser fallback.
   useEffect(() => {
-    applyAttribute('data-theme-font', resolveThemeFont(font, preset))
-  }, [font, preset])
+    applyAttribute('data-theme-font', resolveThemeFont(font))
+  }, [font])
 
   useEffect(() => {
     applyAttribute(

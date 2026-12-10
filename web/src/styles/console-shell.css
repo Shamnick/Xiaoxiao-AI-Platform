@@ -1,0 +1,45 @@
+.console-shell {
+  --table-header: #e9f3f6;
+  --table-header-hover: #daecf1;
+  --console-line: #b9d8df;
+}
+
+.dark .console-shell {
+  --background: #091525;
+  --sidebar: #0d1c30;
+  --table-row: var(--background);
+  --table-header: #132e43;
+  --table-header-hover: #193b51;
+  --console-line: #275064;
+  background-color: var(--background);
+}
+
+.console-shell .xx-shell-header {
+  border-bottom-color: var(--console-line);
+}
+
+.dark .console-shell .xx-shell-header {
+  background: #0d1c30;
+}
+
+.console-shell [data-slot='table-header'] [data-slot='table-head'] {
+  box-shadow: inset 0 -1px var(--console-line);
+}
+
+.console-shell [data-slot='sidebar-content'],
+[data-mobile='true']:has(.console-navigation) {
+  --sidebar-accent: #def1f4;
+  --sidebar-accent-foreground: #13596a;
+}
+
+.dark .console-shell [data-slot='sidebar-content'],
+.dark [data-mobile='true']:has(.console-navigation) {
+  --sidebar: #0d1c30;
+  --sidebar-accent: #15394a;
+  --sidebar-accent-foreground: #8de9f1;
+}
+
+.console-navigation [data-active] {
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}

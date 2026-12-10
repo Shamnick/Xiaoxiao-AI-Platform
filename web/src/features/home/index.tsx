@@ -27,7 +27,10 @@ import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { NeuralNetworkCanvas } from './components/neural-network-canvas'
+import { HomeScrollProgress } from './components/home-scroll-progress'
 import { useHomePageContent } from './hooks'
+import '@/styles/home-landing.css'
 
 export function Home() {
   const { i18n, t } = useTranslation()
@@ -122,6 +125,8 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
+      <NeuralNetworkCanvas />
+      <HomeScrollProgress />
       <Hero isAuthenticated={isAuthenticated} />
       <Stats />
       <Features />

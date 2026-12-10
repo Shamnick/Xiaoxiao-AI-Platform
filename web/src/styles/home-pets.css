@@ -1,0 +1,217 @@
+.xx-home-pets {
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.xx-pet-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.xx-pet {
+  position: absolute;
+  display: grid;
+  width: 112px;
+  height: 136px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  transform: translate(-50%, -50%) rotate(var(--pet-rotation, 0deg));
+  transition: opacity 350ms ease, filter 350ms ease;
+  animation: xx-pet-bob 3.6s ease-in-out infinite;
+}
+
+.xx-pet:active {
+  cursor: grabbing;
+}
+
+
+.xx-pet-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.36));
+  animation: xx-pet-glow 3.2s ease-in-out infinite alternate;
+}
+
+.xx-pet-robot .xx-pet-art {
+  filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.38));
+}
+
+.xx-pet-rock {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+  animation: xx-pet-rock 2.8s ease-in-out infinite;
+}
+
+.xx-pet-arm-left,
+.xx-pet-arm-right {
+  transform-box: fill-box;
+}
+
+.xx-pet-crab .xx-pet-arm-left {
+  transform-origin: 100% 50%;
+  animation: xx-pet-wave-left 1.6s ease-in-out infinite;
+}
+
+.xx-pet-crab .xx-pet-arm-right {
+  transform-origin: 0% 50%;
+  animation: xx-pet-wave-right 1.6s ease-in-out infinite 0.8s;
+}
+
+.xx-pet-robot .xx-pet-arm-left,
+.xx-pet-robot .xx-pet-arm-right {
+  transform-origin: 50% 0;
+  animation: xx-pet-robot-wave 2.2s ease-in-out infinite;
+}
+
+.xx-pet-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: xx-pet-step 1.1s ease-in-out infinite;
+}
+
+.xx-pet-leg:nth-of-type(even) {
+  animation-delay: 550ms;
+}
+
+.xx-pet-robot .xx-pet-leg {
+  transform-origin: 50% 0;
+  animation-name: xx-pet-robot-leg;
+}
+
+.xx-pet-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: xx-pet-blink 5.2s infinite;
+}
+
+.xx-pet-core {
+  animation: xx-pet-core 1.8s ease-in-out infinite alternate;
+}
+
+.xx-pet-bubble {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 50%;
+  width: max-content;
+  max-width: min(280px, 70vw);
+  padding: 9px 13px;
+  border: 1px solid color-mix(in oklch, var(--primary) 40%, transparent);
+  border-radius: 14px 14px 14px 4px;
+  background: color-mix(in oklch, var(--background) 84%, transparent);
+  box-shadow: 0 8px 32px color-mix(in oklch, var(--primary) 16%, transparent);
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px) scale(0.96);
+  transition: opacity 220ms ease, transform 220ms ease;
+  backdrop-filter: blur(14px);
+}
+
+.xx-pet.is-active .xx-pet-bubble {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+
+.xx-pet-zzz {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  color: var(--primary);
+  font: 700 13px ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  animation: xx-pet-zzz 1.8s ease-in-out infinite;
+}
+
+.xx-pet-robot .xx-pet-bubble {
+  border-color: color-mix(in oklch, #ff4df6 42%, transparent);
+  box-shadow: 0 8px 32px rgba(255, 77, 246, 0.14);
+}
+
+.xx-pet:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+@keyframes xx-pet-bob {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -7px; }
+}
+
+@keyframes xx-pet-glow {
+  from { filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.24)); }
+  to { filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.48)); }
+}
+
+@keyframes xx-pet-rock {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes xx-pet-wave-left {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-14deg); }
+}
+
+@keyframes xx-pet-wave-right {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes xx-pet-robot-wave {
+  0%, 85%, 100% { transform: rotate(0); }
+  92% { transform: rotate(-18deg); }
+}
+
+@keyframes xx-pet-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes xx-pet-robot-leg {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes xx-pet-blink {
+  0%, 46%, 50%, 92%, 96%, 100% { transform: scaleY(1); }
+  48%, 94% { transform: scaleY(0.08); }
+}
+
+@keyframes xx-pet-core {
+  from { opacity: 0.58; filter: drop-shadow(0 0 2px #22d3ee); }
+  to { opacity: 1; filter: drop-shadow(0 0 8px #22d3ee); }
+}
+
+@keyframes xx-pet-zzz {
+  from { opacity: 0; transform: translate(0, 8px) scale(0.8); }
+  45% { opacity: 1; }
+  to { opacity: 0; transform: translate(7px, -12px) scale(1.1); }
+}
+
+@media (max-width: 560px) {
+  .xx-pet { width: 64px; height: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xx-pet, .xx-pet-bubble { transition: none; }
+  .xx-pet,
+  .xx-home-pets .xx-pet * {
+    animation: none;
+  }
+}

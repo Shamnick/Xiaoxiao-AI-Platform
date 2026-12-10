@@ -160,10 +160,9 @@ export function getLobeIcon(
   const cacheKey = `${baseKey}.${variant}`
   let IconComponent = LAZY_ICONS.get(cacheKey)
   if (!IconComponent) {
-    // Load the selected SVG variant, avoiding the brand index's Avatar/UI dependencies.
-    // Rspack applies webpackInclude before normalizing Windows path separators.
-    IconComponent = lazy(() =>
+IconComponent = lazy(() =>
       import(
+        /* webpackMode: "lazy-once" */
         /* webpackInclude: /[\\/]components[\\/](Mono|Avatar|Brand|BrandColor|Color|Combine|Text|TextCn|TextColor|Simple|Morden)\.js$/ */
         `@lobehub/icons/es/${baseKey}/components/${variant}.js`
       ).catch(() => ({

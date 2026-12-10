@@ -56,7 +56,7 @@ export function AppSidebar() {
     >
       {view && <SidebarViewHeader view={view} />}
 
-      <SidebarContent className='py-2'>
+      <SidebarContent className='console-navigation py-2'>
         <AnimatePresence mode='wait' initial={false}>
           <motion.div
             key={key}

@@ -28,8 +28,6 @@ import { ThemeProvider, useTheme } from '@/context/theme-provider'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
 
 const savedPreferences = {
-  'xx-ai:theme:v1:mode': 'dark',
-  'xx-ai:theme:v1:preset': 'rose-garden',
   'xx-ai:theme:v1:font': 'serif',
   'xx-ai:theme:v1:radius': 'lg',
   'xx-ai:theme:v1:scale': 'sm',
@@ -42,7 +40,8 @@ function ThemeControls() {
 
   return (
     <>
-      <output aria-label='Theme mode'>{theme.theme}</output>
+      <output aria-label='Theme mode'>{theme.resolvedTheme}</output>
+      <output aria-label='Color preset'>{customization.customization.preset}</output>
       <button type='button' onClick={() => customization.setFont('sans')}>
         Sans font
       </button>
@@ -51,18 +50,7 @@ function ThemeControls() {
       </button>
       <button
         type='button'
-        onClick={() => customization.setPreset('anthropic')}
-      >
-        Anthropic preset
-      </button>
-      <button type='button' onClick={() => customization.setPreset('default')}>
-        Default preset
-      </button>
-      <button
-        type='button'
         onClick={() => {
-          theme.setTheme('dark')
-          customization.setPreset('rose-garden')
           customization.setFont('serif')
           customization.setRadius('lg')
           customization.setScale('sm')
@@ -74,7 +62,6 @@ function ThemeControls() {
       <button
         type='button'
         onClick={() => {
-          theme.resetTheme()
           customization.resetCustomization()
         }}
       >
@@ -113,6 +100,17 @@ afterEach(() => {
 })
 
 describe('theme preference persistence', () => {
+  it.each(['light', 'system', 'invalid'])('discards legacy mode %s without changing layout', (mode) => {
+    localStorage.setItem('xx-ai:theme:v1:mode', mode)
+    document.documentElement.classList.add('light')
+    localStorage.setItem('xx-ai:theme:v1:content-layout', 'centered')
+    render(<ThemeFixture />)
+    expect(screen.getByLabelText('Theme mode')).toHaveTextContent('dark')
+    expect(localStorage.getItem('xx-ai:theme:v1:mode')).toBeNull()
+    expect(document.documentElement).toHaveClass('dark')
+    expect(document.documentElement).not.toHaveClass('light')
+    expect(document.body).toHaveAttribute('data-theme-content-layout', 'centered')
+  })
   it('starts with defaults when only shared legacy theme cookies exist', () => {
     document.cookie = 'theme_preset=ocean-breeze; path=/'
     document.cookie = 'vite-ui-theme=dark; path=/'
@@ -142,7 +140,7 @@ describe('theme preference persistence', () => {
 
     expect(screen.getByLabelText('Theme mode')).toHaveTextContent('dark')
     expect(document.documentElement).toHaveClass('dark')
-    expect(document.body).toHaveAttribute('data-theme-preset', 'rose-garden')
+    expect(document.body).not.toHaveAttribute('data-theme-preset')
     expect(document.body).toHaveAttribute('data-theme-font', 'serif')
     expect(document.body).toHaveAttribute('data-theme-radius', 'lg')
     expect(document.body).toHaveAttribute('data-theme-scale', 'sm')
@@ -225,7 +223,7 @@ describe('theme preference persistence', () => {
     await user.click(screen.getByRole('button', { name: 'Customize' }))
 
     expect(screen.getByLabelText('Theme mode')).toHaveTextContent('dark')
-    expect(document.body).toHaveAttribute('data-theme-preset', 'rose-garden')
+    expect(document.body).toHaveAttribute('data-theme-font', 'serif')
 
     await user.click(screen.getByRole('button', { name: 'Reset' }))
 
@@ -238,13 +236,15 @@ describe('theme preference persistence', () => {
       localStorage.setItem(key, value)
     }
     localStorage.setItem('stale-ui-cache', 'old')
+    localStorage.setItem('xx-ai:theme:v1:preset', 'rose-garden')
 
     initializeFrontendCache()
     initializeFrontendCache()
     render(<ThemeFixture />)
 
     expect(screen.getByLabelText('Theme mode')).toHaveTextContent('dark')
-    expect(document.body).toHaveAttribute('data-theme-preset', 'rose-garden')
+    expect(document.body).not.toHaveAttribute('data-theme-preset')
+    expect(localStorage.getItem('xx-ai:theme:v1:preset')).toBeNull()
     for (const [key, value] of Object.entries(savedPreferences)) {
       expect(localStorage.getItem(key)).toBe(value)
     }
@@ -253,7 +253,7 @@ describe('theme preference persistence', () => {
 })
 
 describe('theme font selection', () => {
-  it('keeps manually selected Sans after remounting and switching presets', async () => {
+  it('keeps manually selected Sans after remounting', async () => {
     const user = userEvent.setup()
     const first = render(<ThemeFixture />)
 
@@ -264,9 +264,6 @@ describe('theme font selection', () => {
     expect(document.body).toHaveAttribute('data-theme-font', 'sans')
     expect(localStorage.getItem('xx-ai:theme:v1:font')).toBe('sans')
 
-    await user.click(screen.getByRole('button', { name: 'Anthropic preset' }))
-
-    expect(document.body).toHaveAttribute('data-theme-font', 'sans')
   })
 
   it('restores the browser font after selecting Auto and remounting', async () => {
@@ -285,16 +282,12 @@ describe('theme font selection', () => {
     expect(document.body).toHaveAttribute('data-theme-font', 'system')
   })
 
-  it('uses the preset font in Auto and restores the browser font on the default preset', async () => {
-    const user = userEvent.setup()
+  it('uses the default palette and browser font with a legacy Anthropic preset', () => {
+    localStorage.setItem('xx-ai:theme:v1:preset', 'anthropic')
+    document.body.setAttribute('data-theme-preset', 'anthropic')
     render(<ThemeFixture />)
-
-    await user.click(screen.getByRole('button', { name: 'Anthropic preset' }))
-
-    expect(document.body).toHaveAttribute('data-theme-font', 'serif')
-
-    await user.click(screen.getByRole('button', { name: 'Default preset' }))
-
+    expect(screen.getByLabelText('Color preset')).toHaveTextContent('default')
+    expect(document.body).not.toHaveAttribute('data-theme-preset')
     expect(document.body).toHaveAttribute('data-theme-font', 'system')
     expect(localStorage.getItem('xx-ai:theme:v1:font')).toBeNull()
   })

@@ -22,20 +22,16 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
 } from 'react'
 
-import {
-  readThemePreference,
-  THEME_STORAGE_KEYS,
-  writeThemePreference,
-} from '@/lib/theme-storage'
+import { THEME_STORAGE_KEYS, writeThemePreference } from '@/lib/theme-storage'
 
-type Theme = 'dark' | 'light' | 'system'
-type ResolvedTheme = Exclude<Theme, 'system'>
+// The product ships a single dark theme. The interface below keeps the
+// shape consumers already use, but no light or system mode can be selected.
+type Theme = 'dark'
+type ResolvedTheme = 'dark'
 
-const DEFAULT_THEME = 'dark'
-const THEMES = new Set<Theme>(['dark', 'light', 'system'])
+const DEFAULT_THEME: Theme = 'dark'
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -53,7 +49,7 @@ type ThemeProviderState = {
 
 const initialState: ThemeProviderState = {
   defaultTheme: DEFAULT_THEME,
-  resolvedTheme: 'light',
+  resolvedTheme: DEFAULT_THEME,
   theme: DEFAULT_THEME,
   setTheme: () => null,
   resetTheme: () => null,
@@ -61,70 +57,45 @@ const initialState: ThemeProviderState = {
 
 const ThemeContext = createContext<ThemeProviderState>(initialState)
 
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined') return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light'
-}
-
-function resolveTheme(theme: Theme): ResolvedTheme {
-  return theme === 'system' ? getSystemTheme() : theme
-}
-
 export function ThemeProvider({
   children,
-  defaultTheme = DEFAULT_THEME,
   storageKey = THEME_STORAGE_KEYS.mode,
   ...props
 }: ThemeProviderProps) {
-  const [theme, _setTheme] = useState<Theme>(() =>
-    readThemePreference(storageKey, THEMES, defaultTheme)
-  )
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    resolveTheme(theme)
-  )
-
   useEffect(() => {
     const root = window.document.documentElement
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    root.classList.remove('light')
+    root.classList.add(DEFAULT_THEME)
 
-    const applyTheme = () => {
-      const nextResolvedTheme = theme === 'system' ? getSystemTheme() : theme
-      root.classList.remove('light', 'dark')
-      root.classList.add(nextResolvedTheme)
-      setResolvedTheme(nextResolvedTheme)
+    // Drop legacy mode preferences so `light`/`system` never come back.
+    let stored: string | null = null
+    try {
+      stored = window.localStorage.getItem(storageKey)
+    } catch {
+      stored = null
     }
+    if (stored !== null && stored !== DEFAULT_THEME) {
+      writeThemePreference(storageKey, null)
+    }
+  }, [storageKey])
 
-    applyTheme()
-
-    mediaQuery.addEventListener('change', applyTheme)
-
-    return () => mediaQuery.removeEventListener('change', applyTheme)
-  }, [theme])
-
-  const setTheme = useCallback(
-    (theme: Theme) => {
-      writeThemePreference(storageKey, theme)
-      _setTheme(theme)
-    },
-    [storageKey]
-  )
+  const setTheme = useCallback(() => {
+    writeThemePreference(storageKey, DEFAULT_THEME)
+  }, [storageKey])
 
   const resetTheme = useCallback(() => {
     writeThemePreference(storageKey, null)
-    _setTheme(defaultTheme)
-  }, [defaultTheme, storageKey])
+  }, [storageKey])
 
   const contextValue = useMemo(
     () => ({
-      defaultTheme,
-      resolvedTheme,
+      defaultTheme: DEFAULT_THEME,
+      resolvedTheme: DEFAULT_THEME,
       resetTheme,
-      theme,
+      theme: DEFAULT_THEME,
       setTheme,
     }),
-    [defaultTheme, resolvedTheme, resetTheme, theme, setTheme]
+    [resetTheme, setTheme]
   )
 
   return (

@@ -18,6 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { DEFAULT_LOGO } from '@/lib/constants'
 import { applyFaviconToDom } from '@/lib/dom-utils'
@@ -62,6 +64,7 @@ export function useSystemConfig(options: UseSystemConfigOptions = {}) {
   const queryClient = useQueryClient()
   const { config, loading, loadedLogoUrl, setLoadedLogoUrl, setLoading } =
     useSystemConfigStore()
+  const { t } = useTranslation()
 
   // Load config from backend via the shared `/api/status` cache.
   // `ensureStatus` writes the mapped config into this store itself, so there is
@@ -70,13 +73,12 @@ export function useSystemConfig(options: UseSystemConfigOptions = {}) {
     try {
       setLoading(true)
       await ensureStatus(queryClient)
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to load system config:', error)
+    } catch {
+      toast.warning(t('API service is unavailable'), { id: 'api-service-unavailable' })
     } finally {
       setLoading(false)
     }
-  }, [queryClient, setLoading])
+  }, [queryClient, setLoading, t])
 
   useEffect(() => {
     if (autoLoad) loadConfig()
