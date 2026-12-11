@@ -28,6 +28,24 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('loads the studio catalog when a previous observer has cancelled its request', async () => {
+  const catalog = { data: { image: [], video: [] } }
+  api.defaults.adapter = async (config) => ({
+    data: catalog,
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config,
+  })
+  const path = '/pg/media/models?parameters=1'
+  const first = new AbortController()
+  const cancelled = api.get(path, { signal: first.signal })
+  first.abort()
+  const next = api.get(path, { signal: new AbortController().signal })
+  await expect(cancelled).rejects.toMatchObject({ code: 'ERR_CANCELED' })
+  await expect(next).resolves.toMatchObject({ data: catalog })
+})
+
 it('a retry after 404 revalidates HTTP caches instead of accepting a stored error', async () => {
   const adapter = vi
     .fn<AxiosAdapter>()
