@@ -88,10 +88,12 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 				}
 
 				parameterType := row.Type
+				customRoute := false
 				if row.Type == constant.ChannelTypeAdvancedCustom {
 					route, ok := row.GetOtherSettings().AdvancedCustom.MatchPathForModel(path, row.Model)
 					if ok && route.IsNative() && route.UpstreamPath == path && slices.Contains(route.Models, row.Model) {
 						parameterType = constant.ChannelTypeOpenAI
+						customRoute = true
 					}
 				}
 				item.Provider = pluginKey
@@ -104,9 +106,9 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 				} else {
 					item.Parameters, item.Reference = playgroundCapabilities(parameterType, medium, row.Model, pluginKey)
 				}
-				item.AllowCustomParams = pluginKey != "" || len(item.Parameters) == 0 || (medium == "image" && len(item.Parameters) == 1 && item.Parameters[0].Name == "n")
-				if row.Type == constant.ChannelTypeAdvancedCustom {
-					item.AllowCustomParams = true
+				item.AllowCustomParams = pluginKey != "" || customRoute
+				if row.Type != constant.ChannelTypeAdvancedCustom {
+					item.AllowCustomParams = item.AllowCustomParams || len(item.Parameters) == 0 || (medium == "image" && len(item.Parameters) == 1 && item.Parameters[0].Name == "n")
 				}
 				if mappedModel != "" && pluginKey != "" {
 					item.Provider = ""
@@ -121,6 +123,8 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 					}
 					if !playgroundPluginClaimsMediaProtocol(plugin, medium, lookupModel) || plugin.Meta.Key != pluginKey {
 						item.Provider = ""
+						item.Protocol = ""
+						item.AllowCustomParams = false
 						item.Parameters = nil
 						item.Reference = nil
 						break
@@ -129,6 +133,8 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 				}
 				if matchingCandidates > 1 {
 					item.Provider = ""
+					item.Protocol = ""
+					item.AllowCustomParams = false
 					item.Parameters = nil
 					item.Reference = nil
 				}
@@ -544,6 +550,13 @@ func ValidatePlaygroundMedia(c *gin.Context) {
 			return
 		}
 		delete(body, p.Name)
+	}
+	for _, field := range []string{"vendorBody", "native", "callback_url", "group", "custom_params", "stream"} {
+		if _, exists := body[field]; exists {
+			videoProxyError(c, 400, "invalid_request", fmt.Sprintf("Reserved parameter is not allowed: %s", field))
+			c.Abort()
+			return
+		}
 	}
 	for key, value := range body {
 		if key == "n" && selected.Protocol == "openai_image" {

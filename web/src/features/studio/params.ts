@@ -65,6 +65,14 @@ const RESERVED_CUSTOM_KEYS = new Set([
   'vendorBody',
   'native',
   'custom_params',
+  'group',
+  'image',
+  'images',
+  'input_reference',
+  'reference_images',
+  'reference_video',
+  'last_frame',
+  'mask',
 ])
 
 export function parameterLabel(field: MediaParameter): string {

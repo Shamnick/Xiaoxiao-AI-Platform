@@ -206,25 +206,34 @@ func TestPlaygroundMediaSessionRoutes(t *testing.T) {
 	require.Equal(t, 401, call("GET", modelsPath, "", "").Code)
 	require.JSONEq(t, `{"data":{"image":[],"video":[]}}`, call("GET", modelsPath, "", bundle.AccessToken).Body.String())
 	for _, c := range []struct {
-		name, group  string
-		kind, status int
-		enabled      bool
+		name, group, settings string
+		kind, status          int
+		enabled               bool
 	}{
-		{"gpt-image-1", "default", constant.ChannelTypeOpenAI, 1, true},
-		{"sora-2", "default", constant.ChannelTypeSora, 1, true},
-		{"gpt-image-hidden", "other", constant.ChannelTypeOpenAI, 1, true},
-		{"gpt-image-disabled", "default", constant.ChannelTypeOpenAI, 2, true},
-		{"gpt-image-inactive", "default", constant.ChannelTypeOpenAI, 1, false},
-		{"gpt-image-wrong", "default", constant.ChannelTypeAnthropic, 1, true},
+		{name: "gpt-image-1", group: "default", kind: constant.ChannelTypeOpenAI, status: 1, enabled: true},
+		{name: "custom-native-image", group: "default", settings: `{"advanced_custom":{"advanced_routes":[{"incoming_path":"/v1/images/generations","upstream_path":"/vendor/image","models":["custom-native-image"]}]}}`, kind: constant.ChannelTypeAdvancedCustom, status: 1, enabled: true},
+		{name: "custom-openai-image", group: "default", settings: `{"advanced_custom":{"advanced_routes":[{"incoming_path":"/v1/images/generations","upstream_path":"/v1/images/generations","models":["custom-openai-image"]}]}}`, kind: constant.ChannelTypeAdvancedCustom, status: 1, enabled: true},
+		{name: "sora-2", group: "default", kind: constant.ChannelTypeSora, status: 1, enabled: true},
+		{name: "gpt-image-hidden", group: "other", kind: constant.ChannelTypeOpenAI, status: 1, enabled: true},
+		{name: "gpt-image-disabled", group: "default", kind: constant.ChannelTypeOpenAI, status: 2, enabled: true},
+		{name: "gpt-image-inactive", group: "default", kind: constant.ChannelTypeOpenAI, status: 1, enabled: false},
+		{name: "gpt-image-wrong", group: "default", kind: constant.ChannelTypeAnthropic, status: 1, enabled: true},
 	} {
-		channel := model.Channel{Type: c.kind, Status: c.status}
+		channel := model.Channel{Type: c.kind, Status: c.status, OtherSettings: c.settings}
 		require.NoError(t, model.DB.Create(&channel).Error)
 		require.NoError(t, model.DB.Create(&model.Ability{Group: c.group, Model: c.name, Enabled: c.enabled, ChannelId: channel.Id}).Error)
 	}
-	require.JSONEq(t, `{"data":{"image":["gpt-image-1"],"video":["sora-2"]}}`, call("GET", modelsPath, "", bundle.AccessToken).Body.String())
-	require.JSONEq(t, `{"data":{"image":[{"name":"gpt-image-1","parameters":[{"name":"n","type":"number","minimum":1,"maximum":128},{"name":"quality","type":"enum","values":["auto","low","medium","high"]}],"protocol":"openai_image"}],"video":[{"name":"sora-2","provider":"sora","protocol":"openai_video","allow_custom_params":true,"parameters":[{"name":"size","type":"enum","values":["720x1280","1280x720"]},{"name":"seconds","type":"enum","values":["4","8"]}],"reference":{"max_images":1,"max_image_mb":15}}]}}`, call("GET", modelsPath+"&parameters=1", "", bundle.AccessToken).Body.String())
+	require.JSONEq(t, `{"data":{"image":["custom-native-image","custom-openai-image","gpt-image-1"],"video":["sora-2"]}}`, call("GET", modelsPath, "", bundle.AccessToken).Body.String())
+	capabilityResponse := call("GET", modelsPath+"&parameters=1", "", bundle.AccessToken).Body.String()
+	require.JSONEq(t, `{"data":{"image":[{"name":"custom-native-image","protocol":"openai_image"},{"name":"custom-openai-image","allow_custom_params":true,"parameters":[{"name":"n","type":"number","minimum":1,"maximum":128}],"protocol":"openai_image"},{"name":"gpt-image-1","parameters":[{"name":"n","type":"number","minimum":1,"maximum":128},{"name":"quality","type":"enum","values":["auto","low","medium","high"]}],"protocol":"openai_image"}],"video":[{"name":"sora-2","provider":"sora","protocol":"openai_video","allow_custom_params":true,"parameters":[{"name":"size","type":"enum","values":["720x1280","1280x720"]},{"name":"seconds","type":"enum","values":["4","8"]}],"reference":{"max_images":1,"max_image_mb":15}}]}}`, capabilityResponse)
 	for _, body := range []string{`{"model":"sora-2","prompt":"海面","size":"1792x1024"}`, `{"model":"sora-2","prompt":"海面","seconds":"3601"}`} {
 		require.Equal(t, 400, call("POST", "/pg/videos", body, bundle.AccessToken).Code)
+	}
+	for _, field := range []string{"vendorBody", "native", "callback_url", "group", "custom_params", "stream"} {
+		body := fmt.Sprintf(`{"model":"custom-openai-image","prompt":"静物","%s":{}}`, field)
+		w := call("POST", "/pg/images/generations", body, bundle.AccessToken)
+		require.Equal(t, 400, w.Code, "field %s: %s", field, w.Body.String())
+		require.Contains(t, w.Body.String(), field)
 	}
 	require.Equal(t, http.StatusUnauthorized, call("GET", path, "", "").Code)
 	w := call("GET", path, "", bundle.AccessToken)

@@ -214,6 +214,19 @@ export async function generationPayload(
     ? await assetToPayload(assets.video)
     : undefined
 
+  const urlOnlyProvider = ['alibaba', 'doubao'].includes(model.provider ?? '')
+  if (
+    urlOnlyProvider &&
+    [
+      ...(assets.images ?? []),
+      ...(assets.lastFrame ? [assets.lastFrame] : []),
+      ...(assets.video ? [assets.video] : []),
+      ...(assets.mask ? [assets.mask] : []),
+    ].some((asset) => asset.kind === 'file')
+  ) {
+    throw new Error('此模型仅接受可公开访问的素材链接，请改用 HTTPS 链接')
+  }
+
   switch (model.provider) {
     case 'google':
       if (imageUrls[0]) payload.input_reference = imageUrls[0]
@@ -238,6 +251,31 @@ export async function generationPayload(
       }
       break
     }
+    case 'alibaba':
+      if (imageUrls.length) payload.images = imageUrls
+      if (lastFrame) payload.last_frame_url = lastFrame
+      break
+    case 'kling':
+      if (imageUrls[0]) payload.input_reference = imageUrls[0]
+      if (lastFrame) {
+        payload.metadata = {
+          ...payload.metadata,
+          image_tail: lastFrame,
+        }
+      }
+      break
+    case 'hailuo':
+      if (imageUrls[0]) payload.input_reference = imageUrls[0]
+      if (lastFrame) {
+        payload.metadata = {
+          ...payload.metadata,
+          last_frame_image: lastFrame,
+        }
+      }
+      break
+    case 'jimeng':
+      if (imageUrls.length) payload.images = imageUrls
+      break
     default:
       if (imageUrls.length) payload.images = imageUrls
       if (lastFrame) payload.last_frame = lastFrame

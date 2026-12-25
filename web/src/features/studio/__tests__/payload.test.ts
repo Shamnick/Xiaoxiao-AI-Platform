@@ -38,26 +38,58 @@ it('maps Seedance references into documented content items', async () => {
   expect(payload.input_reference).toBeUndefined()
 })
 
-it('passes unknown plugin reference fields through for plugin-side validation', async () => {
+it('maps Hailuo frame inputs to its metadata contract', async () => {
   const last = assetFromUrl('https://assets.example/last.png')
   const payload = await generationPayload(
     { name: 'MiniMax-Hailuo-02', provider: 'hailuo', parameters: [] },
     { model: 'MiniMax-Hailuo-02', prompt: 'waves' },
     { images: [image], lastFrame: last }
   )
-  expect(payload.images).toEqual([image.url])
-  expect(payload.last_frame).toBe(last.url)
+  expect(payload.input_reference).toBe(image.url)
+  expect(payload.metadata).toEqual({ last_frame_image: last.url })
+  expect(payload.images).toBeUndefined()
 })
 
-it('passes unknown plugin image fields through for plugin-side validation', async () => {
+it('maps Kling end frames to image_tail metadata', async () => {
   const last = assetFromUrl('https://assets.example/last.png')
   const payload = await generationPayload(
     { name: 'kling-4.0', provider: 'kling', parameters: [] },
     { model: 'kling-4.0', prompt: 'waves' },
     { images: [image], lastFrame: last }
   )
+  expect(payload.input_reference).toBe(image.url)
+  expect(payload.metadata).toEqual({ image_tail: last.url })
+  expect(payload.images).toBeUndefined()
+})
+
+it('maps Alibaba first and last frames to its URL fields', async () => {
+  const last = assetFromUrl('https://assets.example/last.png')
+  const payload = await generationPayload(
+    { name: 'wan2.2-kf2v', provider: 'alibaba', parameters: [] },
+    { model: 'wan2.2-kf2v', prompt: 'waves' },
+    { images: [image], lastFrame: last }
+  )
   expect(payload.images).toEqual([image.url])
-  expect(payload.last_frame).toBe(last.url)
+  expect(payload.last_frame_url).toBe(last.url)
+})
+
+it('maps xAI reference images and videos to its documented request fields', async () => {
+  const video = assetFromUrl('https://assets.example/input.mp4')
+  const payload = await generationPayload(
+    { name: 'grok-imagine-video', provider: 'xai', parameters: [] },
+    { model: 'grok-imagine-video', prompt: 'waves' },
+    { images: [image], video }
+  )
+  expect(payload.images).toEqual([image.url])
+  expect(payload.reference_video).toBe(video.url)
+  expect(payload.input_reference).toBeUndefined()
+})
+
+it('rejects custom parameters that could replace media routing fields', async () => {
+  const { validateCustomParamsJson } = await import('../params')
+  for (const field of ['model', 'vendorBody', 'callback_url', 'group', 'images']) {
+    expect(validateCustomParamsJson(JSON.stringify({ [field]: 'override' })).error).toContain(field)
+  }
 })
 
 it('serializes local files as data URLs rather than preview blob URLs', async () => {
@@ -71,4 +103,17 @@ it('serializes local files as data URLs rather than preview blob URLs', async ()
   )
   expect(payload.images?.[0]).toMatch(/^data:image\/png;base64,/)
   expect(payload.images?.[0]).not.toContain('blob:preview')
+})
+
+it('rejects local files for URL-only providers before submission', async () => {
+  const file = new File(['pixels'], 'sample.png', { type: 'image/png' })
+  await expect(
+    generationPayload(
+      { name: 'wan2.2-kf2v', provider: 'alibaba', parameters: [] },
+      { model: 'wan2.2-kf2v', prompt: 'waves' },
+      {
+        images: [{ ...image, kind: 'file', file, url: 'blob:preview' }],
+      }
+    )
+  ).rejects.toThrow('仅接受可公开访问的素材链接')
 })
