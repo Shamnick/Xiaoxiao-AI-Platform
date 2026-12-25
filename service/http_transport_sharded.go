@@ -7,9 +7,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
 )
 
 // shardedRoundTripper fans requests for each origin across N independent

@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
 
 	"github.com/gin-gonic/gin"
 )

@@ -3,11 +3,11 @@ package model
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	kitdto "github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	kitdto "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

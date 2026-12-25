@@ -9,24 +9,24 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	taskdto "github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/model"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	perfmetrics "github.com/QuantumNous/new-api/pkg/perf_metrics"
-	"github.com/QuantumNous/new-api/relay"
-	"github.com/QuantumNous/new-api/relay/channel/task/taskcommon"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relay/helper"
-	"github.com/QuantumNous/new-api/relay/requestplugin"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	taskdto "github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/i18n"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	pluginruntime "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	perfmetrics "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/perf_metrics"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/channel/task/taskcommon"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	relayconstant "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/helper"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/requestplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
@@ -911,6 +911,10 @@ func presentTaskSubmission(c *gin.Context, outcome *taskSubmissionOutcome) {
 	if pinnedValue, exists := c.Get(pluginruntime.ContextKeyPinnedEndpoint); exists {
 		if pinned, ok := pinnedValue.(pluginruntime.PinnedEndpoint); ok && pinned.Protocol == "openai_video" && pinned.Operation.Name == "create" {
 			diagnostics.present(outcome.Task, "openai_video_create")
+			if c.FullPath() == "/pg/videos" {
+				writePlaygroundVideo(c, outcome.Task)
+				return
+			}
 			c.JSON(http.StatusOK, outcome.Task.ToOpenAIVideo())
 			return
 		}

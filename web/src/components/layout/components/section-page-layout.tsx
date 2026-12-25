@@ -57,6 +57,7 @@ SectionPageLayoutDescription.displayName = 'SectionPageLayout.Description'
 export type SectionPageLayoutProps = {
   children: ReactNode
   fixedContent?: boolean
+  scene?: 'settings' | 'operations' | 'directory' | 'ledger' | 'catalog' | 'logs'
   stackActionsOnMobile?: boolean
 }
 
@@ -88,12 +89,12 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
   return (
     <PageFooterProvider container={footerContainer}>
-      <Main>
-        <div className='xx-page-header shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+      <Main data-scene={props.scene}>
+        <header className='xx-page-header shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
-          <div className='flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
+          <div className='console-heading-row flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
             <div
               className={
                 props.stackActionsOnMobile
@@ -109,14 +110,15 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
               )}
             </div>
             {actions != null && (
-              <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+              <div className='console-page-actions flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 empty:hidden sm:gap-x-4'>
                 {actions}
               </div>
             )}
           </div>
-        </div>
+        </header>
 
         <div
+          data-slot='section-content'
           className={
             props.fixedContent
               ? 'min-h-0 flex-1 overflow-hidden px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3.5 sm:pb-4'

@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relay/requestplugin"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/convmeta"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/reasoning"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/setting/model_setting"
-	hostreasoning "github.com/QuantumNous/new-api/setting/reasoning"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/requestplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/convmeta"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/reasoning"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/model_setting"
+	hostreasoning "github.com/Shamnick/Xiaoxiao-AI-Platform/setting/reasoning"
 	"github.com/gin-gonic/gin"
 )
 

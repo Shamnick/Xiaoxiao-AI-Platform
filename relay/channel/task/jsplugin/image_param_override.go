@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/QuantumNous/new-api/common"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	pluginruntime "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

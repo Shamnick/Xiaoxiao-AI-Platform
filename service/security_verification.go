@@ -8,10 +8,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/oauth"
-	"github.com/QuantumNous/new-api/setting/system_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/oauth"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/system_setting"
 	"gorm.io/gorm"
 )
 

@@ -36,6 +36,9 @@ import {
 } from 'lucide-react'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { api } from '@/lib/api'
+import { CHANNEL_TYPE_ADVANCED_CUSTOM } from '../lib/advanced-custom'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -278,6 +281,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           )}
 
           {/* Test Connection */}
+          {canEditSensitive && channel.type === CHANNEL_TYPE_ADVANCED_CUSTOM &&
+            ['gpt-image-2', 'doubao-seedance-2.5-pro-20261009'].filter((model) => channel.models.split(',').includes(model)).map((model) => (
+              <DropdownMenuItem key={model} onClick={async () => {
+                try {
+                  const { data } = await api.post(`/api/channel/${channel.id}/media-model`, { model })
+                  if (!data.success) throw new Error()
+                  toast.success(`${t('Enabled')}: ${model}`)
+                  await queryClient.invalidateQueries({ queryKey: channelsQueryKeys.lists() })
+                } catch {
+                  toast.error(`${t('Operation failed')}: ${model}`)
+                }
+              }}>{t('Enable')} {model}</DropdownMenuItem>
+            ))}
           <DropdownMenuItem onClick={handleTest}>
             {t('Test Connection')}
             <DropdownMenuShortcut>

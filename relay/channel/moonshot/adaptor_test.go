@@ -3,11 +3,11 @@ package moonshot
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	relayconstant "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -43,12 +43,6 @@ interface FooterProps {
   className?: string
 }
 
-const NEW_API_FOOTER_ATTRIBUTION_KEY = [
-  'footer',
-  'new' + 'api',
-  'projectAttributionSuffix',
-].join('.')
-
 function FooterLinkItem(props: { link: FooterLink }) {
   const { t } = useTranslation()
   const isExternal = props.link.href.startsWith('http')
@@ -83,7 +77,9 @@ function FooterLinkItem(props: { link: FooterLink }) {
 function LegalLinks(props: { leadingSeparator?: boolean }) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const items: { key: string; label: string; href: string }[] = []
+  const items = [
+    { key: 'credits', label: t('Open Source & Credits'), href: '/legal/credits' },
+  ]
   if (status?.user_agreement_enabled) {
     items.push({
       key: 'user-agreement',
@@ -97,9 +93,6 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
       label: t('Privacy Policy'),
       href: '/privacy-policy',
     })
-  }
-  if (items.length === 0) {
-    return null
   }
   return (
     <>
@@ -122,32 +115,6 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
   )
 }
 
-// inline=true returns just the inner span for composition in a parent flex
-// row. inline=false wraps in a centered/right-aligned div (default).
-function ProjectAttribution(props: { inline?: boolean }) {
-  const { t } = useTranslation()
-  const content = (
-    <span className='text-muted-foreground/45'>
-      <a
-        href='https://github.com/QuantumNous/new-api'
-        target='_blank'
-        rel='noopener noreferrer'
-        className='text-foreground/70 hover:text-foreground font-medium transition-colors'
-      >
-        {t(NEW_API_FOOTER_ATTRIBUTION_KEY)}
-      </a>
-    </span>
-  )
-  if (props.inline) {
-    return content
-  }
-  return (
-    <div className='text-muted-foreground/45 text-center text-xs sm:text-right'>
-      {content}
-    </div>
-  )
-}
-
 export function Footer(props: FooterProps) {
   const { t } = useTranslation()
   const {
@@ -165,12 +132,8 @@ export function Footer(props: FooterProps) {
   const fallbackColumns = useMemo<FooterColumnProps[]>(
     () => [
       {
-        title: t('footer.columns.about.title'),
+        title: t('Resources'),
         links: [
-          {
-            text: t('footer.columns.about.links.aboutProject'),
-            href: '/about',
-          },
           {
             text: t('footer.columns.about.links.contact'),
             href: '/docs',
@@ -206,10 +169,6 @@ export function Footer(props: FooterProps) {
             href: '/pricing',
           },
           {
-            text: t('footer.columns.explore.links.rankings'),
-            href: '/rankings',
-          },
-          {
             text: t('footer.columns.explore.links.docs'),
             href: '/docs',
           },
@@ -236,9 +195,8 @@ export function Footer(props: FooterProps) {
               content={footerHtml}
               className='custom-footer text-muted-foreground min-w-0 text-center text-sm sm:text-left'
             />
-            <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
+            <div className='border-border/60 text-muted-foreground/45 flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t pt-4 text-xs empty:hidden sm:w-auto sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5'>
               <LegalLinks />
-              <ProjectAttribution inline />
             </div>
           </div>
         </div>
@@ -290,17 +248,12 @@ export function Footer(props: FooterProps) {
           )}
         </div>
 
-        {/* Copyright + optional legal links inline on the left, project
-            attribution on the right; wraps on narrow screens. */}
-        <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-x-3 gap-y-2 border-t pt-6 sm:flex-row'>
-          <div className='text-muted-foreground/40 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs sm:justify-start'>
-            <span>
-              &copy; {currentYear} {displayName}.{' '}
-              {props.copyright ?? t('footer.defaultCopyright')}
-            </span>
-            <LegalLinks leadingSeparator />
-          </div>
-          <ProjectAttribution />
+        <div className='border-border/30 text-muted-foreground/40 mt-12 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t pt-6 text-xs sm:justify-start'>
+          <span>
+            &copy; {currentYear} {displayName}.{' '}
+            {props.copyright ?? t('footer.defaultCopyright')}
+          </span>
+          <LegalLinks leadingSeparator />
         </div>
       </div>
     </footer>

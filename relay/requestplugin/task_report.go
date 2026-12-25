@@ -6,12 +6,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/setting/request_plugin_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/request_plugin_setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"

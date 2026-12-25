@@ -42,7 +42,7 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='space-y-5'>
+    <section className='grid gap-4 border-b border-cyan-500/25 pb-5 lg:grid-cols-[1fr_auto] lg:items-end'>
       <div className='space-y-2'>
         <h1 className='xx-gradient-text text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-tight'>
           {t('Rankings')}
@@ -58,7 +58,7 @@ export function RankingsHero(props: RankingsHeroProps) {
       <div
         role='tablist'
         aria-label={t('Period')}
-        className='border-border/60 flex items-center gap-1 border-b'
+        className='bg-card grid grid-cols-4 gap-1 rounded-xl border border-cyan-500/25 p-1 sm:w-fit'
       >
         {PERIODS.map((p) => {
           const isActive = props.period === p.id
@@ -70,7 +70,7 @@ export function RankingsHero(props: RankingsHeroProps) {
               aria-selected={isActive}
               onClick={() => props.onPeriodChange(p.id)}
               className={cn(
-                'focus-visible:ring-ring/40 relative mb-2 rounded-full border border-transparent px-3.5 py-1.5 font-mono text-xs font-medium tracking-wider uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                'focus-visible:ring-ring/40 relative rounded-full border border-transparent px-2 py-2 font-mono text-xs font-medium tracking-wider uppercase transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-4',
                 isActive
                   ? 'xx-chip-active'
                   : 'text-muted-foreground hover:text-foreground'

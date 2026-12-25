@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 )
 
 // WebSearch is the protocol-neutral hosted web-search specification decoded

@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/logger"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pluginkit"
-	"github.com/QuantumNous/new-api/relay/helper"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	pluginruntime "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pluginkit"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/helper"
 	"github.com/gin-gonic/gin"
 )
 

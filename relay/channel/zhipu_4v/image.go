@@ -4,12 +4,12 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/logger"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 
 	"github.com/gin-gonic/gin"
 )

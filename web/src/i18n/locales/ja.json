@@ -1,5 +1,14 @@
 {
   "translation": {
+    "No models are enabled on this site.": "このサイトで有効になっているモデルはありません。",
+    "Browse the official catalog": "公式カタログを見る",
+    "Creation studio": "制作スタジオ",
+    "Generation prompt": "プロンプト",
+    "Generation results": "生成結果",
+    "Your results will appear here.": "生成結果がここに表示されます。",
+    "No usable generation result was returned.": "表示できる生成結果がありません。",
+    "Generation failed.": "生成に失敗しました。",
+    "Video status check timed out.": "動画の状態確認がタイムアウトしました。",
     "Secret keys belong under a shell!": "秘密の鍵は甲羅の下に！",
     "Identity checkpoint. Keep your codes private.": "本人確認ゲートです。コードは秘密に。",
     "Count your pearls before the next dive!": "潜る前に真珠を数えよう！",

@@ -44,6 +44,7 @@ import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
 import type { PricingModel, PriceType, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
+import { OfficialReferencePrice } from './official-catalog'
 
 export interface ModelCardProps {
   model: PricingModel
@@ -169,7 +170,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                       {label}
                     </span>
                   )}
-                  <span className='xx-price flex flex-wrap items-baseline gap-x-1 text-sm font-semibold'>
+                  <span className='flex flex-wrap items-baseline gap-x-1 font-mono text-sm font-semibold tabular-nums'>
                     <span>{entry.formattedRange ?? entry.formatted}</span>
                     <span className='text-muted-foreground text-xs font-normal whitespace-nowrap'>
                       {' '}
@@ -232,7 +233,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     priceSummary = prices.map((price) => (
       <div key={price.type} className='flex min-w-0 flex-col gap-1'>
         <span className='text-muted-foreground text-xs'>{price.label}</span>
-        <span className='xx-price text-sm font-semibold'>
+        <span className='font-mono text-sm font-semibold tabular-nums'>
           {formatPrice(
             model,
             price.type,
@@ -252,7 +253,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   } else {
     priceSummary = (
       <div className='col-span-full flex min-w-0 flex-col gap-1'>
-        <span className='xx-price text-sm font-semibold'>
+        <span className='font-mono text-sm font-semibold tabular-nums'>
           {formatRequestPrice(
             model,
             showRechargePrice,
@@ -270,11 +271,11 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='xx-card h-full min-w-0 gap-3'>
+    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
       <CardHeader className='flex flex-row items-start gap-3'>
         <div
           aria-hidden
-          className='xx-icon-gradient flex size-10 shrink-0 items-center justify-center rounded-lg'
+          className='bg-muted/50 flex size-10 shrink-0 items-center justify-center rounded-lg'
         >
           {modelIcon || (
             <span className='text-muted-foreground text-sm font-bold'>
@@ -396,6 +397,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             )}
           </dl>
         )}
+        <OfficialReferencePrice modelName={props.model.model_name} />
       </CardContent>
       <CardFooter className='mt-auto border-0 bg-transparent pt-0'>
         <ModelPerfBadge

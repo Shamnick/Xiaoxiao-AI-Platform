@@ -1,11 +1,11 @@
 package sub2api
 
 import (
-	"github.com/QuantumNous/new-api/relay/channel/newapi"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/channel/xxgateway"
 )
 
 type Adaptor struct {
-	newapi.Adaptor
+	xxgateway.Adaptor
 }
 
 func (a *Adaptor) GetModelList() []string {

@@ -9,12 +9,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/logger"
-	kitdto "github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	kitdto "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
 )
 
 var group2model2channels map[string]map[string][]int // enabled channel

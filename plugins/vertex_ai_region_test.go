@@ -3,8 +3,8 @@ package plugins_test
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	builtinplugins "github.com/QuantumNous/new-api/plugins"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	builtinplugins "github.com/Shamnick/Xiaoxiao-AI-Platform/plugins"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

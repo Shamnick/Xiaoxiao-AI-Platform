@@ -16,12 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useRouterState } from '@tanstack/react-router'
+
+import { cn } from '@/lib/utils'
+
 import type { TopNavLink } from '../types'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
 
 type PublicLayoutProps = {
   children: React.ReactNode
   showMainContainer?: boolean
+  surface?: 'default' | 'ambient'
   navContent?: React.ReactNode
   headerProps?: Omit<PublicHeaderProps, 'navContent'>
   navLinks?: TopNavLink[]
@@ -32,8 +37,17 @@ type PublicLayoutProps = {
 }
 
 export function PublicLayout(props: PublicLayoutProps) {
+  const isInnerPage = useRouterState({
+    select: (state) => state.location.pathname !== '/',
+  })
   return (
-    <div className='bg-background text-foreground relative min-h-svh overflow-x-clip'>
+    <div
+      data-gateway={isInnerPage ? 'public' : undefined}
+      className={cn(
+        'bg-background text-foreground relative min-h-svh overflow-x-clip',
+        props.surface === 'ambient' && 'ambient-public-layout'
+      )}
+    >
       <PublicHeader
         navContent={props.navContent}
         navLinks={props.navLinks}
@@ -42,14 +56,18 @@ export function PublicLayout(props: PublicLayoutProps) {
         logo={props.logo}
         siteName={props.siteName}
         {...props.headerProps}
+        className={cn(
+          props.headerProps?.className,
+          props.surface === 'ambient' && 'ambient-public-header'
+        )}
       />
 
       {props.showMainContainer !== false ? (
-        <main className='container px-4 py-6 pt-20 md:px-4'>
+        <main className='relative z-10 container px-4 py-6 pt-20 md:px-4'>
           {props.children}
         </main>
       ) : (
-        props.children
+        <div className='relative z-10'>{props.children}</div>
       )}
     </div>
   )

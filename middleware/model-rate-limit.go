@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/common/limiter"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/i18n"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common/limiter"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/i18n"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"

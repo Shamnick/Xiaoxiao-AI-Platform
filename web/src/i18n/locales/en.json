@@ -1,5 +1,14 @@
 {
   "translation": {
+    "No models are enabled on this site.": "No models are enabled on this site.",
+    "Browse the official catalog": "Browse the official catalog",
+    "Creation studio": "Creation studio",
+    "Generation prompt": "Generation prompt",
+    "Generation results": "Generation results",
+    "Your results will appear here.": "Your results will appear here.",
+    "No usable generation result was returned.": "No usable generation result was returned.",
+    "Generation failed.": "Generation failed.",
+    "Video status check timed out.": "Video status check timed out.",
     "Secret keys belong under a shell!": "Secret keys belong under a shell!",
     "Identity checkpoint. Keep your codes private.": "Identity checkpoint. Keep your codes private.",
     "Count your pearls before the next dive!": "Count your pearls before the next dive!",

@@ -121,6 +121,7 @@ function ModelsContent() {
   return (
     <>
       <SectionPageLayout
+        scene='catalog'
         fixedContent
         stackActionsOnMobile={activeSection === 'metadata'}
       >

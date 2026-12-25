@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/requestpatch"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 
 	"github.com/MoeForge/moego/webp"
 	"github.com/gin-gonic/gin"

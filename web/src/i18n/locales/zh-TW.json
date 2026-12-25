@@ -1,5 +1,15 @@
 {
   "translation": {
+    "No models are enabled on this site.": "本站尚未啟用任何模型，目前沒有結算價。",
+    "Browse the official catalog": "瀏覽官方目錄",
+    "Creation Studio": "創作",
+    "Creation studio": "創作中心",
+    "Generation prompt": "提示詞",
+    "Generation results": "生成結果",
+    "Your results will appear here.": "生成結果將顯示在這裡。",
+    "No usable generation result was returned.": "未傳回可顯示的生成結果。",
+    "Generation failed.": "生成失敗。",
+    "Video status check timed out.": "查詢影片任務狀態逾時。",
     "Secret keys belong under a shell!": "金鑰要藏在殼底！",
     "Identity checkpoint. Keep your codes private.": "身分檢查站。驗證碼要保密。",
     "Count your pearls before the next dive!": "下潛前，先數數你的珍珠！",

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/requestpatch"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	"github.com/tidwall/gjson"
 )
 

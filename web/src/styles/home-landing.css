@@ -1,7 +1,51 @@
-.xx-neural-canvas[aria-hidden] {
+.home-nebula {
   position: fixed;
   inset: 0;
+  z-index: 1;
+  overflow: hidden;
   pointer-events: none;
+  mask-image: radial-gradient(ellipse 50% 38% at 28% 55%, #0002 20%, #000 95%);
+}
+
+.home-nebula::before,
+.home-nebula::after {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  rotate: -17deg;
+}
+
+.home-nebula::before {
+  background:
+    radial-gradient(ellipse 50% 13% at 27% 31%, #16bfd673, transparent),
+    radial-gradient(ellipse 52% 20% at 66% 34%, #7956e47d, transparent),
+    radial-gradient(ellipse 45% 12% at 46% 84%, #8252ec52, transparent);
+}
+
+.home-nebula::after {
+  background:
+    radial-gradient(ellipse 44% 2.8% at 32% 32%, #86eeff61, #20c7e431 40%, transparent),
+    radial-gradient(ellipse 38% 5% at 63% 30%, #bc86ff61, transparent),
+    radial-gradient(ellipse 34% 3% at 25% 85%, #37bccd46, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-nebula::before,
+  .home-nebula::after {
+    transition: translate 360ms ease-out;
+  }
+  .home-nebula::before {
+    translate: calc(var(--nebula-x, 0px) * .35) calc(var(--nebula-y, 0px) * .35);
+  }
+  .home-nebula::after {
+    translate: var(--nebula-x, 0px) var(--nebula-y, 0px);
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .home-nebula {
+    mask-image: radial-gradient(ellipse 68% 42% at 45% 36%, #0002 25%, #000 100%);
+  }
 }
 
 .home-scroll-progress {

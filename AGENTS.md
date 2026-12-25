@@ -179,9 +179,8 @@ Tasks that touch none of these (for example unrelated frontend work, authenticat
 - `LICENSE`、`NOTICE`、`THIRD-PARTY-LICENSES.md` 三个文件本身，以及其中关于原项目与第三方依赖的署名、许可与附加条款
 - 各源文件中已有的版权头与许可声明
 - 用户界面中显著的 about / legal / 页脚 / 署名位置上的原项目署名（`Frontend design and development by New API contributors.`）与指向原项目的可见链接 <https://github.com/QuantumNous/new-api>
-- Go module path 与 import path（`github.com/QuantumNous/new-api`）：它们是代码标识而非品牌展示，改动会破坏依赖解析
 
-除上述法定内容外，其余品牌标识（项目名、产品名、文档、镜像名、CI/CD 引用、部署配置、注释等）可以自由替换为本项目自己的品牌。
+除上述法定内容外，其余品牌标识（项目名、产品名、文档、镜像名、CI/CD 引用、部署配置、注释等）可以自由替换为本项目自己的品牌。Go module path 与 import path 属于代码标识，使用本仓库自己的路径 `github.com/Shamnick/Xiaoxiao-AI-Platform`（子模块为 `/relaykit`、`/tokenkit`、`/pluginkit`）；改名时必须同步更新全部 import、各 `go.mod` 的 module / require / replace、构建脚本与工作流里的 `-X` 注入路径。
 
 **不得声称自己是原始项目:** 任何 README、文档、站点文案、发布说明或对外沟通 MUST 明确说明本项目是基于 [new-api](https://github.com/QuantumNous/new-api) 修改的衍生版本，不得以原项目自居，也不得暗示与原项目存在官方关联或背书。
 

@@ -129,10 +129,15 @@ test.each([undefined, 429, 500])(
     render(<RouterProvider router={router} />)
     await screen.findByText('Current page')
     await act(() => router.navigate({ to: '/wallet' }))
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name:
+          status === 429 ? 'Too many requests' : /Oops! Something went wrong/,
+      })
+    ).toBeVisible()
     if (status) {
-      expect(
-        await screen.findByRole('heading', { name: String(status) })
-      ).toBeVisible()
+      expect(screen.getByText(String(status))).toBeVisible()
     } else {
       expect(screen.queryByText('500')).not.toBeInTheDocument()
     }

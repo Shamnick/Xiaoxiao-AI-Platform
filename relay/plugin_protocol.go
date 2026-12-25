@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/dto"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	pluginruntime "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
 )
 
 const (

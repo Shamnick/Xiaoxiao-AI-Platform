@@ -211,6 +211,9 @@ describe('overview setup guide', () => {
     window.localStorage.setItem(storageKey, 'collapsed')
     await renderOverview()
     expect(await screen.findByText('Setup progress: 2/3')).toBeVisible()
+    expect(screen.getByText('Credit remaining')).toAppearBefore(
+      screen.getByText('Setup progress: 2/3')
+    )
 
     act(() => {
       useAuthStore.getState().auth.setUser({

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/service/authz"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service/authz"
 )
 
 type accessTokenRuleKind int
@@ -312,7 +312,11 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"DELETE /api/deployments/:id":                       accessTokenScopeRule("deployment:write"),
 
 	// router/relay-router.go
-	"POST /pg/chat/completions": accessTokenSessionRule,
+	"POST /pg/chat/completions":   accessTokenSessionRule,
+	"GET /pg/media/models":        accessTokenSessionRule,
+	"POST /pg/images/generations": accessTokenSessionRule,
+	"POST /pg/videos":             accessTokenSessionRule,
+	"GET /pg/videos/:task_id":     accessTokenSessionRule,
 }
 
 var (

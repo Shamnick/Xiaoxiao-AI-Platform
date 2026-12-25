@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

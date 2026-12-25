@@ -45,29 +45,35 @@ export function PlaygroundEmptyState({
 
   return (
     <div className='flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center px-1 py-8 md:py-12'>
-      <div className='xx-card grid w-full max-w-2xl gap-5 rounded-2xl p-6 text-center md:p-10'>
-        <div className='xx-icon-gradient mx-auto flex size-11 items-center justify-center rounded-xl'>
+      <section
+        aria-labelledby='playground-start'
+        className='grid w-full max-w-2xl gap-4 px-3 sm:px-6'
+      >
+        <div className='xx-icon-gradient flex size-11 items-center justify-center rounded-xl'>
           <MessageSquarePlusIcon className='size-5' aria-hidden='true' />
         </div>
 
         <div className='grid gap-2'>
-          <h2 className='text-xl font-semibold tracking-tight text-balance md:text-2xl'>
+          <h2
+            id='playground-start'
+            className='text-2xl font-semibold tracking-tight text-balance md:text-3xl'
+          >
             {t('Start a playground chat')}
           </h2>
-          <p className='text-muted-foreground mx-auto max-w-lg text-sm leading-6 text-balance'>
+          <p className='text-muted-foreground max-w-lg text-sm leading-6'>
             {t(
               'Test a model with a starter prompt, or write your own request below.'
             )}
           </p>
         </div>
 
-        <div className='grid gap-2 sm:grid-cols-2'>
+        <div className='flex flex-wrap gap-2 border-t pt-4'>
           {starterPrompts.map(({ icon: Icon, text }) => {
             const prompt = t(text)
 
             return (
               <Button
-                className='xx-hover h-auto min-h-11 justify-start gap-2 px-3 py-2.5 text-left whitespace-normal'
+                className='h-auto min-h-11 rounded-full px-4 py-2 text-start whitespace-normal'
                 key={text}
                 onClick={() => onSelectPrompt(prompt)}
                 variant='outline'
@@ -78,7 +84,7 @@ export function PlaygroundEmptyState({
             )
           })}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

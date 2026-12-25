@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
 )
 
 const (

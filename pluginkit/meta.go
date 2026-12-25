@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
 )
 
 const APIVersion1 = 1

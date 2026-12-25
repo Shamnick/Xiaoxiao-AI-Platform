@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 )
 
 // DeepSeekToolsRequest is a DeepSeek Search or Fetch API request

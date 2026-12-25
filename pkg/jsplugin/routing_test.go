@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -669,6 +669,9 @@ func TestReservedRouteNamespacesCoverConsolePages(t *testing.T) {
 	}
 	require.NoError(t, err)
 	for _, entry := range entries {
+		if entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
+			continue
+		}
 		name := strings.TrimSuffix(entry.Name(), ".tsx")
 		if name == "route" || strings.HasPrefix(name, "-") {
 			continue

@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { ReactNode } from 'react'
 
-import { cn } from '@/lib/utils'
+import { AccessPage } from '@/features/auth/components/access-page'
 
 type ErrorShellProps = {
   /** HTTP status rendered as the gradient headline. Omitted when unknown. */
@@ -37,30 +37,28 @@ type ErrorShellProps = {
  */
 export function ErrorShell(props: ErrorShellProps) {
   return (
-    <div className={cn('h-svh w-full px-6', props.className)}>
-      <div className='m-auto flex h-full w-full flex-col items-center justify-center'>
-        <div className='xx-card w-full max-w-lg rounded-2xl px-6 py-10 text-center md:px-10 md:py-12'>
-          {props.code !== undefined && (
-            <h1 className='xx-status-code text-[4.5rem] leading-none font-bold md:text-[6.5rem]'>
-              {props.code}
-            </h1>
-          )}
-          <p className='mt-4 text-lg font-semibold'>{props.title}</p>
-          <div className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-            {props.description}
-          </div>
-          {props.hint && (
-            <div className='text-muted-foreground mt-3 text-sm'>
-              {props.hint}
-            </div>
-          )}
-          {props.actions && (
-            <div className='mt-8 flex flex-wrap justify-center gap-3'>
-              {props.actions}
-            </div>
-          )}
+    <AccessPage variant='errors' className={props.className}>
+      <div>
+        {props.code !== undefined && (
+          <p className='text-primary font-mono text-5xl leading-none font-bold tracking-tight sm:text-7xl'>
+            {props.code}
+          </p>
+        )}
+        <h1 className='mt-4 text-2xl font-semibold tracking-tight'>
+          {props.title}
+        </h1>
+        <div className='text-muted-foreground mt-2 text-sm leading-relaxed'>
+          {props.description}
         </div>
+        {props.hint && (
+          <div className='text-muted-foreground mt-3 text-sm'>{props.hint}</div>
+        )}
+        {props.actions && (
+          <div className='mt-6 flex flex-col gap-2 border-t pt-5 sm:flex-row sm:flex-wrap [&>*]:min-h-11'>
+            {props.actions}
+          </div>
+        )}
       </div>
-    </div>
+    </AccessPage>
   )
 }

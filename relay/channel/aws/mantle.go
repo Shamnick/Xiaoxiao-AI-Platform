@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/relay/channel"
-	"github.com/QuantumNous/new-api/relay/channel/claude"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/channel"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/channel/claude"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 
 	"github.com/MoeForge/moego/ojson"
 	"github.com/aws/aws-sdk-go-v2/aws"

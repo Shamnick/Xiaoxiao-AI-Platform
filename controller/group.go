@@ -3,10 +3,10 @@ package controller
 import (
 	"net/http"
 
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
 
 	"github.com/gin-gonic/gin"
 )

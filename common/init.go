@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 )
 
 var (

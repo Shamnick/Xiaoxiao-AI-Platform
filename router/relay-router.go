@@ -3,11 +3,11 @@ package router
 import (
 	"strings"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/controller"
-	"github.com/QuantumNous/new-api/middleware"
-	"github.com/QuantumNous/new-api/relay"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/controller"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/middleware"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 
 	"github.com/gin-gonic/gin"
 )
@@ -64,9 +64,14 @@ func SetRelayRouter(router *gin.Engine) {
 	playgroundRouter := router.Group("/pg")
 	playgroundRouter.Use(middleware.RouteTag("relay"))
 	playgroundRouter.Use(middleware.SystemPerformanceCheck())
-	playgroundRouter.Use(middleware.UserAuth(), middleware.Distribute())
+	playgroundRouter.Use(middleware.UserAuth())
 	{
-		playgroundRouter.POST("/chat/completions", controller.Playground)
+		playgroundRouter.POST("/chat/completions", middleware.Distribute(), controller.Playground)
+		playgroundRouter.GET("/media/models", controller.PlaygroundMediaModels)
+		playgroundRouter.GET("/videos/:task_id", controller.PlaygroundVideo)
+		media := playgroundRouter.Group("", middleware.PlaygroundMediaContext(), middleware.ModelRequestRateLimit(), controller.ValidatePlaygroundMedia)
+		media.POST("/images/generations", middleware.RouteTaskPluginEndpoint(), middleware.PrepareTaskPluginEndpoint(), middleware.Distribute(), relayImageGeneration)
+		media.POST("/videos", middleware.RouteTaskPluginEndpoint(), middleware.PrepareTaskPluginEndpoint(), middleware.Distribute(), relayVideoGeneration)
 	}
 	relayV1Router := router.Group("/v1")
 	relayV1Router.Use(middleware.RouteTag("relay"))

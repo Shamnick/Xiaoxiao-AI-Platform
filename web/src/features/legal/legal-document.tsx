@@ -72,7 +72,7 @@ export function LegalDocument({
     return (
       <PublicLayout>
         <div className='mx-auto max-w-2xl py-12'>
-          <Card className='border-dashed'>
+          <Card className='border-dashed border-cyan-500/35'>
             <CardHeader className='flex flex-row items-center gap-4'>
               <div className='bg-muted rounded-lg p-2'>
                 <FileWarning className='text-muted-foreground h-5 w-5' />
@@ -94,7 +94,7 @@ export function LegalDocument({
     return (
       <PublicLayout>
         <div className='mx-auto max-w-2xl py-12'>
-          <Card>
+          <Card className='border-s-4 border-s-cyan-500/60'>
             <CardHeader>
               <CardTitle>{title}</CardTitle>
             </CardHeader>
@@ -123,22 +123,19 @@ export function LegalDocument({
   }
 
   return (
-    <PublicLayout showMainContainer={!contentIsHtml}>
-      {contentIsHtml ? (
-        <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
-      ) : (
-        <div className='mx-auto max-w-4xl space-y-6 py-12'>
-          <div className='space-y-2'>
-            <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
-          </div>
+    <PublicLayout>
+      <article className='bg-card mx-auto my-6 max-w-4xl overflow-hidden rounded-xl border sm:my-10'>
+        <header className='border-b border-cyan-500/25 bg-cyan-500/5 px-5 py-6 sm:px-10'>
+          <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
+        </header>
 
-          <RichContent
-            mode='markdown'
-            content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
-          />
-        </div>
-      )}
+        <RichContent
+          mode={contentIsHtml ? 'html' : 'markdown'}
+          htmlVariant='isolated'
+          content={rawContent}
+          className='prose-neutral dark:prose-invert mx-auto max-w-[76ch] px-5 py-6 leading-relaxed [overflow-wrap:anywhere] sm:px-10 sm:py-8'
+        />
+      </article>
     </PublicLayout>
   )
 }

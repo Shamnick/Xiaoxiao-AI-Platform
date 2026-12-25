@@ -14,14 +14,14 @@ import (
 	"time"
 
 	"github.com/MoeForge/moego/regexp"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/pkg/requestpatch"
-	relaycommon "github.com/QuantumNous/new-api/relay/common"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/reasoning"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/request_plugin_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/requestpatch"
+	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/reasoning"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/request_plugin_setting"
 	"github.com/tidwall/gjson"
 )
 

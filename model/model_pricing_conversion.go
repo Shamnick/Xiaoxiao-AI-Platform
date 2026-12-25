@@ -7,14 +7,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	"github.com/QuantumNous/new-api/setting/billing_setting"
-	"github.com/QuantumNous/new-api/setting/operation_setting"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
-	hostreasoning "github.com/QuantumNous/new-api/setting/reasoning"
-	"github.com/QuantumNous/new-api/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/billing_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/operation_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
+	hostreasoning "github.com/Shamnick/Xiaoxiao-AI-Platform/setting/reasoning"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/types"
 	"github.com/shopspring/decimal"
 )
 

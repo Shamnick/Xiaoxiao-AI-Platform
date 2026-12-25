@@ -1,0 +1,69 @@
+[
+  {
+    "vendor": "Google",
+    "id": "gemini-2.5-flash-image",
+    "modality": "image",
+    "market": "Gemini API 付费层支持地区（计划于 2027-03-15 停用）",
+    "currency": "USD",
+    "rates": [
+      { "label": "标准文本或图像输入", "price": 0.3, "unit": "每百万词元" },
+      { "label": "标准文本输出", "price": 2.5, "unit": "每百万词元" },
+      { "label": "标准图像输出（不超过 1024×1024 像素，每张 1290 词元，约 0.039 美元/张）", "price": 30, "unit": "每百万词元" }
+    ],
+    "sources": ["https://ai.google.dev/gemini-api/docs/pricing?hl=en#gemini-2.5-flash-image", "https://ai.google.dev/gemini-api/docs/deprecations?hl=en#nano-banana-models"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "Google",
+    "id": "gemini-omni-1.2-flash",
+    "modality": "video",
+    "market": "Gemini API 付费层支持地区",
+    "currency": "USD",
+    "rates": [
+      { "label": "标准文本、图像或视频输入", "price": 1.5, "unit": "每百万词元" },
+      { "label": "标准文本输出（含思考词元）", "price": 9, "unit": "每百万词元" },
+      { "label": "标准视频输出", "price": 12, "unit": "每百万词元" }
+    ],
+    "sources": ["https://ai.google.dev/gemini-api/docs/pricing?hl=en#gemini-omni-1.2-flash"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "Anthropic",
+    "id": "claude-sonnet-5-5",
+    "modality": "text",
+    "market": "官方接口支持地区（全球路由）",
+    "currency": "USD",
+    "rates": [
+      { "label": "标准输入", "price": 2, "unit": "每百万词元" },
+      { "label": "标准输出", "price": 10, "unit": "每百万词元" },
+      { "label": "标准缓存写入（五分钟）", "price": 2.5, "unit": "每百万词元" },
+      { "label": "标准缓存写入（一小时）", "price": 4, "unit": "每百万词元" },
+      { "label": "标准缓存命中或刷新", "price": 0.1, "unit": "每百万词元" }
+    ],
+    "sources": [
+      "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing",
+      "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    ],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "OpenAI",
+    "id": "gpt-image-2.6-sunburst",
+    "modality": "image",
+    "market": "OpenAI API 支持地区（标准计费）",
+    "currency": "USD",
+    "rates": [
+      { "label": "标准文本输入", "price": 5, "unit": "每百万词元" },
+      { "label": "标准文本缓存输入", "price": 1.25, "unit": "每百万词元" },
+      { "label": "标准图像输入", "price": 8, "unit": "每百万词元" },
+      { "label": "标准图像缓存输入", "price": 2, "unit": "每百万词元" },
+      { "label": "标准图像输出", "price": 30, "unit": "每百万词元" }
+    ],
+    "sources": [
+      "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/deprecations"
+    ],
+    "checkedAt": "2026-12-11"
+  }
+]

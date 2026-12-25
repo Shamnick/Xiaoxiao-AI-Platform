@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	kitutil "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/kitutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 )
 
 type ClaudeMetadata struct {

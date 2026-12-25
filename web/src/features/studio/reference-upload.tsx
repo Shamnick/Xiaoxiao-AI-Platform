@@ -1,0 +1,610 @@
+import { useRef, useState, type DragEvent } from 'react'
+
+import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
+import { Input } from '@/components/ui/input'
+
+import {
+  IMAGE_ACCEPT,
+  VIDEO_ACCEPT,
+  assetFromFile,
+  assetFromUrl,
+  formatFileSize,
+  isHttpUrl,
+  safeCreateObjectUrl,
+  safeRevokeObjectUrl,
+  splitUrlInput,
+  validateImageFile,
+  validateVideoFile,
+} from './assets'
+import type { AssetItem } from './params'
+
+type CommonSlotProps = {
+  disabled?: boolean
+  onTrackUrl: (url: string) => void
+}
+
+function releaseItem(item: AssetItem | null) {
+  if (item && item.kind === 'file') safeRevokeObjectUrl(item.url)
+}
+
+function dropHandlers(onFiles: (files: File[]) => void, disabled?: boolean) {
+  return {
+    onDragOver: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault()
+    },
+    onDrop: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault()
+      if (disabled) return
+      const files = Array.from(event.dataTransfer?.files ?? [])
+      if (files.length) onFiles(files)
+    },
+  }
+}
+
+function ImagePreviewMeta({
+  item,
+  onRemove,
+  removeLabel,
+}: {
+  item: AssetItem
+  onRemove: () => void
+  removeLabel: string
+}) {
+  return (
+    <div className='grid min-w-0 gap-1'>
+      <div className='bg-muted/50 relative aspect-square w-full overflow-hidden rounded-lg border'>
+        {item.url ? (
+          <img
+            src={item.url}
+            alt={item.name}
+            className='size-full object-cover'
+          />
+        ) : (
+          <div className='text-muted-foreground grid size-full place-items-center p-2 text-center text-xs'>
+            图片预览
+          </div>
+        )}
+      </div>
+      <p className='truncate text-xs font-medium' title={item.name}>
+        {item.name}
+      </p>
+      <div className='flex items-center justify-between gap-1'>
+        <span className='text-muted-foreground text-[11px]'>
+          {formatFileSize(item.size)}
+        </span>
+        <Button
+          type='button'
+          variant='ghost'
+          size='xs'
+          aria-label={removeLabel}
+          onClick={onRemove}
+        >
+          移除
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export function ReferenceImagesField({
+  idPrefix,
+  maxImages,
+  maxImageMb,
+  items,
+  disabled,
+  onChange,
+  onTrackUrl,
+}: {
+  idPrefix: string
+  maxImages: number
+  maxImageMb: number
+  items: AssetItem[]
+  onChange: (items: AssetItem[]) => void
+} & CommonSlotProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [urlText, setUrlText] = useState('')
+  const [error, setError] = useState('')
+  const [dragging, setDragging] = useState(false)
+  const inputId = `${idPrefix}-reference-images`
+  const urlInputId = `${idPrefix}-reference-image-url`
+
+  function addFiles(fileList: File[] | FileList) {
+    const files = Array.from(fileList)
+    const errors: string[] = []
+    const accepted: AssetItem[] = []
+    let count = items.length
+    for (const file of files) {
+      if (count >= maxImages) {
+        errors.push(`参考图最多添加 ${maxImages} 张，超出的图片未添加`)
+        break
+      }
+      const invalid = validateImageFile(file, maxImageMb)
+      if (invalid) {
+        errors.push(invalid)
+        continue
+      }
+      const objectUrl = safeCreateObjectUrl(file)
+      onTrackUrl(objectUrl)
+      accepted.push(assetFromFile(file, objectUrl))
+      count += 1
+    }
+    if (accepted.length) onChange([...items, ...accepted])
+    setError(errors.join('；'))
+  }
+
+  function addUrls() {
+    const candidates = splitUrlInput(urlText)
+    if (!candidates.length) {
+      setError('请输入图片链接（支持 http/https）')
+      return
+    }
+    const errors: string[] = []
+    const accepted: AssetItem[] = []
+    let count = items.length
+    for (const url of candidates) {
+      if (count >= maxImages) {
+        errors.push(`参考图最多添加 ${maxImages} 张`)
+        break
+      }
+      if (!isHttpUrl(url)) {
+        errors.push(`图片链接格式无效（需 http/https）：${url}`)
+        continue
+      }
+      accepted.push(assetFromUrl(url))
+      count += 1
+    }
+    if (accepted.length) onChange([...items, ...accepted])
+    setError(errors.join('；'))
+    if (!errors.length) setUrlText('')
+  }
+
+  return (
+    <section aria-label='参考图设置' className='grid min-w-0 gap-2'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <label htmlFor={inputId} className='text-sm font-medium'>
+          参考图
+        </label>
+        <span className='text-muted-foreground text-xs'>
+          已选 {items.length}/{maxImages} 张 · 单张最大 {maxImageMb}MB
+        </span>
+      </div>
+      <div
+        {...dropHandlers(addFiles, disabled)}
+        onDragEnter={() => setDragging(true)}
+        onDragLeave={() => setDragging(false)}
+        className={`bg-muted/20 grid min-w-0 gap-2 rounded-xl border border-dashed p-3 text-center transition-colors ${
+          dragging ? 'border-primary bg-primary/5' : ''
+        }`}
+      >
+        <input
+          ref={fileInputRef}
+          id={inputId}
+          type='file'
+          accept={IMAGE_ACCEPT}
+          multiple
+          className='sr-only'
+          disabled={disabled}
+          onChange={(event) => {
+            const files = event.target.files
+            if (files) addFiles(Array.from(files))
+            event.target.value = ''
+          }}
+        />
+        <p className='text-muted-foreground text-xs'>
+          支持点击选择或拖拽图片到此处（PNG / JPEG / WebP / GIF）
+        </p>
+        <div>
+          <Button
+            type='button'
+            size='sm'
+            variant='outline'
+            disabled={disabled || items.length >= maxImages}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            上传参考图
+          </Button>
+        </div>
+      </div>
+      <Collapsible open={urlOpen} onOpenChange={setUrlOpen}>
+        <CollapsibleTrigger
+          type='button'
+          className='text-primary focus-visible:ring-ring w-fit rounded text-xs underline-offset-4 outline-none hover:underline focus-visible:ring-2'
+        >
+          或输入图片链接
+        </CollapsibleTrigger>
+        <CollapsibleContent className='pt-2'>
+          <div className='grid gap-1.5'>
+            <label htmlFor={urlInputId} className='sr-only'>
+              图片链接
+            </label>
+            <div className='flex flex-wrap gap-2 sm:flex-nowrap'>
+              <Input
+                id={urlInputId}
+                type='url'
+                className='min-w-0 flex-1'
+                placeholder='https://example.com/image.png'
+                value={urlText}
+                disabled={disabled}
+                onChange={(event) => setUrlText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    if (!disabled) addUrls()
+                  }
+                }}
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={disabled}
+                onClick={addUrls}
+              >
+                添加
+              </Button>
+            </div>
+            <p className='text-muted-foreground text-[11px]'>
+              支持粘贴 http/https 图片地址，可一次粘贴多个链接
+            </p>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+      {error && <p className='text-destructive text-xs'>{error}</p>}
+      {items.length > 0 && (
+        <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
+          {items.map((item, index) => (
+            <li key={item.id} className='min-w-0'>
+              <ImagePreviewMeta
+                item={item}
+                removeLabel={`移除参考图 ${index + 1}：${item.name}`}
+                onRemove={() => {
+                  releaseItem(item)
+                  onChange(items.filter((entry) => entry.id !== item.id))
+                  setError('')
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export function SingleImageSlot({
+  idPrefix,
+  fieldKey,
+  title,
+  hint,
+  uploadLabel,
+  urlTriggerLabel,
+  urlInputLabel,
+  removeLabel,
+  maxImageMb,
+  item,
+  disabled,
+  onChange,
+  onTrackUrl,
+}: {
+  idPrefix: string
+  fieldKey: string
+  title: string
+  hint: string
+  uploadLabel: string
+  urlTriggerLabel: string
+  urlInputLabel: string
+  removeLabel: string
+  maxImageMb: number
+  item: AssetItem | null
+  onChange: (item: AssetItem | null) => void
+} & CommonSlotProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [urlText, setUrlText] = useState('')
+  const [error, setError] = useState('')
+  const [dragging, setDragging] = useState(false)
+  const inputId = `${idPrefix}-${fieldKey}`
+  const urlInputId = `${inputId}-url`
+
+  function setSingle(next: AssetItem | null) {
+    if (item && item.id !== next?.id) releaseItem(item)
+    onChange(next)
+  }
+
+  function acceptFiles(files: File[]) {
+    const file = files[0]
+    if (!file) return
+    const invalid = validateImageFile(file, maxImageMb)
+    if (invalid) {
+      setError(invalid)
+      return
+    }
+    const objectUrl = safeCreateObjectUrl(file)
+    onTrackUrl(objectUrl)
+    setSingle(assetFromFile(file, objectUrl))
+    setError('')
+  }
+
+  function addUrl() {
+    const url = urlText.trim()
+    if (!isHttpUrl(url)) {
+      setError(`${urlInputLabel}格式无效，请输入 http/https 链接`)
+      return
+    }
+    setSingle(assetFromUrl(url))
+    setUrlText('')
+    setError('')
+  }
+
+  return (
+    <section
+      aria-label={`${title}设置`}
+      className='grid min-w-0 gap-2 rounded-xl border border-dashed p-3'
+    >
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <label htmlFor={inputId} className='text-sm font-medium'>
+          {title}
+        </label>
+        <span className='text-muted-foreground text-xs'>
+          单图 · 最大 {maxImageMb}MB
+        </span>
+      </div>
+      <p className='text-muted-foreground text-xs'>{hint}</p>
+      <div
+        {...dropHandlers(acceptFiles, disabled)}
+        onDragEnter={() => setDragging(true)}
+        onDragLeave={() => setDragging(false)}
+        className={`grid gap-2 rounded-lg border border-dashed p-3 text-center ${
+          dragging ? 'border-primary bg-primary/5' : 'bg-muted/20'
+        }`}
+      >
+        <input
+          ref={fileInputRef}
+          id={inputId}
+          type='file'
+          accept={IMAGE_ACCEPT}
+          className='sr-only'
+          disabled={disabled}
+          onChange={(event) => {
+            const files = event.target.files
+            if (files) acceptFiles(Array.from(files))
+            event.target.value = ''
+          }}
+        />
+        <div>
+          <Button
+            type='button'
+            size='sm'
+            variant='outline'
+            disabled={disabled}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {item ? '替换文件' : uploadLabel}
+          </Button>
+        </div>
+      </div>
+      <Collapsible open={urlOpen} onOpenChange={setUrlOpen}>
+        <CollapsibleTrigger
+          type='button'
+          className='text-primary focus-visible:ring-ring w-fit rounded text-xs underline-offset-4 outline-none hover:underline focus-visible:ring-2'
+        >
+          {urlTriggerLabel}
+        </CollapsibleTrigger>
+        <CollapsibleContent className='pt-2'>
+          <div className='grid gap-1.5'>
+            <label htmlFor={urlInputId} className='sr-only'>
+              {urlInputLabel}
+            </label>
+            <div className='flex flex-wrap gap-2 sm:flex-nowrap'>
+              <Input
+                id={urlInputId}
+                type='url'
+                className='min-w-0 flex-1'
+                placeholder='https://example.com/image.png'
+                value={urlText}
+                disabled={disabled}
+                onChange={(event) => setUrlText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    if (!disabled) addUrl()
+                  }
+                }}
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={disabled}
+                onClick={addUrl}
+              >
+                添加链接
+              </Button>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+      {error && <p className='text-destructive text-xs'>{error}</p>}
+      {item && (
+        <div className='max-w-40'>
+          <ImagePreviewMeta
+            item={item}
+            removeLabel={removeLabel}
+            onRemove={() => {
+              setSingle(null)
+              setError('')
+            }}
+          />
+        </div>
+      )}
+    </section>
+  )
+}
+
+export function ReferenceVideoSlot({
+  idPrefix,
+  maxVideoMb,
+  item,
+  urlText,
+  disabled,
+  onUrlTextChange,
+  onChange,
+  onTrackUrl,
+}: {
+  idPrefix: string
+  maxVideoMb: number
+  item: AssetItem | null
+  urlText: string
+  onUrlTextChange: (value: string) => void
+  onChange: (item: AssetItem | null) => void
+} & CommonSlotProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState('')
+  const inputId = `${idPrefix}-reference-video`
+  const urlInputId = `${idPrefix}-reference-video-url`
+
+  function setSingle(next: AssetItem | null) {
+    if (item && item.id !== next?.id) releaseItem(item)
+    onChange(next)
+  }
+
+  function acceptFiles(files: File[]) {
+    const file = files[0]
+    if (!file) return
+    const invalid = validateVideoFile(file, maxVideoMb)
+    if (invalid) {
+      setError(invalid)
+      return
+    }
+    const objectUrl = safeCreateObjectUrl(file)
+    onTrackUrl(objectUrl)
+    setSingle(assetFromFile(file, objectUrl))
+    setError('')
+  }
+
+  function addUrl() {
+    const url = urlText.trim()
+    if (!isHttpUrl(url)) {
+      setError('视频链接格式无效，请输入 http/https 视频地址')
+      return
+    }
+    setSingle(assetFromUrl(url))
+    onUrlTextChange('')
+    setError('')
+  }
+
+  return (
+    <section
+      aria-label='参考视频设置'
+      className='grid min-w-0 gap-2 rounded-xl border border-dashed p-3'
+    >
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <label htmlFor={inputId} className='text-sm font-medium'>
+          参考视频
+        </label>
+        <span className='text-muted-foreground text-xs'>
+          单视频 · 最大 {maxVideoMb}MB
+        </span>
+      </div>
+      <div
+        {...dropHandlers(acceptFiles, disabled)}
+        className='bg-muted/20 grid gap-2 rounded-lg border border-dashed p-3 text-center'
+      >
+        <input
+          ref={fileInputRef}
+          id={inputId}
+          type='file'
+          accept={VIDEO_ACCEPT}
+          className='sr-only'
+          disabled={disabled}
+          onChange={(event) => {
+            const files = event.target.files
+            if (files) acceptFiles(Array.from(files))
+            event.target.value = ''
+          }}
+        />
+        <p className='text-muted-foreground text-xs'>
+          支持 MP4 / WebM / MOV，也可直接粘贴视频链接
+        </p>
+        <div>
+          <Button
+            type='button'
+            size='sm'
+            variant='outline'
+            disabled={disabled}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {item ? '替换视频文件' : '上传参考视频'}
+          </Button>
+        </div>
+      </div>
+      <div className='grid gap-1.5'>
+        <label htmlFor={urlInputId} className='text-xs font-medium'>
+          视频链接
+        </label>
+        <div className='flex flex-wrap gap-2 sm:flex-nowrap'>
+          <Input
+            id={urlInputId}
+            type='url'
+            className='min-w-0 flex-1'
+            placeholder='https://example.com/video.mp4'
+            value={urlText}
+            disabled={disabled}
+            onChange={(event) => onUrlTextChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                if (!disabled) addUrl()
+              }
+            }}
+          />
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            disabled={disabled}
+            onClick={addUrl}
+          >
+            添加视频链接
+          </Button>
+        </div>
+      </div>
+      {error && <p className='text-destructive text-xs'>{error}</p>}
+      {item && (
+        <div className='grid min-w-0 gap-2'>
+          <video
+            src={item.url}
+            controls
+            playsInline
+            muted
+            aria-label='参考视频预览'
+            className='max-h-44 w-full rounded-lg bg-black/5'
+          />
+          <div className='flex flex-wrap items-center justify-between gap-2 text-xs'>
+            <span className='min-w-0 truncate font-medium' title={item.name}>
+              {item.name}（{formatFileSize(item.size)}）
+            </span>
+            <Button
+              type='button'
+              variant='ghost'
+              size='xs'
+              aria-label='移除参考视频'
+              onClick={() => {
+                setSingle(null)
+                setError('')
+              }}
+            >
+              移除
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

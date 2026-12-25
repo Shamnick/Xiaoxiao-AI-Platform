@@ -107,12 +107,6 @@ export function Security() {
             <LoginSessionsCard />
             <AccessTokensCard />
           </section>
-          <section aria-labelledby='security-account' className='space-y-4'>
-            <h3 id='security-account' className='xx-mono-label'>
-              {t('Account Actions')}
-            </h3>
-            <AccountActionCard action='delete' username={profile.username} />
-          </section>
         </div>
         <aside
           aria-labelledby='security-verification'
@@ -132,6 +126,15 @@ export function Security() {
             <PrivacyCard profile={profile} onUpdate={refreshProfile} />
           </section>
         </aside>
+        <section
+          aria-labelledby='security-account'
+          className='border-destructive/30 space-y-3 border-t pt-5 xl:col-span-2'
+        >
+          <h3 id='security-account' className='xx-mono-label'>
+            {t('Account Actions')}
+          </h3>
+          <AccountActionCard action='delete' username={profile.username} />
+        </section>
       </div>
     )
   }

@@ -38,12 +38,14 @@ const NEW_API_ABOUT_ATTRIBUTION_KEY = [
  * Open-source acknowledgement block. The AGPLv3 section 7 attribution and the
  * link to the original project must stay visible on the about page.
  */
-function OpenSourceCredits() {
+export function OpenSourceCredits() {
   const { t } = useTranslation()
   return (
-    <section className='mx-auto max-w-4xl px-4 pt-6 pb-10'>
-      <div className='border-border/50 bg-muted/20 rounded-2xl border px-5 py-5'>
-        <h2 className='text-base font-semibold'>{t('Open Source & Credits')}</h2>
+    <section className='min-w-0'>
+      <div className='bg-card space-y-3 rounded-xl border border-t-2 border-cyan-500/25 p-5'>
+        <h2 className='text-base font-semibold'>
+          {t('Open Source & Credits')}
+        </h2>
         <p className='text-muted-foreground mt-2 text-sm'>
           {t(
             'This platform is a modified derivative version based on new-api, and is not the original project.'
@@ -80,10 +82,10 @@ function EmptyAboutState() {
   const { t } = useTranslation()
 
   return (
-    <div className='flex min-h-[60vh] items-center justify-center p-8'>
+    <div className='flex items-center justify-center px-4 py-8 [overflow-wrap:anywhere]'>
       <div className='max-w-2xl space-y-6 text-center'>
         <div className='flex justify-center'>
-          <Construction className='text-muted-foreground h-24 w-24' />
+          <Construction className='size-12 text-cyan-600 dark:text-cyan-400' />
         </div>
         <div className='space-y-2'>
           <h2 className='text-2xl font-bold'>{t('No About Content Set')}</h2>
@@ -104,23 +106,6 @@ function EmptyAboutState() {
             >
               https://github.com/Shamnick/Xiaoxiao-AI-Platform
             </a>
-          </p>
-          <p className='text-muted-foreground'>
-            {t(
-              'This platform is a modified derivative version based on new-api, and is not the original project.'
-            )}
-          </p>
-          <p className='text-muted-foreground'>
-            {t('This project must be used in compliance with the')}{' '}
-            <a
-              href='https://github.com/QuantumNous/new-api/blob/main/LICENSE'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary hover:underline'
-            >
-              {t('AGPL v3.0 License')}
-            </a>
-            .
           </p>
         </div>
       </div>
@@ -153,51 +138,30 @@ export function About() {
     )
   }
 
-  if (!hasContent) {
-    return (
-      <PublicLayout>
-        <EmptyAboutState />
-      </PublicLayout>
-    )
-  }
-
-  if (isUrl) {
-    return (
-      <PublicLayout showMainContainer={false}>
-        <iframe
-          src={rawContent}
-          className='h-[calc(100vh-3.5rem)] w-full border-0'
-          title={t('About')}
-          sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
-        />
-      </PublicLayout>
-    )
-  }
-
-  if (contentIsHtml) {
-    return (
-      <PublicLayout showMainContainer={false}>
-        <RichContent
-          mode='html'
-          htmlVariant='isolated'
-          content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
-        />
-        <OpenSourceCredits />
-      </PublicLayout>
-    )
-  }
-
   return (
     <PublicLayout>
-      <div className='mx-auto max-w-6xl px-4 py-8'>
-        <RichContent
-          mode='markdown'
-          content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
-        />
+      <div className='mx-auto grid max-w-7xl items-start gap-5 py-8 lg:grid-cols-[minmax(0,1fr)_18rem]'>
+        <div className='bg-card min-w-0 overflow-hidden rounded-xl border'>
+          {!hasContent && <EmptyAboutState />}
+          {isUrl && (
+            <iframe
+              src={rawContent}
+              className='block h-[75dvh] w-full border-0'
+              title={t('About')}
+              sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
+            />
+          )}
+          {hasContent && !isUrl && (
+            <RichContent
+              mode={contentIsHtml ? 'html' : 'markdown'}
+              htmlVariant='isolated'
+              content={rawContent}
+              className='prose-neutral dark:prose-invert max-w-none p-5 [overflow-wrap:anywhere] sm:p-8'
+            />
+          )}
+        </div>
+        <OpenSourceCredits />
       </div>
-      <OpenSourceCredits />
     </PublicLayout>
   )
 }

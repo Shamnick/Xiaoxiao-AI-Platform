@@ -36,7 +36,7 @@ function SubscriptionsContent() {
 
   return (
     <>
-      <SectionPageLayout fixedContent>
+      <SectionPageLayout fixedContent scene='ledger' stackActionsOnMobile>
         <SectionPageLayout.Title>
           {t('Subscription Management')}
         </SectionPageLayout.Title>
@@ -44,20 +44,18 @@ function SubscriptionsContent() {
           {t('Manage subscription plans, pricing, and active entitlements.')}
         </SectionPageLayout.Description>
         <SectionPageLayout.Actions>
-          <div className='flex items-center gap-2'>
-            <Alert variant='default' className='hidden px-3 py-2 sm:flex'>
-              <Info className='h-4 w-4' />
+          <SubscriptionsPrimaryButtons />
+        </SectionPageLayout.Actions>
+        <SectionPageLayout.Content>
+          <div className='flex h-full min-h-0 min-w-0 flex-col gap-4 overflow-y-auto wrap-anywhere'>
+            <Alert role='note' className='shrink-0 px-3 py-2'>
+              <Info className='h-4 w-4' aria-hidden='true' />
               <AlertDescription className='text-xs'>
                 {t(
                   'Stripe/Creem requires creating products on the third-party platform and entering the ID'
                 )}
               </AlertDescription>
             </Alert>
-            <SubscriptionsPrimaryButtons />
-          </div>
-        </SectionPageLayout.Actions>
-        <SectionPageLayout.Content>
-          <div className='flex h-full min-h-0 flex-col gap-4'>
             {!complianceConfirmed ? (
               <Alert variant='destructive' className='shrink-0'>
                 <AlertDescription>
@@ -67,7 +65,7 @@ function SubscriptionsContent() {
                 </AlertDescription>
               </Alert>
             ) : null}
-            <div className='min-h-0 flex-1'>
+            <div className='min-h-48 min-w-0 flex-1'>
               <SubscriptionsTable />
             </div>
           </div>

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 )
 
 const logExportLockTTL = time.Minute

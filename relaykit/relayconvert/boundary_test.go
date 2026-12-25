@@ -15,7 +15,7 @@ import (
 	"testing"
 )
 
-const modulePrefix = "github.com/QuantumNous/new-api/"
+const modulePrefix = "github.com/Shamnick/Xiaoxiao-AI-Platform/"
 
 // Packages (relative to the relaykit module root) covered by the boundary.
 var kitDirs = []string{

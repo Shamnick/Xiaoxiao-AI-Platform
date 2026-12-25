@@ -9,18 +9,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	taskdto "github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/model"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
-	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	taskdto "github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/i18n"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	relayconstant "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
 
 	"github.com/MoeForge/moego/ojson"
 	"github.com/gin-gonic/gin"
@@ -247,6 +247,14 @@ func pinnedEndpointCandidateForChannel(c *gin.Context, channel *model.Channel, e
 		// provider depends only on the channel and the request, never on
 		// which channels an earlier retry attempt happened to try.
 		if selected >= 0 {
+			continue
+		}
+		if channel.Type == constant.ChannelTypeAdvancedCustom {
+			value, _ := c.Get(jsplugin.ContextKeyPinnedEndpoint)
+			endpoint, ok := value.(jsplugin.PinnedEndpoint)
+			if ok && candidate.Meta.Key == "sora" && channel.ServesCustomSora(c.Request.URL.Path, endpoint.Model) {
+				selected = index
+			}
 			continue
 		}
 		if channel.Type == constant.ChannelTypeTaskPlugin || channel.Type == constant.ChannelTypeNewAPI {

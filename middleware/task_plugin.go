@@ -17,18 +17,18 @@ import (
 	"unicode/utf8"
 
 	"github.com/MoeForge/moego/ojson"
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/i18n"
-	"github.com/QuantumNous/new-api/logger"
-	"github.com/QuantumNous/new-api/model"
-	pluginruntime "github.com/QuantumNous/new-api/pkg/jsplugin"
-	taskjsplugin "github.com/QuantumNous/new-api/relay/channel/task/jsplugin"
-	relayconstant "github.com/QuantumNous/new-api/relay/constant"
-	"github.com/QuantumNous/new-api/relay/requestplugin"
-	"github.com/QuantumNous/new-api/relaykit/types"
-	"github.com/QuantumNous/new-api/service"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/i18n"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
+	pluginruntime "github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	taskjsplugin "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/channel/task/jsplugin"
+	relayconstant "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/requestplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -577,6 +577,15 @@ func lookupTaskPluginEndpoint(generation *pluginruntime.RoutingGeneration, metho
 		lookupModel, pinModel, mappedModel = target.Declared, target.Alias, target.Declared
 	}
 	candidates := generation.LookupEndpointCandidates(method, path, lookupModel)
+	if method == http.MethodPost && path == "/v1/videos" && modelName == model.CustomSeedanceModel {
+		candidates = nil
+		for _, binding := range generation.LookupEndpointCandidates(method, path, "sora-2") {
+			if binding.Plugin.Meta.Key == "sora" {
+				candidates = append(candidates, binding)
+			}
+		}
+		pinModel, mappedModel = modelName, modelName
+	}
 	if len(candidates) == 0 {
 		return pluginruntime.PinnedEndpoint{}, false
 	}

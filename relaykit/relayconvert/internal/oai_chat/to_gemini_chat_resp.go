@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/convmeta"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/convmeta"
+	kitutil "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/kitutil"
 )
 
 type ChatToGeminiStreamState struct {

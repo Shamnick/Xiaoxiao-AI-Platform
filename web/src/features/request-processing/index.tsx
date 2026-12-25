@@ -147,8 +147,8 @@ export function RequestProcessing() {
     )
   } else {
     content = (
-      <div className='overflow-x-auto rounded-md border'>
-        <Table aria-label={t('Request processing')}>
+      <div role='region' aria-label={t('Request processing')} tabIndex={0} className='overflow-x-auto rounded-md border focus-visible:ring-2 focus-visible:ring-inset'>
+        <Table withContainer={false} className='min-w-3xl' aria-label={t('Request processing')}>
           <TableHeader>
             <TableRow>
               <TableHead className='w-24'>{t('Order')}</TableHead>
@@ -201,16 +201,16 @@ export function RequestProcessing() {
                       </Button>
                     </div>
                   </TableCell>
-                  <TableCell className='max-w-48 font-medium break-words whitespace-normal'>
+                  <TableCell className='max-w-48 font-medium wrap-anywhere whitespace-normal'>
                     {instance.name}
                   </TableCell>
                   <TableCell>
-                    <div className='flex min-w-0 items-center gap-2'>
+                    <div className='flex max-w-52 min-w-0 flex-wrap items-center gap-2'>
                       <PluginIcon
                         plugin={plugin ?? { key: instance.plugin }}
                         size={18}
                       />
-                      <span className='min-w-0 truncate'>
+                      <span className='min-w-0 wrap-anywhere whitespace-normal'>
                         {plugin
                           ? localizedPluginName(plugin, i18n.language)
                           : instance.plugin}
@@ -222,7 +222,7 @@ export function RequestProcessing() {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className='max-w-72 break-words whitespace-normal'>
+                  <TableCell className='max-w-72 wrap-anywhere whitespace-normal'>
                     {instance.plugin_scope ? (
                       <div className='space-y-1.5'>
                         <span>{t('Where the plugin suggests')}</span>
@@ -309,7 +309,7 @@ export function RequestProcessing() {
 
   return (
     <>
-      <SectionPageLayout>
+      <SectionPageLayout scene='operations' stackActionsOnMobile>
         <SectionPageLayout.Title>
           {t('Request processing')}
         </SectionPageLayout.Title>

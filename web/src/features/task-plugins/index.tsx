@@ -86,7 +86,7 @@ export function TaskPlugins() {
   }
   return (
     <>
-      <SectionPageLayout fixedContent>
+      <SectionPageLayout fixedContent scene='catalog'>
         <SectionPageLayout.Title>{t('Plugins')}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>
           <NodeSyncIndicator

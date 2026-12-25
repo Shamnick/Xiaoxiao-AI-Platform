@@ -8,15 +8,15 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/QuantumNous/new-api/relaykit/dto"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/convmeta"
-	claudemessages "github.com/QuantumNous/new-api/relaykit/relayconvert/internal/claude_messages"
-	geminichat "github.com/QuantumNous/new-api/relaykit/relayconvert/internal/gemini_chat"
-	oaichat "github.com/QuantumNous/new-api/relaykit/relayconvert/internal/oai_chat"
-	oairesponses "github.com/QuantumNous/new-api/relaykit/relayconvert/internal/oai_responses"
-	"github.com/QuantumNous/new-api/relaykit/relayconvert/internal/toolconv"
-	kitutil "github.com/QuantumNous/new-api/relaykit/relayconvert/kitutil"
-	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/convmeta"
+	claudemessages "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/internal/claude_messages"
+	geminichat "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/internal/gemini_chat"
+	oaichat "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/internal/oai_chat"
+	oairesponses "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/internal/oai_responses"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/internal/toolconv"
+	kitutil "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/kitutil"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 )
 
 type ResponseConverterFunc func(c context.Context, info convmeta.Meta, response any) (any, *dto.Usage, error)

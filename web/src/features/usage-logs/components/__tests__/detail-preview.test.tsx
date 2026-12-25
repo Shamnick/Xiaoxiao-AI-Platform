@@ -407,7 +407,8 @@ test.each([
   }
 )
 
-test('task log prices use localized unit labels from pricing metadata', async () => {
+test('task log prices use localized unit labels from pricing metadata', () => {
+  i18n.addResourceBundle('zh-CN', 'translation', zh.translation)
   client.setQueryData(['pricing'], {
     data: [
       {
@@ -430,7 +431,9 @@ test('task log prices use localized unit labels from pricing metadata', async ()
     matched_tier: 'images',
   })
   expect(preview).toHaveTextContent('images · images $0.25/image')
-  await act(() => i18n.changeLanguage('zh-CN'))
+  act(() => {
+    void i18n.changeLanguage('zh-CN')
+  })
   expect(
     screen.getByRole('button', { name: /images · images/ })
   ).toHaveTextContent('images · images $0.25/张')

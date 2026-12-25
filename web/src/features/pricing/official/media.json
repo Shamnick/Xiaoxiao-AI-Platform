@@ -1,0 +1,123 @@
+[
+  {
+    "vendor": "Alibaba",
+    "id": "wan2.6-t2v",
+    "modality": "video",
+    "market": "中国内地（北京，2026-12-30 停止新购，计划于 2027-03-01 下线）",
+    "currency": "CNY",
+    "rates": [
+      { "label": "文生视频，720P，常规与批量调用同价", "price": 0.6, "unit": "元/秒" },
+      { "label": "文生视频，1080P，常规与批量调用同价", "price": 1, "unit": "元/秒" }
+    ],
+    "sources": ["https://help.aliyun.com/zh/model-studio/wan2-6-t2v", "https://www.aliyun.com/notice/118917"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "MiniMax",
+    "id": "image-01",
+    "modality": "image",
+    "market": "中国内地",
+    "currency": "CNY",
+    "rates": [
+      { "label": "按量计费，文本描述或参考图片生成图像", "price": 0.025, "unit": "元/张" }
+    ],
+    "sources": ["https://platform.minimaxi.com/docs/guides/pricing-paygo"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "MiniMax",
+    "id": "MiniMax-Hailuo-2.3",
+    "modality": "video",
+    "market": "中国内地",
+    "currency": "CNY",
+    "rates": [
+      { "label": "按量计费，文生或图生视频，768P，6秒", "price": 2, "unit": "元/条" },
+      { "label": "按量计费，文生或图生视频，768P，10秒", "price": 4, "unit": "元/条" },
+      { "label": "按量计费，文生或图生视频，1080P，6秒", "price": 3.5, "unit": "元/条" }
+    ],
+    "sources": ["https://platform.minimaxi.com/docs/guides/pricing-paygo"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "Kling AI",
+    "id": "kling-image-o1",
+    "modality": "image",
+    "market": "中国内地",
+    "currency": "CNY",
+    "rates": [
+      { "label": "图像资源包原价，文生图、图生图或图片编辑，每张扣8积分", "price": 0.2, "unit": "元/张" }
+    ],
+    "sources": ["https://app.klingai.com/cn/dev/document-api/productBilling/prePaidResourcePackage"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "Kling AI",
+    "id": "kling-video-o1",
+    "modality": "video",
+    "market": "中国内地",
+    "currency": "CNY",
+    "rates": [
+      { "label": "视频资源包原价，标准模式，无参考视频", "price": 0.6, "unit": "元/秒" },
+      { "label": "视频资源包原价，标准模式，有参考视频", "price": 0.9, "unit": "元/秒" },
+      { "label": "视频资源包原价，高品质模式，无参考视频", "price": 0.8, "unit": "元/秒" },
+      { "label": "视频资源包原价，高品质模式，有参考视频", "price": 1.2, "unit": "元/秒" }
+    ],
+    "sources": ["https://app.klingai.com/cn/dev/document-api/productBilling/prePaidResourcePackage"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "火山方舟",
+    "id": "doubao-seedream-5-0-pro-260628",
+    "modality": "image",
+    "market": "中国内地（北京）",
+    "currency": "CNY",
+    "rates": [
+      { "label": "每次请求首张输入图免费，第 2 张起每张输入图另计", "price": 0.02, "unit": "元/张" },
+      { "label": "单图生成，成功输出图 ≤ 261 万像素", "price": 0.3, "unit": "元/张" },
+      { "label": "单图生成，成功输出图 > 261 万像素", "price": 0.6, "unit": "元/张" },
+      { "label": "图层拆分，成功输出的每层 ≤ 261 万像素", "price": 0.15, "unit": "元/张" },
+      { "label": "图层拆分，成功输出的每层 > 261 万像素", "price": 0.3, "unit": "元/张" }
+    ],
+    "sources": ["https://ark.volcengine.com/region:cn-beijing/docs/model-pricing", "https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seedream-5-0-pro", "https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "火山方舟",
+    "id": "doubao-seedream-5-5-261028",
+    "modality": "image",
+    "market": "中国内地（北京）",
+    "currency": "CNY",
+    "rates": [
+      { "label": "每张输入图另计", "price": 0.05, "unit": "元/张" },
+      { "label": "成功输出图 ≤ 261 万像素，图层拆分时逐层计费", "price": 0.13, "unit": "元/张" },
+      { "label": "261 万 < 成功输出图像素数 ≤ 463 万，图层拆分时逐层计费", "price": 0.23, "unit": "元/张" },
+      { "label": "463 万 < 成功输出图像素数 ≤ 830 万，图层拆分时逐层计费", "price": 0.52, "unit": "元/张" }
+    ],
+    "sources": ["https://ark.volcengine.com/region:cn-beijing/docs/model-pricing", "https://ark.volcengine.com/region:cn-beijing/docs/seedream-5-5"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "火山方舟",
+    "id": "doubao-seedream-5-0-flash-260915",
+    "modality": "image",
+    "market": "中国内地（北京）",
+    "currency": "CNY",
+    "rates": [
+      { "label": "输入图免费，按成功输出的图片张数计费", "price": 0.12, "unit": "元/张" }
+    ],
+    "sources": ["https://ark.volcengine.com/region:cn-beijing/docs/model-pricing", "https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-seedream-5-0-flash"],
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "vendor": "火山方舟",
+    "id": "doubao-seedream-4-0-260415",
+    "modality": "image",
+    "market": "中国内地（北京）",
+    "currency": "CNY",
+    "rates": [
+      { "label": "输入图免费，按成功输出的图片张数计费，组图逐张计费", "price": 0.2, "unit": "元/张" }
+    ],
+    "sources": ["https://ark.volcengine.com/region:cn-beijing/docs/model-pricing", "https://ark.volcengine.com/region:cn-beijing/docs/model-list", "https://ark.volcengine.com/region:cn-beijing/docs/model-deprecation-notice"],
+    "checkedAt": "2026-12-11"
+  }
+]

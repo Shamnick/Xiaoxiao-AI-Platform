@@ -17,7 +17,7 @@ all: build-all-web start-api
 build:
 	@echo "Building $(BIN_NAME)..."
 	@mkdir -p $(BIN_DIR)
-	@cd $(API_DIR) && go build -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=$$(cat VERSION)'" -o $(BIN_DIR)/$(BIN_NAME)
+	@cd $(API_DIR) && go build -ldflags "-s -w -X 'github.com/Shamnick/Xiaoxiao-AI-Platform/common.Version=$$(cat VERSION)'" -o $(BIN_DIR)/$(BIN_NAME)
 
 build-web:
 	@echo "Building web frontend..."

@@ -1,5 +1,14 @@
 {
   "translation": {
+    "No models are enabled on this site.": "На этом сайте ещё не включена ни одна модель.",
+    "Browse the official catalog": "Открыть официальный каталог",
+    "Creation studio": "Студия генерации",
+    "Generation prompt": "Текст запроса",
+    "Generation results": "Результаты генерации",
+    "Your results will appear here.": "Здесь появятся результаты генерации.",
+    "No usable generation result was returned.": "Нет результатов, доступных для отображения.",
+    "Generation failed.": "Не удалось выполнить генерацию.",
+    "Video status check timed out.": "Время ожидания статуса видео истекло.",
     "Secret keys belong under a shell!": "Секретным ключам место под панцирем!",
     "Identity checkpoint. Keep your codes private.": "Проверка личности. Не передавайте коды.",
     "Count your pearls before the next dive!": "Пересчитай жемчужины перед погружением!",

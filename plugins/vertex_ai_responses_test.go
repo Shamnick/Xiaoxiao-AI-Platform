@@ -6,10 +6,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
-	builtinplugins "github.com/QuantumNous/new-api/plugins"
-	"github.com/QuantumNous/new-api/relay"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	builtinplugins "github.com/Shamnick/Xiaoxiao-AI-Platform/plugins"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

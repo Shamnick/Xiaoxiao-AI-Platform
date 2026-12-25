@@ -16,498 +16,217 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { CopyButton } from '@/components/copy-button'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-type AccentTone = 'emerald' | 'amber' | 'blue' | 'violet'
+import './hero-terminal-demo.css'
 
-interface ApiDemoConfig {
-  id: string
-  label: string
-  method: 'POST' | 'GET'
-  endpoint: string
-  headers: string[]
-  request: string[]
-  response: string[]
-  responseHighlights: string[]
-  tokens: number
-  latency: number
-  accent: AccentTone
-}
-
-/** The panel is always a dark terminal surface, so accents use light-on-dark tones. */
-const ACCENT_CLASSES: Record<
-  AccentTone,
+const messages = [{ role: 'user', content: '...' }]
+const bearer = 'Authorization: Bearer sk-••••'
+const API_DEMOS = [
   {
-    activeText: string
-    activeBorder: string
-    badge: string
-  }
-> = {
-  emerald: {
-    activeText: 'text-emerald-400',
-    activeBorder: 'border-emerald-400',
-    badge: 'bg-emerald-400/10 text-emerald-400',
-  },
-  amber: {
-    activeText: 'text-amber-400',
-    activeBorder: 'border-amber-400',
-    badge: 'bg-amber-400/10 text-amber-400',
-  },
-  blue: {
-    activeText: 'text-sky-400',
-    activeBorder: 'border-sky-400',
-    badge: 'bg-sky-400/10 text-sky-400',
-  },
-  violet: {
-    activeText: 'text-violet-400',
-    activeBorder: 'border-violet-400',
-    badge: 'bg-violet-400/10 text-violet-400',
-  },
-}
-
-const API_DEMOS: ApiDemoConfig[] = [
-  {
-    id: 'gpt-chat',
     label: 'Chat',
-    method: 'POST',
     endpoint: '/v1/chat/completions',
-    headers: ['"Authorization: Bearer sk-••••"'],
-    request: [
-      '"model": "your-model",',
-      '"messages": [',
-      '  { "role": "user", "content": "..." }',
-      ']',
-    ],
-    response: [
-      '{',
-      '  "choices": [{ "message": { "content": <text> } }],',
-      '  "usage": { "total_tokens": <tokens> }',
-      '}',
-    ],
-    responseHighlights: ['<text>', '<tokens>'],
+    headers: [bearer],
+    body: { model: 'your-model', messages },
+    response: {
+      choices: [{ message: { content: 'Chat request routed.' } }],
+      usage: { total_tokens: 27 },
+    },
     tokens: 27,
     latency: 142,
-    accent: 'emerald',
   },
   {
-    id: 'responses',
     label: 'Responses',
-    method: 'POST',
     endpoint: '/v1/responses',
-    headers: ['"Authorization: Bearer sk-••••"'],
-    request: ['"model": "your-model",', '"input": "..."'],
-    response: [
-      '{',
-      '  "output": [{ "type": "output_text", "text": <text> }],',
-      '  "usage": { "total_tokens": <tokens> }',
-      '}',
-    ],
-    responseHighlights: ['<text>', '<tokens>'],
+    headers: [bearer],
+    body: { model: 'your-model', input: '...' },
+    response: {
+      output: [{ type: 'output_text', text: 'Response workflow ready.' }],
+      usage: { total_tokens: 31 },
+    },
     tokens: 31,
     latency: 168,
-    accent: 'amber',
   },
   {
-    id: 'claude',
     label: 'Claude',
-    method: 'POST',
     endpoint: '/v1/messages',
-    headers: ['"x-api-key: sk-••••"', '"anthropic-version: 2023-06-01"'],
-    request: [
-      '"model": "your-model",',
-      '"max_tokens": 1024,',
-      '"messages": [',
-      '  { "role": "user", "content": "..." }',
-      ']',
-    ],
-    response: [
-      '{',
-      '  "content": [{ "type": "text", "text": <text> }],',
-      '  "usage": { "input_tokens": <in>, "output_tokens": <out> }',
-      '}',
-    ],
-    responseHighlights: ['<text>', '<in>', '<out>'],
+    headers: ['x-api-key: sk-••••', 'anthropic-version: 2023-06-01'],
+    body: { model: 'your-model', max_tokens: 1024, messages },
+    response: {
+      content: [{ type: 'text', text: 'Claude message routed.' }],
+      usage: { input_tokens: 11, output_tokens: 18 },
+    },
     tokens: 29,
     latency: 156,
-    accent: 'blue',
   },
   {
-    id: 'gemini',
     label: 'Gemini',
-    method: 'POST',
     endpoint: '/v1beta/models/{model}:generateContent',
-    headers: ['"x-goog-api-key: sk-••••"'],
-    request: [
-      '"contents": [',
-      '  { "role": "user",',
-      '    "parts": [{ "text": "..." }] }',
-      ']',
-    ],
-    response: [
-      '{',
-      '  "candidates": [{ "content": { "parts": [{ "text": <text> }] } }],',
-      '  "usageMetadata": { "totalTokenCount": <tokens> }',
-      '}',
-    ],
-    responseHighlights: ['<text>', '<tokens>'],
+    headers: ['x-goog-api-key: sk-••••'],
+    body: { contents: [{ role: 'user', parts: [{ text: '...' }] }] },
+    response: {
+      candidates: [
+        { content: { parts: [{ text: 'Gemini request served.' }] } },
+      ],
+      usageMetadata: { totalTokenCount: 25 },
+    },
     tokens: 25,
     latency: 93,
-    accent: 'violet',
   },
 ]
 
-const CYCLE_INTERVAL = 4500
-const TRANSITION_MS = 220
-
-interface HeroTerminalDemoProps {
-  className?: string
+function inlineJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(inlineJson).join(', ')}]`
+  if (value && typeof value === 'object') {
+    return `{ ${Object.entries(value)
+      .map(([key, field]) => `${JSON.stringify(key)}: ${inlineJson(field)}`)
+      .join(', ')} }`
+  }
+  return JSON.stringify(value)
 }
 
-export function HeroTerminalDemo(props: HeroTerminalDemoProps) {
+function formatExample(value: object, expandArrays = false) {
+  return [
+    '{',
+    Object.entries(value)
+      .map(([key, field]) => {
+        const formatted =
+          expandArrays && Array.isArray(field)
+            ? `[\n    ${field.map(inlineJson).join(',\n    ')}\n  ]`
+            : inlineJson(field)
+        return `  "${key}": ${formatted}`
+      })
+      .join(',\n'),
+    '}',
+  ].join('\n')
+}
+
+function highlight(source: string, response = false) {
+  const tokens = source.split(
+    /("(?:\\.|[^"\\])*"|\bcurl\b|-X|-H|-d|\bPOST\b|\b\d+\b|')/g
+  )
+  let offset = 0
+  return tokens.map((token, index) => {
+    offset += token.length
+    if (index % 2 === 0) return token
+    let color = 'text-sky-400'
+    if (token.startsWith('"')) {
+      color = response ? 'text-[var(--signal)]' : 'text-amber-300'
+      if (tokens[index + 1]?.startsWith(':')) color = 'text-cyan-300'
+    } else if (token === 'curl') color = 'text-emerald-400'
+    else if (token === "'") color = 'text-amber-300'
+    else if (/^\d/.test(token)) color = 'text-violet-300'
+    return (
+      <span key={offset} className={color}>
+        {token}
+      </span>
+    )
+  })
+}
+
+export function HeroTerminalDemo({ className }: { className?: string }) {
+  const { t } = useTranslation()
   const [activeIndex, setActiveIndex] = useState(0)
-  const [transitioning, setTransitioning] = useState(false)
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) return
-
-    intervalRef.current = setInterval(() => {
-      setTransitioning(true)
-      timeoutRef.current = setTimeout(() => {
-        setActiveIndex((prev) => (prev + 1) % API_DEMOS.length)
-        setTransitioning(false)
-      }, TRANSITION_MS)
-    }, CYCLE_INTERVAL)
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
-      if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    }
-  }, [])
-
-  const handleSelect = (index: number) => {
-    if (index === activeIndex) return
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    setTransitioning(true)
-    timeoutRef.current = setTimeout(() => {
-      setActiveIndex(index)
-      setTransitioning(false)
-    }, TRANSITION_MS)
-  }
-
   const demo = API_DEMOS[activeIndex]
-  const accent = ACCENT_CLASSES[demo.accent]
+  const command = [
+    `curl -X POST "${demo.endpoint}"`,
+    ...demo.headers.map((header) => `  -H "${header}"`),
+    `  -d '${formatExample(demo.body, true)}'`,
+  ].join(' \\\n')
+  const copyLabel = `${t('Copy')} cURL`
 
   return (
-    <div className={cn('mx-auto w-full max-w-2xl', props.className)}>
-      <div className='xx-terminal xx-glow overflow-hidden'>
-        {/* Terminal bar */}
-        <div className='xx-terminal-bar'>
-          <i aria-hidden />
-          <i aria-hidden />
-          <i aria-hidden />
-          <span className='ml-2 truncate'>xx-gateway — curl</span>
-          <span className='ml-auto flex items-center gap-2'>
-            <span className='inline-block size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]' />
-            <span>200 ok</span>
+    <section
+      aria-label='xx-gateway protocol demo'
+      data-protocol={demo.label}
+      className={cn(
+        'xx-protocol mx-auto w-full min-w-0 max-w-2xl overflow-hidden rounded-2xl font-mono text-slate-100',
+        className
+      )}
+    >
+      <header className='flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-3'>
+        <strong className='text-lg'>
+          <span aria-hidden className='text-[var(--signal)]'>
+            ›_{' '}
           </span>
-        </div>
-
-        {/* Tab strip */}
-        <div className='flex items-center gap-1 border-b border-white/[0.06] px-2 sm:gap-1.5 sm:px-3'>
-          {API_DEMOS.map((item, index) => {
-            const tone = ACCENT_CLASSES[item.accent]
-            const isActive = index === activeIndex
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleSelect(index)}
-                className={cn(
-                  'relative -mb-px flex items-center gap-1.5 border-b-2 px-2.5 py-2.5 font-mono text-[11px] font-medium tracking-wide uppercase transition-colors sm:px-3 sm:text-xs',
-                  isActive
-                    ? `${tone.activeBorder} ${tone.activeText}`
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                )}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Endpoint row */}
-        <div className='flex items-center gap-2.5 border-b border-white/[0.05] px-5 py-3'>
-          <span
-            className={cn(
-              'rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider',
-              accent.badge
-            )}
+          xx-gateway
+        </strong>
+        <span className='xx-protocol-label'>{t('Protocol demo')}</span>
+      </header>
+      <div role='group' aria-label='Protocol' className='xx-protocol-selector'>
+        {API_DEMOS.map((item, index) => (
+          <Button
+            variant='outline'
+            type='button'
+            key={item.label}
+            aria-pressed={activeIndex === index}
+            onClick={() => setActiveIndex(index)}
+            className='min-h-11 min-w-0 rounded-xl px-1 text-xs font-bold'
           >
-            {demo.method}
-          </span>
-          <code
-            className={cn(
-              'truncate font-mono text-[12.5px] text-slate-200 transition-opacity duration-200',
-              transitioning ? 'opacity-0' : 'opacity-100'
-            )}
+            {item.label}
+          </Button>
+        ))}
+      </div>
+      <div className='xx-protocol-path p-4'>
+        <span className='xx-protocol-label'>{t('Request path')}</span>
+        <ol
+          aria-label={t('Request path')}
+          className='mt-2 grid grid-cols-3 gap-5 text-center text-xs font-bold'
+        >
+          {['curl', 'xx-gateway', demo.label].map((node) => (
+            <li key={node}>{node}</li>
+          ))}
+        </ol>
+      </div>
+      <div className='flex items-center gap-2.5 border-y border-white/10 px-5 py-3 text-xs'>
+        <b className='xx-protocol-method'>POST</b>
+        <code className='min-w-0 wrap-anywhere'>{demo.endpoint}</code>
+      </div>
+      <section aria-label='Request' className='px-5 py-3'>
+        <div className='flex items-center justify-between gap-2'>
+          <h3 className='xx-protocol-label'>{t('Request')}</h3>
+          <CopyButton
+            notify
+            value={command}
+            size='sm'
+            aria-label={copyLabel}
+            className='min-h-11 text-xs hover:bg-slate-800 hover:text-white'
           >
-            {demo.endpoint}
-          </code>
+            {copyLabel}
+          </CopyButton>
         </div>
-
-        {/* Body — fixed rows so neither block shifts when switching demos */}
-        <div className='grid h-[400px] grid-rows-[235px_minmax(0,1fr)] font-mono text-[12.5px] leading-[1.55]'>
-          {/* Request */}
-          <RequestBlock demo={demo} transitioning={transitioning} />
-
-          {/* Response */}
-          <ResponseBlock demo={demo} transitioning={transitioning} />
-        </div>
-
-        {/* Footer metrics */}
-        <div className='flex items-center justify-between border-t border-white/[0.06] bg-white/[0.02] px-5 py-2.5'>
-          <div className='xx-readout flex items-center gap-3 text-[10px] text-slate-400'>
-            <span className='flex items-center gap-1'>
-              <span>{demo.latency}</span>
-              <span className='tracking-wider uppercase'>ms</span>
-            </span>
-            <span className='size-1 rounded-full bg-slate-600' />
-            <span className='flex items-center gap-1'>
-              <span>{demo.tokens}</span>
-              <span className='tracking-wider uppercase'>tokens</span>
-            </span>
-            <span className='size-1 rounded-full bg-slate-600' />
-            <span className='flex items-center gap-1'>
-              <span className='tracking-wider uppercase'>cost</span>
-              <span className='text-primary'>
-                ${(demo.tokens * 0.00003).toFixed(5)}
-              </span>
-            </span>
-          </div>
-          <span className='xx-readout text-[10px] tracking-wider text-slate-500 uppercase'>
-            stream · sse
-          </span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function RequestBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
-  const { demo, transitioning } = props
-
-  return (
-    <div className='relative px-5 py-4'>
-      <SectionLabel>Request</SectionLabel>
-      <div
-        className={cn(
-          'mt-2 transition-opacity duration-200',
-          transitioning ? 'opacity-0' : 'opacity-100'
-        )}
+        <pre>
+          <code>{highlight(command)}</code>
+        </pre>
+      </section>
+      <section
+        aria-label='Response'
+        className='border-t border-white/10 bg-white/[.025] px-5 py-4'
       >
-        <CodeLine>
-          <Command>curl</Command> <Flag>-X</Flag> <Flag>POST</Flag>{' '}
-          <StringText>&quot;{demo.endpoint}&quot;</StringText>{' '}
-          <Muted>{'\\'}</Muted>
-        </CodeLine>
-        {demo.headers.map((header) => (
-          <CodeLine key={header} indent={2}>
-            <Flag>-H</Flag> <StringText>{header}</StringText>{' '}
-            <Muted>{'\\'}</Muted>
-          </CodeLine>
-        ))}
-        <CodeLine indent={2}>
-          <Flag>-d</Flag> <StringText>&apos;{'{'}</StringText>
-        </CodeLine>
-        {demo.request.map((line, i) => (
-          <CodeLine key={i} indent={4}>
-            {renderJsonLine(line)}
-          </CodeLine>
-        ))}
-        <CodeLine indent={2}>
-          <StringText>{'}'}&apos;</StringText>
-        </CodeLine>
-      </div>
-    </div>
-  )
-}
-
-function ResponseBlock(props: { demo: ApiDemoConfig; transitioning: boolean }) {
-  const { demo, transitioning } = props
-
-  return (
-    <div className='relative border-t border-white/[0.06] bg-white/[0.015] px-5 py-4'>
-      <SectionLabel>Response</SectionLabel>
-      <div
-        className={cn(
-          'mt-2 transition-opacity duration-200',
-          transitioning ? 'opacity-0' : 'opacity-100'
-        )}
-      >
-        {demo.response.map((line, i) => (
-          <CodeLine key={i}>{renderResponseLine(line, demo)}</CodeLine>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function SectionLabel(props: { children: ReactNode }) {
-  return (
-    <span className='xx-mono-label font-sans text-[10px] font-semibold tracking-[0.18em] text-slate-500'>
-      {props.children}
-    </span>
-  )
-}
-
-const STRING_RE = /"[^"]*"/g
-const PLACEHOLDER_RE = /<[a-z]+>/gi
-
-function renderJsonLine(line: string): ReactNode {
-  if (!line.trim()) return <Muted> </Muted>
-  return tokenize(line)
-}
-
-function renderResponseLine(line: string, demo: ApiDemoConfig): ReactNode {
-  if (!line.trim()) return <Muted> </Muted>
-
-  const segments: ReactNode[] = []
-  let cursor = 0
-  const matches = [...line.matchAll(PLACEHOLDER_RE)]
-
-  if (matches.length === 0) return tokenize(line)
-
-  matches.forEach((match, idx) => {
-    const start = match.index ?? 0
-    if (start > cursor) {
-      segments.push(
-        <span key={`pre-${idx}`}>{tokenize(line.slice(cursor, start))}</span>
-      )
-    }
-    const placeholder = match[0]
-    if (placeholder === '<text>') {
-      segments.push(
-        <Accent key={`ph-${idx}`} accent={demo.accent}>
-          {`"${truncateResponse(demo)}"`}
-        </Accent>
-      )
-    } else if (placeholder === '<tokens>') {
-      segments.push(<NumberText key={`ph-${idx}`}>{demo.tokens}</NumberText>)
-    } else if (placeholder === '<in>') {
-      segments.push(
-        <NumberText key={`ph-${idx}`}>
-          {Math.floor(demo.tokens * 0.4)}
-        </NumberText>
-      )
-    } else if (placeholder === '<out>') {
-      segments.push(
-        <NumberText key={`ph-${idx}`}>
-          {Math.ceil(demo.tokens * 0.6)}
-        </NumberText>
-      )
-    } else {
-      segments.push(<Muted key={`ph-${idx}`}>{placeholder}</Muted>)
-    }
-    cursor = start + placeholder.length
-  })
-
-  if (cursor < line.length) {
-    segments.push(<span key='tail'>{tokenize(line.slice(cursor))}</span>)
-  }
-
-  return segments
-}
-
-function truncateResponse(demo: ApiDemoConfig): string {
-  const map: Record<string, string> = {
-    'gpt-chat': 'Chat request routed.',
-    responses: 'Response workflow ready.',
-    claude: 'Claude message routed.',
-    gemini: 'Gemini request served.',
-  }
-  return map[demo.id] ?? '...'
-}
-
-function tokenize(input: string): ReactNode {
-  // Split string into "..." string runs and the rest, then color keys/punct.
-  const segments: ReactNode[] = []
-  let cursor = 0
-  const matches = [...input.matchAll(STRING_RE)]
-
-  matches.forEach((match, idx) => {
-    const start = match.index ?? 0
-    if (start > cursor) {
-      segments.push(
-        <Muted key={`m-${idx}`}>{input.slice(cursor, start)}</Muted>
-      )
-    }
-    const text = match[0]
-    const after = input.slice(start + text.length).trimStart()
-    const isKey = after.startsWith(':')
-    if (isKey) {
-      segments.push(<Key key={`k-${idx}`}>{text}</Key>)
-    } else {
-      segments.push(<StringText key={`s-${idx}`}>{text}</StringText>)
-    }
-    cursor = start + text.length
-  })
-
-  if (cursor < input.length) {
-    segments.push(<Muted key='tail'>{input.slice(cursor)}</Muted>)
-  }
-
-  return segments
-}
-
-function CodeLine(props: { children: ReactNode; indent?: number }) {
-  return (
-    <div className='break-words whitespace-pre-wrap'>
-      {props.indent ? (
-        <span
-          aria-hidden
-          className='inline-block'
-          style={{ width: `${props.indent}ch` }}
-        />
-      ) : null}
-      {props.children}
-    </div>
-  )
-}
-
-function Command(props: { children: ReactNode }) {
-  return <span className='font-medium text-emerald-400'>{props.children}</span>
-}
-
-function Flag(props: { children: ReactNode }) {
-  return <span className='text-sky-400'>{props.children}</span>
-}
-
-function Key(props: { children: ReactNode }) {
-  return <span className='text-cyan-300'>{props.children}</span>
-}
-
-function StringText(props: { children: ReactNode }) {
-  return <span className='text-amber-300'>{props.children}</span>
-}
-
-function NumberText(props: { children: ReactNode }) {
-  return (
-    <span className='font-medium text-violet-300'>{props.children}</span>
-  )
-}
-
-function Muted(props: { children: ReactNode }) {
-  return <span className='text-slate-400'>{props.children}</span>
-}
-
-function Accent(props: { children: ReactNode; accent: AccentTone }) {
-  const tone = ACCENT_CLASSES[props.accent]
-  return (
-    <span className={cn('font-medium', tone.activeText)}>{props.children}</span>
+        <h3 className='mb-2 flex items-center justify-between'>
+          <span className='xx-protocol-label'>{t('Response')}</span>
+          <span className='text-xs text-[var(--signal)]'>200 OK</span>
+        </h3>
+        <pre>
+          <code>{highlight(formatExample(demo.response), true)}</code>
+        </pre>
+      </section>
+      <footer className='flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-white/[.035] px-5 py-2.5 text-[10px] text-slate-400 uppercase'>
+        <span>{demo.latency} ms</span>
+        <span>{demo.tokens} tokens</span>
+        <span>
+          cost{' '}
+          <b className='text-[var(--signal)]'>
+            ${(demo.tokens * 0.00003).toFixed(5)}
+          </b>
+        </span>
+        <span className='ms-auto'>{t('Sample metrics')}</span>
+      </footer>
+    </section>
   )
 }

@@ -45,6 +45,7 @@ type AuthPromptTarget = {
 }
 
 export interface PublicHeaderProps {
+  signInRedirect?: '/studio'
   navLinks?: TopNavLink[]
   mobileLinks?: TopNavLink[]
   navContent?: React.ReactNode
@@ -93,6 +94,7 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const user = auth.user
   const isAuthenticated = !!user
+  const signInSearch = props.signInRedirect ? { redirect: props.signInRedirect } : undefined
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0
     ? dynamicLinks
@@ -113,7 +115,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     <Button
       size='sm'
       className='h-8 rounded-lg px-3.5 text-xs font-medium'
-      render={<Link to='/sign-in' />}
+      render={<Link to='/sign-in' search={signInSearch} />}
     >
       {t('Sign in')}
     </Button>
@@ -198,7 +200,12 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      <header className='pointer-events-none fixed inset-x-0 top-0 z-50'>
+      <header
+        className={cn(
+          'pointer-events-none fixed inset-x-0 top-0 z-50',
+          props.className
+        )}
+      >
         <div
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
@@ -413,6 +420,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             {showAuthButtons && (
               <Link
                 to={isAuthenticated ? '/dashboard' : '/sign-in'}
+                search={isAuthenticated ? undefined : signInSearch}
                 onClick={() => setMobileOpen(false)}
                 className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
               >

@@ -31,13 +31,18 @@ interface WalletStatsCardProps {
   loading?: boolean
 }
 
+const summaryLayout =
+  'xx-panel grid grid-cols-2 overflow-hidden rounded-xl sm:grid-cols-[2fr_1fr_1fr]'
+const metricLayout =
+  'min-w-0 p-3 sm:p-5 first:col-span-2 first:bg-success/10 first:border-b sm:first:col-span-1 sm:first:border-b-0 sm:first:border-e last:border-s'
+
 export function WalletStatsCard(props: WalletStatsCardProps) {
   const { t } = useTranslation()
   if (props.loading) {
     return (
-      <div className='xx-panel grid grid-cols-3 divide-x rounded-lg'>
+      <div className={summaryLayout}>
         {['balance', 'usage', 'requests'].map((key) => (
-          <div key={key} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
+          <div key={key} className={metricLayout}>
             <Skeleton className='h-3.5 w-full' />
             <Skeleton className='mt-2 h-6 w-full sm:h-7' />
             <Skeleton className='mt-1.5 hidden h-3.5 w-24 md:block' />
@@ -78,9 +83,9 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
   ]
 
   return (
-    <div className='xx-panel grid grid-cols-3 divide-x rounded-lg'>
+    <div className={summaryLayout}>
       {stats.map((item, index) => (
-        <div key={item.label} className='min-w-0 px-2.5 py-2.5 sm:px-5 sm:py-4'>
+        <div key={item.label} className={metricLayout}>
           <div className='flex items-center gap-1.5 sm:gap-2.5'>
             <IconBadge tone={item.tone} size='stat'>
               <item.icon />
@@ -90,8 +95,10 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
 
           <div
             className={cn(
-              'mt-1.5 font-mono text-sm font-bold tracking-tight break-all sm:mt-2.5 sm:text-2xl',
-              index === 0 ? 'xx-kpi-value' : 'xx-value-gradient'
+              'mt-1.5 font-mono font-bold tracking-tight break-all sm:mt-2.5',
+              index === 0
+                ? 'xx-kpi-value text-3xl sm:text-4xl'
+                : 'text-lg sm:text-xl'
             )}
           >
             {item.value}

@@ -1,6 +1,6 @@
 package common
 
-import "github.com/QuantumNous/new-api/constant"
+import "github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 
 const defaultAnonymousRequestBodyLimitKB = 512
 

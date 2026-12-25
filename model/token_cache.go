@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 )
 
 func (token Token) cacheMAC() (string, error) {

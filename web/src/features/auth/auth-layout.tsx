@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
 
+import { AccessPage } from './components/access-page'
+
 type AuthLayoutProps = {
   children: React.ReactNode
 }
@@ -31,35 +33,34 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='relative grid h-svh max-w-none'>
-      <div className='container flex items-center justify-center pt-12 sm:pt-0'>
-        <div className='xx-auth-card mx-auto flex w-full flex-col justify-center space-y-6 rounded-2xl px-6 py-8 sm:w-[480px] sm:p-10'>
-          <Link
-            to='/'
-            className='group mx-auto flex items-center gap-3 transition-opacity hover:opacity-80'
-          >
-            <div className='relative size-9 shrink-0'>
-              {loading ? (
-                <Skeleton className='absolute inset-0 rounded-full' />
-              ) : (
-                <img
-                  src={logo}
-                  alt={t('Logo')}
-                  className='xx-brand-ring size-9 rounded-full object-cover'
-                />
-              )}
-            </div>
-            {loading ? (
-              <Skeleton className='h-6 w-24' />
-            ) : (
-              <h1 className='xx-gradient-text text-xl font-semibold'>
-                {systemName}
-              </h1>
-            )}
-          </Link>
-          {children}
+    <AccessPage variant='auth'>
+      <Link
+        to='/'
+        aria-label={
+          loading ? t('Back to Home') : `${systemName} · ${t('Back to Home')}`
+        }
+        className='hover:text-primary flex min-h-11 items-center gap-3 rounded-sm border-b pb-4'
+      >
+        <div className='relative size-9 shrink-0'>
+          {loading ? (
+            <Skeleton className='absolute inset-0 rounded-full' />
+          ) : (
+            <img
+              src={logo}
+              alt=''
+              className='xx-brand-ring size-9 rounded-full object-cover'
+            />
+          )}
         </div>
-      </div>
-    </div>
+        {loading ? (
+          <Skeleton className='h-6 w-24' />
+        ) : (
+          <h1 className='min-w-0 text-xl font-semibold [overflow-wrap:anywhere]'>
+            {systemName}
+          </h1>
+        )}
+      </Link>
+      {children}
+    </AccessPage>
   )
 }

@@ -564,6 +564,14 @@ test('an instance whose plugin is disabled or removed is marked in the list', as
   expect(within(rows[0]).queryByText('Plugin disabled')).toBeNull()
 })
 
+test('the instance list can receive keyboard focus for horizontal scrolling', async () => {
+  renderInstances()
+  const region = await screen.findByRole('region', { name: 'Request processing' })
+  region.focus()
+  expect(region).toHaveFocus()
+  expect(within(region).getByRole('table')).toBeVisible()
+})
+
 const scopedPlugin: TaskPluginOption = {
   key: 'scoped-filter',
   name: 'Scoped filter',

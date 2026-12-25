@@ -168,8 +168,8 @@ describe('security page migration', () => {
     ).toEqual([
       'Login & Authentication',
       'Sessions & Access',
-      'Account Actions',
       'Privacy',
+      'Account Actions',
     ])
     expect(
       within(login).getByRole('button', { name: 'Change Password' })
@@ -220,6 +220,17 @@ describe('security page migration', () => {
       'gap-2'
     )
     expect(screen.queryByText('Custom OAuth')).not.toBeInTheDocument()
+  })
+
+  it('keeps profile usage secondary until the user opens it by keyboard', async () => {
+    const user = userEvent.setup()
+    await renderPage('/profile')
+    const toggle = await screen.findByRole('button', { name: 'Usage' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Current Balance')).toBeVisible()
   })
 
   it('the password action opens the existing dialog by keyboard and Escape closes it', async () => {

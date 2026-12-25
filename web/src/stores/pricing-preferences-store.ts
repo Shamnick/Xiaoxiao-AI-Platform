@@ -34,7 +34,9 @@ export const usePricingPreferencesStore = create<PricingPreferences>()(
     }),
     {
       name: 'model-pricing-preferences',
-      partialize: (state) => ({ currency: state.currency }),
+      partialize: (state) => ({
+        currency: state.currency,
+      }),
     }
   )
 )

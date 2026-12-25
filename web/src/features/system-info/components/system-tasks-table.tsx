@@ -113,7 +113,7 @@ export function SystemTasksTable(props: SystemTasksTableProps) {
           const progress = getProgress(task)
           return (
             <TableRow key={task.task_id} className='hover:bg-muted/30'>
-              <TableCell className='px-4 py-3 align-middle'>
+              <TableCell className='max-w-64 px-4 py-3 align-middle wrap-anywhere whitespace-normal'>
                 <div className='space-y-0.5'>
                   <div className='font-medium'>
                     {t(SYSTEM_TASK_TYPE_LABEL[task.type] ?? task.type)}
@@ -149,7 +149,7 @@ export function SystemTasksTable(props: SystemTasksTableProps) {
                   </span>
                 </div>
               </TableCell>
-              <TableCell className='text-muted-foreground max-w-[280px] truncate py-3 align-middle font-mono text-xs'>
+              <TableCell className='text-muted-foreground max-w-[280px] py-3 align-middle font-mono text-xs wrap-anywhere whitespace-normal'>
                 {task.locked_by || '-'}
               </TableCell>
               <TableCell
@@ -163,7 +163,7 @@ export function SystemTasksTable(props: SystemTasksTableProps) {
                 )}
               </TableCell>
               <TableCell
-                className='text-destructive max-w-[220px] truncate py-3 pr-4 align-middle text-xs'
+                className='text-destructive max-w-[220px] py-3 pr-4 align-middle text-xs wrap-anywhere whitespace-pre-wrap'
                 title={task.error || undefined}
               >
                 {task.error || '-'}

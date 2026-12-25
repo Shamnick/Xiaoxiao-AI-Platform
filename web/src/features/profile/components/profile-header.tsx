@@ -16,12 +16,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, BarChart3, WalletCards } from 'lucide-react'
+import { Activity, BarChart3, ChevronDown, WalletCards } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
@@ -63,17 +69,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
             </div>
           </div>
         </CardContent>
-        <div className='border-t'>
-          <div className='divide-border/60 grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
-            {['balance', 'usage', 'requests'].map((key) => (
-              <div key={key} className='px-4 py-3.5 sm:px-5 sm:py-4'>
-                <Skeleton className='h-3.5 w-20' />
-                <Skeleton className='mt-2 h-7 w-28' />
-                <Skeleton className='mt-1.5 h-3.5 w-24' />
-              </div>
-            ))}
-          </div>
-        </div>
+        <Skeleton className='mx-4 mb-3 h-4 w-24' />
       </Card>
     )
   }
@@ -132,7 +128,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </Avatar>
 
           <div className='min-w-0 flex-1 space-y-1.5 sm:space-y-3'>
-            <div className='flex min-w-0 items-center gap-2'>
+            <div className='flex min-w-0 flex-wrap items-center gap-2'>
               <h1 className='truncate text-xl font-semibold tracking-tight sm:text-2xl'>
                 {displayName}
               </h1>
@@ -166,32 +162,46 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </div>
         </div>
       </CardContent>
-      <div className='border-border/70 border-t'>
-        <div className='divide-border/60 grid grid-cols-3 divide-x'>
-          {stats.map((item, index) => (
-            <div key={item.label} className='min-w-0 px-3 py-3 sm:px-5 sm:py-4'>
-              <div className='flex items-center gap-2'>
-                <IconBadge tone={item.tone} size='stat'>
-                  <item.icon />
-                </IconBadge>
-                <div className='xx-mono-label truncate'>{item.label}</div>
-              </div>
-
+      <Collapsible className='border-border/70 border-t'>
+        <CollapsibleTrigger
+          render={<Button variant='ghost' size='sm' className='m-1' />}
+        >
+          {t('Usage')}
+          <ChevronDown
+            aria-hidden='true'
+            className='in-data-[panel-open]:rotate-180'
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className='divide-border/60 grid grid-cols-3 divide-x'>
+            {stats.map((item, index) => (
               <div
-                className={cn(
-                  'mt-1.5 truncate font-mono text-lg font-bold tracking-tight sm:mt-2 sm:text-2xl',
-                  index === 0 ? 'xx-kpi-value' : 'xx-value-gradient'
-                )}
+                key={item.label}
+                className='min-w-0 px-3 py-3 sm:px-5 sm:py-4'
               >
-                {item.value}
+                <div className='flex items-center gap-2'>
+                  <IconBadge tone={item.tone} size='stat'>
+                    <item.icon />
+                  </IconBadge>
+                  <div className='xx-mono-label truncate'>{item.label}</div>
+                </div>
+
+                <div
+                  className={cn(
+                    'mt-1.5 truncate font-mono text-lg font-bold tracking-tight sm:mt-2 sm:text-2xl',
+                    index === 0 ? 'xx-kpi-value' : 'xx-value-gradient'
+                  )}
+                >
+                  {item.value}
+                </div>
+                <div className='text-muted-foreground/60 mt-1 hidden text-xs md:block'>
+                  {item.description}
+                </div>
               </div>
-              <div className='text-muted-foreground/60 mt-1 hidden text-xs md:block'>
-                {item.description}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   )
 }

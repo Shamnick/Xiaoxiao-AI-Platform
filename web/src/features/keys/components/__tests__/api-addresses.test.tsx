@@ -149,6 +149,8 @@ it.each([
     renderAddresses(status)
 
     await user.tab()
+    expect(screen.getByRole('button', { name: 'Create API Key' })).toHaveFocus()
+    await user.tab()
     const trigger = screen.getByRole('button', { name: 'API Addresses' })
     expect(trigger).toHaveFocus()
     await user.keyboard('{Enter}')

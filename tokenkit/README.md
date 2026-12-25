@@ -35,7 +35,7 @@ GPT 用 `Count` 时和 tiktoken 基本一致。有两处已知差异：
 TokenKit 要求 Go 1.26 或更高版本。
 
 ```bash
-go get github.com/QuantumNous/new-api/tokenkit@latest
+go get github.com/Shamnick/Xiaoxiao-AI-Platform/tokenkit@latest
 ```
 
 ## 快速开始
@@ -46,7 +46,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/QuantumNous/new-api/tokenkit"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/tokenkit"
 )
 
 func main() {

@@ -1,5 +1,14 @@
 {
   "translation": {
+    "No models are enabled on this site.": "Chưa có mô hình nào được bật trên trang này.",
+    "Browse the official catalog": "Xem danh mục chính thức",
+    "Creation studio": "Trung tâm sáng tạo",
+    "Generation prompt": "Nội dung mô tả",
+    "Generation results": "Kết quả tạo",
+    "Your results will appear here.": "Kết quả sẽ xuất hiện tại đây.",
+    "No usable generation result was returned.": "Không có kết quả nào có thể hiển thị.",
+    "Generation failed.": "Tạo nội dung thất bại.",
+    "Video status check timed out.": "Đã hết thời gian chờ kiểm tra trạng thái video.",
     "Secret keys belong under a shell!": "Giấu khóa bí mật dưới mai nhé!",
     "Identity checkpoint. Keep your codes private.": "Trạm xác minh. Hãy giữ kín mã của bạn.",
     "Count your pearls before the next dive!": "Đếm ngọc trai trước khi lặn nhé!",

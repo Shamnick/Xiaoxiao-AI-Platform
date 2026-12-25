@@ -1,5 +1,14 @@
 {
   "translation": {
+    "No models are enabled on this site.": "Aucun modèle n’est activé sur ce site.",
+    "Browse the official catalog": "Consulter le catalogue officiel",
+    "Creation studio": "Studio de création",
+    "Generation prompt": "Consigne de génération",
+    "Generation results": "Résultats de la génération",
+    "Your results will appear here.": "Vos résultats s’afficheront ici.",
+    "No usable generation result was returned.": "Aucun résultat exploitable n’a été renvoyé.",
+    "Generation failed.": "La génération a échoué.",
+    "Video status check timed out.": "Le délai de vérification de l’état de la vidéo a expiré.",
     "Secret keys belong under a shell!": "Sous la carapace, les clés secrètes !",
     "Identity checkpoint. Keep your codes private.": "Contrôle d’identité. Gardez vos codes secrets.",
     "Count your pearls before the next dive!": "Compte tes perles avant de plonger !",

@@ -1,4 +1,4 @@
-package newapi
+package xxgateway
 
 const ChannelName = "xiaoxiao-ai"
 

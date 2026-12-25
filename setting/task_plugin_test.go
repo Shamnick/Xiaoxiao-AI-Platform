@@ -3,7 +3,7 @@ package setting
 import (
 	"testing"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

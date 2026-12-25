@@ -2,6 +2,9 @@
   --table-header: #e9f3f6;
   --table-header-hover: #daecf1;
   --console-line: #b9d8df;
+  --console-cyan: #0891b227;
+  --console-violet: #7555cf24;
+  --console-grid: #336a9117;
 }
 
 .dark .console-shell {
@@ -11,15 +14,37 @@
   --table-header: #132e43;
   --table-header-hover: #193b51;
   --console-line: #275064;
+  --console-cyan: #148da245;
+  --console-violet: #7451c54d;
+  --console-grid: #88c6f21c;
   background-color: var(--background);
 }
 
 .console-shell .xx-shell-header {
   border-bottom-color: var(--console-line);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, #06b6d4 10%, var(--background)),
+    var(--background) 52%
+  );
 }
 
 .dark .console-shell .xx-shell-header {
-  background: #0d1c30;
+  background: linear-gradient(110deg, #103044, #0d1c30 52%);
+}
+
+.console-shell :is(.xx-table-shell, .xx-toolbar) {
+  background: var(--card);
+  border-color: var(--console-line);
+  backdrop-filter: none;
+}
+
+.console-shell [data-slot='sidebar-inset'] {
+  min-width: 0;
+  background:
+    radial-gradient(ellipse 72% 27rem at 0% 0%, var(--console-cyan), transparent),
+    radial-gradient(ellipse 60% 32rem at 100% 18%, var(--console-violet), transparent),
+    var(--background);
 }
 
 .console-shell [data-slot='table-header'] [data-slot='table-head'] {
@@ -40,6 +65,80 @@
 }
 
 .console-navigation [data-active] {
+  border-inline-start: 3px solid #0891b2;
   background-color: var(--sidebar-accent);
   color: var(--sidebar-accent-foreground);
+}
+
+.console-shell main[data-scene] {
+  --section-ink: #0891b2;
+  --section-gutter: clamp(0.75rem, 2cqi, 2rem);
+  background-color: color-mix(in srgb, var(--section-ink) 4%, transparent);
+}
+
+.console-shell main[data-scene='directory'] { --section-ink: #2563eb; }
+.console-shell main[data-scene='settings'] { --section-ink: #64748b; }
+.console-shell main[data-scene='catalog'] { --section-ink: #805ad5; }
+.console-shell main[data-scene='ledger'] { --section-ink: #168269; }
+.console-shell main[data-scene='logs'] { --section-ink: #b78132; }
+
+.console-shell [data-scene] > :is(.xx-page-header, [data-slot='section-content'], :last-child) {
+  min-width: 0;
+  padding-inline: var(--section-gutter);
+}
+
+.console-shell .xx-page-header {
+  background:
+    repeating-linear-gradient(90deg, var(--console-grid) 0 1px, transparent 1px 24px) right / 32% 100% no-repeat,
+    repeating-linear-gradient(var(--console-grid) 0 1px, transparent 1px 24px) right / 32% 100% no-repeat;
+  border-color: var(--console-line);
+}
+
+.console-shell .xx-page-desc {
+  color: color-mix(in srgb, var(--muted-foreground) 65%, var(--foreground));
+}
+
+.console-shell [data-scene] .console-heading-row {
+  align-items: center;
+  border-inline-start: 3px solid var(--section-ink);
+  padding-inline-start: 0.8rem;
+}
+
+.console-shell [data-scene] .xx-page-title {
+  background: none;
+  color: var(--foreground);
+  font-size: clamp(1.125rem, 2cqi, 1.55rem);
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.console-shell [data-scene] .xx-page-desc {
+  margin-top: 0.25rem;
+  line-height: 1.5;
+}
+
+.console-shell [data-scene='settings'] .xx-settings-page {
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+.console-shell :is([data-scene='ledger'], [data-scene='logs']) table {
+  font-variant-numeric: tabular-nums;
+}
+
+.console-shell [data-scene='logs'] .xx-page-header {
+  padding-block: 0.65rem;
+}
+
+@container content (max-width: 48rem) {
+  .console-shell [data-scene] .console-heading-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-shell [data-scene] .console-page-actions {
+    justify-content: start;
+    min-width: 0;
+  }
 }

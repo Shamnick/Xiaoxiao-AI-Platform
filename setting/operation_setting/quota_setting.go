@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/QuantumNous/new-api/setting/config"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/config"
 )
 
 type QuotaSetting struct {

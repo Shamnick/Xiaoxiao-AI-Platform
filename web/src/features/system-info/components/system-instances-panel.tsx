@@ -334,8 +334,8 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
   const { t, i18n } = useTranslation()
 
   return (
-    <div className='overflow-x-auto rounded-md border'>
-      <Table className='min-w-[1340px]'>
+    <div role='region' aria-label={t('Instances')} tabIndex={0} className='overflow-x-auto rounded-md border focus-visible:ring-2 focus-visible:ring-inset'>
+      <Table withContainer={false} className='min-w-[1340px]'>
         <TableHeader>
           <TableRow className='bg-muted/40 hover:bg-muted/40'>
             <TableHead className='h-9 min-w-[240px] px-4 text-xs'>
@@ -383,7 +383,7 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
               props.deletingNodeName === instance.node_name
             return (
               <TableRow key={instance.node_name} className='hover:bg-muted/30'>
-                <TableCell className='px-4 py-2.5 align-middle'>
+                <TableCell className='max-w-72 px-4 py-2.5 align-middle wrap-anywhere whitespace-normal'>
                   <div className='flex min-w-0 items-center gap-2'>
                     <span
                       className={cn(
@@ -394,7 +394,7 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
                     />
                     <div className='min-w-0'>
                       <div className='flex min-w-0 items-center gap-1.5'>
-                        <span className='truncate text-sm font-medium'>
+                        <span className='min-w-0 text-sm font-medium'>
                           {getNodeName(instance)}
                         </span>
                         {shouldConfigure && (
@@ -443,7 +443,7 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
                           </Popover>
                         )}
                       </div>
-                      <div className='text-muted-foreground truncate font-mono text-[11px]'>
+                      <div className='text-muted-foreground font-mono text-[11px]'>
                         {instance.info?.host?.hostname || '-'}
                       </div>
                     </div>
@@ -523,12 +523,12 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
                   />
                 </TableCell>
                 <TableCell className='py-2.5 align-middle'>
-                  <div className='truncate font-mono text-xs'>
+                  <div className='max-w-40 font-mono text-xs wrap-anywhere whitespace-normal'>
                     {instance.info?.runtime?.version || '-'}
                   </div>
                 </TableCell>
                 <TableCell className='py-2.5 align-middle'>
-                  <div className='truncate font-mono text-xs'>
+                  <div className='max-w-40 font-mono text-xs wrap-anywhere whitespace-normal'>
                     {runtimeLabel(instance)}
                   </div>
                 </TableCell>

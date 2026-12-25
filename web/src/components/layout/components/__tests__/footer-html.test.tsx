@@ -18,12 +18,20 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { Footer } from '../footer'
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ to, children }: { to: string; children: ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
+}))
 
 function renderFooterWithHtml(footerHtml: string): void {
   useSystemConfigStore.getState().setConfig({ footerHtml })
@@ -40,6 +48,18 @@ afterEach(() => {
   cleanup()
   useSystemConfigStore.getState().setConfig({ footerHtml: undefined })
 })
+
+test.each(['', '<p>Support</p>'])(
+  'omits built-in upstream attribution with footer HTML %j',
+  (html) => {
+    renderFooterWithHtml(html)
+    const footer = document.querySelector('footer')
+    expect(footer).toBeInTheDocument()
+    expect(footer?.querySelector('a[href="/legal/credits"]')).toHaveTextContent('Open Source & Credits')
+    expect(footer).not.toHaveTextContent(/new\s*api/i)
+    expect(footer?.querySelector('a[href="https://github.com/QuantumNous/new-api"]')).toBeNull()
+  }
+)
 
 describe('custom footer HTML', () => {
   test('footer HTML with an inline event handler renders without the handler', () => {

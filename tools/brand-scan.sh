@@ -3,7 +3,7 @@
 #
 # 目标：保证仓库里不出现「上游品牌 / 旧品牌」痕迹，但允许：
 #   - 法定署名与许可（LICENSE / NOTICE / 版权头 / 页脚与关于页的原项目署名与链接）
-#   - Go module path（github.com/QuantumNous/new-api，保持不变以便同步上游）
+#   - 指向原项目的法定署名链接（github.com/QuantumNous/new-api，仅用于署名与许可文件）
 #   - 功能性标识符与协议字面量（NewAPIError、ChannelTypeNewAPI、new_api 上游类型等）
 #   - 功能性第三方依赖与数据源（basellm 模型元数据、go-epay、支付渠道）
 #   - 插件作者署名与功能性盐值
@@ -48,9 +48,6 @@ ALLOW="${ALLOW}|\bnew_api\b"
 ALLOW="${ALLOW}|NewAPI[A-Za-z]*"
 ALLOW="${ALLOW}|newAPI[A-Za-z]*"
 ALLOW="${ALLOW}|newApi[A-Za-z]*"
-# Go 包名 relay/channel/newapi 及其引用（内部标识符；改名需同步改动导入路径）
-ALLOW="${ALLOW}|package newapi"
-ALLOW="${ALLOW}|newapi\.Adaptor"
 # 渠道图标 key（图标映射依赖的内部标识符）
 ALLOW="${ALLOW}|icon: 'newapi'"
 # 渠道连接信息 _type 标记（已保存/已复制的连接串依赖，改动会破坏解析）

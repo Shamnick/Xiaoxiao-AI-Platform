@@ -1,11 +1,12 @@
 package model
 
 import (
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"slices"
 
-	"github.com/QuantumNous/new-api/constant"
-	"github.com/QuantumNous/new-api/dto"
-	"github.com/QuantumNous/new-api/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
 )
 
 var filterEvalOrder = []dto.ChannelFilterKind{
@@ -98,11 +99,20 @@ func channelMatchesFilter(ch *Channel, modelName string, filter dto.ChannelFilte
 		if !constant.IsAdvancedCustomChannel(ch.Type) {
 			return true
 		}
+		if modelName == "gpt-image-2" && filter.RequestPath == "/v1/images/generations" || modelName == CustomSeedanceModel && filter.RequestPath == "/v1/videos" {
+			return ch.servesExactMediaRoute(filter.RequestPath, modelName)
+		}
 		config := ch.GetOtherSettings().AdvancedCustom
 		return config != nil && config.SupportsPathForModel(filter.RequestPath, modelName)
 	case dto.FilterTaskPluginIdentity:
+		if modelName == CustomSeedanceModel && filter.RequestPath == "/v1/videos" {
+			return ch.ServesCustomSora(filter.RequestPath, modelName) && filter.TaskPluginKey == "sora"
+		}
 		if filter.TaskPluginKey == "" {
 			return ch.Type != constant.ChannelTypeTaskPlugin || providerChannelServes(ch, filter.RequestPath, modelName)
+		}
+		if ch.ServesCustomSora(filter.RequestPath, modelName) {
+			return filter.TaskPluginKey == "sora" || slices.Contains(filter.TaskPluginKeys, "sora")
 		}
 		if ch.Type == constant.ChannelTypeTaskPlugin || ch.Type == constant.ChannelTypeNewAPI {
 			// An upstream gateway channel serves every plugin it is extended with; the
@@ -113,6 +123,9 @@ func channelMatchesFilter(ch *Channel, modelName string, filter dto.ChannelFilte
 		return slices.Contains(filter.TaskPluginChannelTypes, ch.Type)
 	case dto.FilterTaskPluginEndpoint:
 		pluginChannel := slices.Contains(filter.TaskPluginChannelTypes, ch.Type)
+		if ch.ServesCustomSora(filter.RequestPath, modelName) {
+			pluginChannel = slices.Contains(filter.TaskPluginKeys, "sora")
+		}
 		if ch.Type == constant.ChannelTypeTaskPlugin || ch.Type == constant.ChannelTypeNewAPI {
 			pluginChannel = slices.ContainsFunc(filter.TaskPluginKeys, ch.GetSetting().BindsTaskPlugin)
 		}
@@ -146,6 +159,28 @@ func channelMatchesFilter(ch *Channel, modelName string, filter dto.ChannelFilte
 	default:
 		return true
 	}
+}
+
+const CustomSeedanceModel = "doubao-seedance-2.5-pro-20261009"
+
+func (ch *Channel) ServesCustomSora(path, name string) bool {
+	return path == "/v1/videos" && (name == "sora-2" || name == CustomSeedanceModel) && ch.servesExactMediaRoute(path, name)
+}
+
+func (ch *Channel) servesExactMediaRoute(path, name string) bool {
+	if ch.Type != constant.ChannelTypeAdvancedCustom {
+		return false
+	}
+	if mapping := ch.GetModelMapping(); mapping != "" {
+		var targets map[string]string
+		if common.UnmarshalJsonStr(mapping, &targets) != nil || (targets[name] != "" && targets[name] != name) {
+			return false
+		}
+	}
+	route, ok := ch.GetOtherSettings().AdvancedCustom.MatchPathForModel(path, name)
+	return ok && route.IncomingPath == path && route.UpstreamPath == path && route.IsNative() &&
+		slices.Contains(route.Models, name) && route.Auth != nil && route.Auth.Type == "header" &&
+		route.Auth.Name == "Authorization" && route.Auth.Value == "Bearer {api_key}"
 }
 
 // providerChannelServes reports a task plugin channel whose plugin relays

@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/card'
 import { Form } from '@/components/ui/form'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AccessPage } from '@/features/auth/components/access-page'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { handleServerError } from '@/lib/handle-server-error'
 import { accountPasswordSchema } from '@/lib/password-policy'
@@ -283,19 +284,19 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
-      <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
+    <AccessPage variant='setup'>
+      <div className='flex justify-end'>
         <LanguageSwitcher />
       </div>
-      <div className='container mx-auto flex max-w-5xl flex-col gap-8 px-4 sm:px-6'>
-        <div className='flex flex-col items-center gap-3'>
+      <div className='flex min-w-0 flex-col gap-6'>
+        <header className='flex flex-col items-start gap-3'>
           <div className='relative h-12 w-12'>
             {systemConfigLoading ? (
               <Skeleton className='absolute inset-0 rounded-full' />
             ) : (
               <img
                 src={logo}
-                alt={t('System logo')}
+                alt=''
                 className='h-12 w-12 rounded-full object-cover shadow-sm'
               />
             )}
@@ -307,14 +308,14 @@ export function SetupWizard() {
               {t('Initialize')} {systemName}
             </h1>
           )}
-          <p className='text-muted-foreground text-center text-sm sm:text-base'>
+          <p className='text-muted-foreground text-sm sm:text-base'>
             {t(
               'Follow the guided steps to prepare your workspace before the first login.'
             )}
           </p>
-        </div>
+        </header>
 
-        <Card className='shadow-lg'>
+        <Card className='min-w-0 shadow-none'>
           <CardHeader className='space-y-2'>
             <CardTitle className='text-xl font-semibold'>
               {t('System setup wizard')}
@@ -325,13 +326,17 @@ export function SetupWizard() {
           </CardHeader>
 
           <CardContent className='space-y-6'>
-            <ol className='grid gap-3 sm:grid-cols-4'>
+            <ol
+              aria-label={t('System setup wizard')}
+              className='grid grid-cols-2 gap-2 md:grid-cols-4'
+            >
               {STEPS.map((step, index) => {
                 const isActive = currentStep === index
                 const isCompleted = currentStep > index
                 return (
                   <li
                     key={step.titleKey}
+                    aria-current={isActive ? 'step' : undefined}
                     className={cn('rounded-xl border p-3', {
                       'border-primary ring-primary/20 ring-2': isActive,
                       'border-primary/40 bg-primary/5':
@@ -339,7 +344,7 @@ export function SetupWizard() {
                       'border-muted bg-card': !isActive && !isCompleted,
                     })}
                   >
-                    <div className='flex items-start gap-3'>
+                    <div className='flex flex-col items-start gap-2'>
                       <span
                         className={cn(
                           'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
@@ -354,7 +359,7 @@ export function SetupWizard() {
                         <p className='text-sm font-semibold'>
                           {t(step.titleKey)}
                         </p>
-                        <p className='text-muted-foreground text-xs'>
+                        <p className='text-muted-foreground hidden text-xs md:block'>
                           {t(step.descriptionKey)}
                         </p>
                       </div>
@@ -397,6 +402,6 @@ export function SetupWizard() {
           )}
         </Card>
       </div>
-    </div>
+    </AccessPage>
   )
 }

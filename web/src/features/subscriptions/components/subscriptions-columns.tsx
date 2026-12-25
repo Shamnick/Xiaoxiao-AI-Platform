@@ -51,10 +51,10 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
         cell: ({ row }) => {
           const plan = row.original.plan
           return (
-            <div className='max-w-full min-w-0'>
-              <div className='truncate font-medium'>{plan.title}</div>
+            <div className='max-w-full min-w-0 wrap-anywhere whitespace-normal'>
+              <div className='font-medium'>{plan.title}</div>
               {plan.subtitle && (
-                <div className='text-muted-foreground truncate text-xs'>
+                <div className='text-muted-foreground text-xs'>
                   {plan.subtitle}
                 </div>
               )}

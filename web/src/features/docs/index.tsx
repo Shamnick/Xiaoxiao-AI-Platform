@@ -90,17 +90,17 @@ export function DocsPage() {
           </p>
         </header>
 
-        <div className='mt-10 grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]'>
+        <div className='mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10'>
           <nav
             aria-label={t('API Documentation')}
-            className='lg:sticky lg:top-24 lg:self-start'
+            className='bg-card rounded-xl border border-cyan-500/25 p-2 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto'
           >
-            <ul className='space-y-1 text-sm'>
+            <ul className='flex gap-1 overflow-x-auto text-sm lg:flex-col'>
               {SECTIONS.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className='text-muted-foreground hover:text-primary block py-1 transition-colors'
+                    className='text-muted-foreground hover:text-primary block rounded-lg px-3 py-2 whitespace-nowrap hover:bg-cyan-500/10 focus-visible:outline-offset-[-2px] lg:whitespace-normal'
                   >
                     {t(section.titleKey)}
                   </a>
@@ -109,7 +109,7 @@ export function DocsPage() {
             </ul>
           </nav>
 
-          <div className='space-y-12'>
+          <div className='min-w-0 space-y-12 [overflow-wrap:anywhere]'>
             <Section id='quick-start' title={t('Quick start')}>
               <p className='text-muted-foreground text-sm'>
                 {t(
@@ -163,7 +163,7 @@ export function DocsPage() {
             </Section>
 
             <Section id='endpoints' title={t('Endpoints')}>
-              <div className='xx-glass overflow-hidden rounded-lg'>
+              <div className='xx-glass overflow-x-auto rounded-lg'>
                 <table className='w-full text-sm'>
                   <thead>
                     <tr className='border-border/60 border-b'>
@@ -220,7 +220,7 @@ export function DocsPage() {
             </Section>
 
             <Section id='parameters' title={t('Request parameters')}>
-              <div className='xx-glass overflow-hidden rounded-lg'>
+              <div className='xx-glass overflow-x-auto rounded-lg'>
                 <table className='w-full text-sm'>
                   <thead>
                     <tr className='border-border/60 border-b'>
@@ -258,7 +258,7 @@ export function DocsPage() {
               <p className='text-muted-foreground text-sm'>
                 {t('Errors follow the OpenAI error shape.')}
               </p>
-              <div className='xx-glass overflow-hidden rounded-lg'>
+              <div className='xx-glass overflow-x-auto rounded-lg'>
                 <table className='w-full text-sm'>
                   <tbody>
                     {ERRORS.map((error) => (

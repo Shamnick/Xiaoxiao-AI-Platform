@@ -3,7 +3,7 @@ package billingexpr
 import (
 	"fmt"
 
-	"github.com/QuantumNous/new-api/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 )
 
 // quotaConversion converts raw expression output to quota based on the
