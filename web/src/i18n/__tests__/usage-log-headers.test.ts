@@ -18,13 +18,17 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, test } from 'vitest'
 
-import { resources } from '../config'
+import i18n, { i18nReady } from '../config'
+import { INTERFACE_LANGUAGE_OPTIONS } from '../languages'
 
 describe('common usage log table headers', () => {
-  test.each(Object.entries(resources))(
-    '%s gives the Time and Timing columns different headers',
-    (_, locale) => {
-      expect(locale.translation.Timing).not.toBe(locale.translation.Time)
+  test.each(INTERFACE_LANGUAGE_OPTIONS)(
+    '$code gives the Time and Timing columns different headers',
+    async ({ code }) => {
+      await i18nReady
+      await i18n.changeLanguage(code)
+      expect(i18n.hasResourceBundle(code, 'translation')).toBe(true)
+      expect(i18n.t('Timing')).not.toBe(i18n.t('Time'))
     }
   )
 })

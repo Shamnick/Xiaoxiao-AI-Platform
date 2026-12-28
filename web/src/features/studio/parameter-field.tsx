@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -36,21 +37,24 @@ export function ParameterField({
   disabled?: boolean
   onChange: (value: string) => void
 }) {
-  const label = parameterLabel(field)
+  const { t } = useTranslation()
+  const label = parameterLabel(field, t)
   const inputId = `${idPrefix}-${field.name}`
   const customId = `${inputId}-custom`
   const errorId = `${inputId}-error`
   const helpId = `${inputId}-help`
-  const describedBy = error ? errorId : field.help ? helpId : undefined
+  let describedBy: string | undefined
+  if (error) describedBy = errorId
+  else if (field.help) describedBy = helpId
 
   const values = field.values ?? []
   const hasPresets = field.type === 'enum' && values.length > 0
   const isPreset = hasPresets && values.includes(value)
 
-  const defaultHint =
-    field.type === 'boolean' && typeof field.default === 'boolean'
-      ? `默认${field.default ? '开启' : '关闭'}`
-      : undefined
+  let defaultHint: string | undefined
+  if (field.type === 'boolean' && typeof field.default === 'boolean') {
+    defaultHint = field.default ? t('On by default') : t('Off by default')
+  }
   const helpText =
     [field.help?.trim(), defaultHint].filter(Boolean).join(' · ') || undefined
 
@@ -73,7 +77,7 @@ export function ParameterField({
           onChange(next)
         }}
       >
-        <NativeSelectOption value=''>默认</NativeSelectOption>
+        <NativeSelectOption value=''>{t('Default')}</NativeSelectOption>
         {values.map((item) => (
           <NativeSelectOption key={item} value={item}>
             {optionDisplayText(field, item)}
@@ -81,7 +85,7 @@ export function ParameterField({
         ))}
         {field.allow_custom && (
           <NativeSelectOption value={CUSTOM_SELECT_VALUE}>
-            自定义
+            {t('Custom')}
           </NativeSelectOption>
         )}
       </NativeSelect>
@@ -97,9 +101,9 @@ export function ParameterField({
         aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
       >
-        <NativeSelectOption value=''>默认</NativeSelectOption>
-        <NativeSelectOption value='true'>开启</NativeSelectOption>
-        <NativeSelectOption value='false'>关闭</NativeSelectOption>
+        <NativeSelectOption value=''>{t('Default')}</NativeSelectOption>
+        <NativeSelectOption value='true'>{t('On')}</NativeSelectOption>
+        <NativeSelectOption value='false'>{t('Off')}</NativeSelectOption>
       </NativeSelect>
     )
   } else if (field.type === 'number' || field.type === 'integer') {
@@ -129,7 +133,7 @@ export function ParameterField({
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        placeholder='描述希望避免出现的内容'
+        placeholder={t('Describe what to avoid')}
         onChange={(event) => onChange(event.target.value)}
       />
     )
@@ -159,7 +163,7 @@ export function ParameterField({
             htmlFor={customId}
             className='text-muted-foreground text-xs font-normal'
           >
-            自定义{label}
+            {t('Custom value for {{name}}', { name: label })}
           </label>
           <Input
             id={customId}
@@ -167,7 +171,7 @@ export function ParameterField({
             value={isPreset ? '' : value}
             disabled={disabled}
             placeholder={
-              field.name === 'size' ? '如 1536x1024' : `输入自定义${label}`
+              field.name === 'size' ? t('e.g. 1536x1024') : undefined
             }
             onChange={(event) => onChange(event.target.value)}
           />

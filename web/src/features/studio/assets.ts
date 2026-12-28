@@ -1,3 +1,5 @@
+import i18next, { type TFunction } from 'i18next'
+
 import type { AssetItem } from './params'
 
 export const DEFAULT_MAX_IMAGE_MB = 15
@@ -5,7 +7,12 @@ export const DEFAULT_MAX_VIDEO_MB = 25
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
 export const VIDEO_ACCEPT = 'video/mp4,video/webm,video/quicktime'
 
-const IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+const IMAGE_MIMES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+])
 const VIDEO_MIMES = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
 
 let assetSeq = 0
@@ -39,28 +46,41 @@ export function safeRevokeObjectUrl(url: string): void {
 
 export function validateImageFile(
   file: File,
-  maxMb: number
+  maxMb: number,
+  t: TFunction
 ): string | undefined {
   const mime = (file.type || '').toLowerCase()
   if (!IMAGE_MIMES.has(mime)) {
-    return `不支持的图片格式（${file.name}），仅支持 PNG、JPEG、WebP、GIF`
+    return t(
+      'Unsupported image format: {{name}}. Use PNG, JPEG, WebP or GIF.',
+      { name: file.name }
+    )
   }
   if (file.size > maxMb * 1024 * 1024) {
-    return `图片大小超出限制（单张最大 ${maxMb}MB）：${file.name}`
+    return t('Image is larger than {{size}} MB: {{name}}.', {
+      size: maxMb,
+      name: file.name,
+    })
   }
   return undefined
 }
 
 export function validateVideoFile(
   file: File,
-  maxMb: number
+  maxMb: number,
+  t: TFunction
 ): string | undefined {
   const mime = (file.type || '').toLowerCase()
   if (!VIDEO_MIMES.has(mime)) {
-    return `不支持的视频格式（${file.name}），仅支持 MP4、WebM、MOV`
+    return t('Unsupported video format: {{name}}. Use MP4, WebM or MOV.', {
+      name: file.name,
+    })
   }
   if (file.size > maxMb * 1024 * 1024) {
-    return `视频过大，请改用视频链接（上限 ${maxMb}MB）：${file.name}`
+    return t(
+      'Video is larger than {{size}} MB: {{name}}. Use a video link instead.',
+      { size: maxMb, name: file.name }
+    )
   }
   return undefined
 }
@@ -87,7 +107,7 @@ export function nameFromUrl(url: string): string {
     const segment = pathname.split('/').filter(Boolean).at(-1)
     return segment ? decodeURIComponent(segment) : url
   } catch {
-    return '远程素材'
+    return url
   }
 }
 
@@ -112,8 +132,11 @@ export function assetFromFile(file: File, objectUrl: string): AssetItem {
   }
 }
 
-export function formatFileSize(bytes: number | undefined): string {
-  if (bytes === undefined) return '远程链接'
+export function formatFileSize(
+  bytes: number | undefined,
+  t: TFunction
+): string {
+  if (bytes === undefined) return t('Remote link')
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
@@ -124,14 +147,18 @@ export async function fileToDataUrl(file: File): Promise<string> {
   if (typeof FileReader === 'function') {
     return new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
-      reader.onerror = () =>
-        reject(new Error(`文件读取失败，请重新上传后重试：${file.name}`))
-      reader.onabort = () =>
-        reject(new Error(`文件读取已取消：${file.name}`))
+      const readError = () =>
+        new Error(
+          i18next.t('Could not read the file. Upload it again: {{name}}', {
+            name: file.name,
+          })
+        )
+      reader.onerror = () => reject(readError())
+      reader.onabort = () => reject(readError())
       reader.onload = () => {
         const result = reader.result
         if (typeof result !== 'string') {
-          reject(new Error(`文件读取失败，请重新上传后重试：${file.name}`))
+          reject(readError())
           return
         }
         const comma = result.indexOf(',')
@@ -146,9 +173,7 @@ export async function fileToDataUrl(file: File): Promise<string> {
   let binary = ''
   const chunkSize = 0x8000
   for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(
-      ...bytes.subarray(offset, offset + chunkSize)
-    )
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize))
   }
   return `data:${mime};base64,${btoa(binary)}`
 }
@@ -156,7 +181,11 @@ export async function fileToDataUrl(file: File): Promise<string> {
 export async function assetToPayload(item: AssetItem): Promise<string> {
   if (item.kind === 'url') return item.url
   if (!item.file) {
-    throw new Error(`素材读取失败，请重新添加：${item.name}`)
+    throw new Error(
+      i18next.t('Could not read the file. Upload it again: {{name}}', {
+        name: item.name,
+      })
+    )
   }
   return fileToDataUrl(item.file)
 }

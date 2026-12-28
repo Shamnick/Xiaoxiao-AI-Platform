@@ -82,18 +82,16 @@ describe('首页宠物交互', () => {
     expect(frame).toBeUndefined()
   })
 
-  it('路径变化后显示新页面台词，选择机器人后显示它自己的台词', () => {
-    const { rerender } = render(<HomePets pathname='/keys' />)
+  it('选择机器人后气泡换成它自己的台词', () => {
+    render(<HomePets />)
     const crab = screen.getByRole('button', { name: /🦀/ })
     act(() => vi.advanceTimersByTime(3000))
-    expect(crab).toHaveTextContent('Secret keys belong under a shell!')
-    rerender(<HomePets pathname='/wallet' />)
-    act(() => vi.advanceTimersByTime(3000))
-    expect(crab).toHaveTextContent('Count your pearls before the next dive!')
+    expect(crab).toHaveTextContent('Hello! I am 小小, your little AI companion 🦀')
     const robot = screen.getByRole('button', { name: /🤖/ })
     fireEvent.click(robot)
     act(() => vi.advanceTimersByTime(3000))
-    expect(robot).toHaveTextContent('Budget radar online. Check your balance.')
+    expect(robot).toHaveTextContent('Systems online! 小小 is ready to help ⚡')
+    expect(crab).not.toHaveTextContent('Hello!')
   })
 
   it('拖动保持抓取偏移，高速释放后继续飞行并在右边缘回弹', () => {

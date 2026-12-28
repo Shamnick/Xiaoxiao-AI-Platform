@@ -19,7 +19,19 @@ For commercial licensing, please contact support@quantumnous.com
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Home } from '@/features/home'
+import { HomePets } from '@/features/home/components/home-pets'
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: HomeRoute,
 })
+
+// The pets catch clicks wherever they roam, so they stay off every page where
+// people work.
+function HomeRoute() {
+  return (
+    <>
+      <Home />
+      <HomePets />
+    </>
+  )
+}

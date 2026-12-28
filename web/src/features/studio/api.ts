@@ -4,8 +4,8 @@ import { z } from 'zod'
 import { api } from '@/lib/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
-import type { AssetItem } from './params'
 import { assetToPayload } from './assets'
+import type { AssetItem } from './params'
 
 export type Medium = 'image' | 'video'
 export type MediaParameterType =
@@ -224,7 +224,11 @@ export async function generationPayload(
       ...(assets.mask ? [assets.mask] : []),
     ].some((asset) => asset.kind === 'file')
   ) {
-    throw new Error('此模型仅接受可公开访问的素材链接，请改用 HTTPS 链接')
+    throw new Error(
+      i18next.t(
+        'This model only accepts publicly accessible media links. Use an HTTPS link instead.'
+      )
+    )
   }
 
   switch (model.provider) {
@@ -283,7 +287,10 @@ export async function generationPayload(
   }
 
   if (model.provider === 'sora' || model.provider === 'google') {
-    if (typeof payload.duration === 'number' || typeof payload.duration === 'string') {
+    if (
+      typeof payload.duration === 'number' ||
+      typeof payload.duration === 'string'
+    ) {
       payload.seconds = payload.duration
       delete payload.duration
     }
@@ -311,13 +318,15 @@ export function extractTaskError(error: unknown): string | undefined {
     nonEmptyText(record.detail)
   if (message) return message
   const codeText = nonEmptyText(record.code)
-  const codeValue = codeText ?? (typeof record.code === 'number' ? String(record.code) : undefined)
+  const codeValue =
+    codeText ??
+    (typeof record.code === 'number' ? String(record.code) : undefined)
   if (
     codeValue &&
     Number(codeValue) !== 0 &&
     codeValue.toLowerCase() !== 'success'
   ) {
-    return `错误码：${codeValue}`
+    return i18next.t('Error code: {{code}}', { code: codeValue })
   }
   return undefined
 }
@@ -366,7 +375,10 @@ export async function generateVideo(
     const status = task.status?.toLowerCase()
     const errorMessage = extractTaskError(task.error)
     if (errorMessage || (status && FAILURE_STATUSES.has(status))) {
-      throw new Error(errorMessage ?? '生成失败，请稍后重试', { cause: task })
+      throw new Error(
+        errorMessage ?? i18next.t('Generation failed. Try again later.'),
+        { cause: task }
+      )
     }
     const percent = String(task.progress ?? '')
       .trim()
@@ -381,7 +393,10 @@ export async function generateVideo(
       task.content?.video_url
     if ((status && SUCCESS_STATUSES.has(status)) || (!status && url)) {
       if (!url) {
-        throw new Error('任务完成但未返回可播放地址', { cause: task })
+        throw new Error(
+          i18next.t('The task finished without returning a playable video.'),
+          { cause: task }
+        )
       }
       onProgress?.(100)
       return [url]

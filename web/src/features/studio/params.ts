@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 import type { MediaModel, MediaParameter } from './api'
 
 export type AssetItem = {
@@ -31,28 +33,29 @@ export function createEmptyDraft(): ModelDraft {
   }
 }
 
-export const LOCAL_PARAMETER_LABELS: Record<string, string> = {
-  n: '图片数量',
-  size: '输出尺寸',
-  quality: '图像质量',
-  response_format: '返回格式',
-  seconds: '视频时长（秒）',
-  duration: '视频时长',
-  resolution: '视频分辨率',
-  aspect_ratio: '画面比例',
-  ratio: '画面比例',
-  negative_prompt: '反向提示词',
-  seed: '随机种子',
-  steps: '采样步数',
-  guidance_scale: '引导强度',
-  cfg_scale: '引导强度',
-  style: '风格',
-  watermark: '添加水印',
-  prompt_extend: '提示词增强',
-  enhance_prompt: '提示词增强',
-  camera_fixed: '固定镜头',
-  fps: '帧率',
-  motion_strength: '运动幅度',
+// Translation keys, also registered in src/i18n/static-keys.ts.
+const PARAMETER_LABEL_KEYS: Record<string, string> = {
+  n: 'Number of images',
+  size: 'Output size',
+  quality: 'Image quality',
+  response_format: 'Response format',
+  seconds: 'Video duration (seconds)',
+  duration: 'Video duration (seconds)',
+  resolution: 'Video resolution',
+  aspect_ratio: 'Aspect ratio',
+  ratio: 'Aspect ratio',
+  negative_prompt: 'Negative prompt',
+  seed: 'Random seed',
+  steps: 'Sampling steps',
+  guidance_scale: 'Guidance scale',
+  cfg_scale: 'Guidance scale',
+  style: 'Style',
+  watermark: 'Add watermark',
+  prompt_extend: 'Prompt enhancement',
+  enhance_prompt: 'Prompt enhancement',
+  camera_fixed: 'Fixed camera',
+  fps: 'Frame rate',
+  motion_strength: 'Motion strength',
 }
 
 export const CUSTOM_SELECT_VALUE = '__custom__'
@@ -75,54 +78,67 @@ const RESERVED_CUSTOM_KEYS = new Set([
   'mask',
 ])
 
-export function parameterLabel(field: MediaParameter): string {
+export function parameterLabel(field: MediaParameter, t: TFunction): string {
   const custom = field.label?.trim()
   if (custom) return custom
-  return LOCAL_PARAMETER_LABELS[field.name] ?? field.name
+  const key = PARAMETER_LABEL_KEYS[field.name]
+  return key ? t(key) : field.name
 }
 
 export function optionDisplayText(field: MediaParameter, value: string) {
   const label = field.labels?.[value]
-  return label && label !== value ? `${label}（${value}）` : value
+  return label && label !== value ? `${label} (${value})` : value
 }
 
 export function validateParameterValue(
   field: MediaParameter,
-  raw: string | undefined
+  raw: string | undefined,
+  t: TFunction
 ): string | undefined {
   if (raw === undefined || !raw.trim()) return undefined
-  const label = parameterLabel(field)
+  const label = parameterLabel(field, t)
   if (field.type === 'number' || field.type === 'integer') {
     const num = Number(raw)
-    if (!Number.isFinite(num)) return `${label}需为有效数字`
+    if (!Number.isFinite(num)) {
+      return t('{{name}} must be a valid number', { name: label })
+    }
     if (field.type === 'integer' && !Number.isInteger(num)) {
-      return `${label}需为整数`
+      return t('{{name}} must be a whole number', { name: label })
     }
     const min = field.minimum
     const max = field.maximum
     if (min !== undefined && max !== undefined && (num < min || num > max)) {
-      return `${label}需在 ${min}–${max} 之间`
+      return t('{{name}} must be between {{min}} and {{max}}', {
+        name: label,
+        min,
+        max,
+      })
     }
-    if (min !== undefined && num < min) return `${label}不能小于 ${min}`
-    if (max !== undefined && num > max) return `${label}不能大于 ${max}`
+    if (min !== undefined && num < min) {
+      return t('{{name}} must be at least {{min}}', { name: label, min })
+    }
+    if (max !== undefined && num > max) {
+      return t('{{name}} must be at most {{max}}', { name: label, max })
+    }
     return undefined
   }
   if (field.type === 'enum') {
     const values = field.values ?? []
     if (values.length > 0 && !values.includes(raw) && !field.allow_custom) {
-      return `请选择有效的${label}`
+      return t('Choose a valid value for {{name}}', { name: label })
     }
     return undefined
   }
   if (field.type === 'boolean' && raw !== 'true' && raw !== 'false') {
-    return `${label}取值无效`
+    return t('Choose a valid value for {{name}}', { name: label })
   }
   return undefined
 }
 
 export function buildParameterPayload(
   model: MediaModel,
-  params: Record<string, string>
+  params: Record<string, string>,
+  t: TFunction
 ): {
   values: Record<string, string | number | boolean>
   errors: Record<string, string>
@@ -131,7 +147,7 @@ export function buildParameterPayload(
   const errors: Record<string, string> = {}
   for (const field of model.parameters ?? []) {
     const raw = params[field.name]
-    const error = validateParameterValue(field, raw)
+    const error = validateParameterValue(field, raw, t)
     if (error) {
       errors[field.name] = error
       continue
@@ -148,7 +164,10 @@ export function buildParameterPayload(
   return { values, errors }
 }
 
-export function validateCustomParamsJson(raw: string): {
+export function validateCustomParamsJson(
+  raw: string,
+  t: TFunction
+): {
   value?: Record<string, unknown>
   error?: string
 } {
@@ -159,17 +178,23 @@ export function validateCustomParamsJson(raw: string): {
     parsed = JSON.parse(text)
   } catch {
     return {
-      error: '自定义参数 JSON 格式不正确，请检查括号、引号和逗号后重试',
+      error: t(
+        'Custom parameters are not valid JSON. Check the brackets, quotes and commas.'
+      ),
     }
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { error: '自定义参数必须是 JSON 对象（键值对），不能是数组或基本值' }
+    return {
+      error: t('Custom parameters must be a JSON object of key-value pairs.'),
+    }
   }
   const keys = Object.keys(parsed)
   const reserved = keys.filter((key) => RESERVED_CUSTOM_KEYS.has(key))
   if (reserved.length) {
     return {
-      error: `自定义参数不能包含保留字段：${reserved.join('、')}`,
+      error: t('Custom parameters cannot contain reserved fields: {{fields}}', {
+        fields: reserved.join(', '),
+      }),
     }
   }
   return { value: parsed as Record<string, unknown> }

@@ -33,26 +33,31 @@ import {
   SingleImageSlot,
 } from './reference-upload'
 
-const examples = {
+// Translation keys, also registered in src/i18n/static-keys.ts.
+const EXAMPLES = {
   image: [
-    [
-      '山间晨雾',
-      '一幅横构图的水墨山景，薄雾从松林升起，远山留白，近处一叶木舟停在石岸边。',
-    ],
-    [
-      '窗边静物',
-      '午后侧光穿过亚麻窗帘，照亮木桌上的青瓷茶杯，低饱和色调，保留釉面的细微反光。',
-    ],
+    {
+      nameKey: 'Misty mountains',
+      promptKey:
+        'A wide ink-wash mountain landscape: thin mist rises from the pine forest, distant peaks fade into blank space, and a small wooden boat rests by a stone bank nearby.',
+    },
+    {
+      nameKey: 'Still life by the window',
+      promptKey:
+        'Afternoon side light passes through linen curtains onto a celadon teacup on a wooden table, in muted colors, keeping the subtle reflections of the glaze.',
+    },
   ],
   video: [
-    [
-      '雨夜街景',
-      '镜头从雨滴落入水洼的特写缓缓抬升，跟随撑伞的人穿过街口，霓虹倒影随脚步晃动。',
-    ],
-    [
-      '海岸长镜头',
-      '清晨的海岸，镜头贴近浪花沿沙滩平移，再慢慢拉远，露出礁石与天边的灯塔。',
-    ],
+    {
+      nameKey: 'Rainy night street',
+      promptKey:
+        'The camera rises slowly from a close-up of raindrops falling into a puddle, then follows a person with an umbrella across the street as neon reflections ripple with each step.',
+    },
+    {
+      nameKey: 'Long shot of the coast',
+      promptKey:
+        'A coast at dawn: the camera glides low over the waves along the beach, then slowly pulls back to reveal the rocks and a lighthouse on the horizon.',
+    },
   ],
 }
 
@@ -86,19 +91,23 @@ export function Studio() {
       <div className='mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-8 sm:py-12'>
         <header className='grid gap-3 border-b pb-6'>
           <h1 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
-            影像工坊
+            {t('Creation Studio')}
           </h1>
           <p className='text-muted-foreground'>
             {userId == null
-              ? '先写下构想，登录后即可选择模型继续生成。草稿保存在当前标签页。'
-              : '选择创作类型，描述画面，再使用账户可用的模型生成作品。'}
+              ? t(
+                  'Write down your idea, then sign in to choose a model and generate. The draft stays in this browser tab.'
+                )
+              : t(
+                  'Choose image or video, describe the scene, and generate with the models available to your account.'
+                )}
           </p>
         </header>
         <Tabs
           defaultValue={readDraft('mode') === 'video' ? 'video' : 'image'}
           onValueChange={(value) => saveDraft('mode', String(value))}
         >
-          <TabsList aria-label='创作类型' className='w-full sm:w-64'>
+          <TabsList aria-label={t('Creation type')} className='w-full sm:w-64'>
             <TabsTrigger value='image'>{t('Image')}</TabsTrigger>
             <TabsTrigger value='video'>{t('Video')}</TabsTrigger>
           </TabsList>
@@ -161,9 +170,9 @@ export function GenerationPanel({
     []
   )
   const parameterResult = model
-    ? buildParameterPayload(model, draft.params)
+    ? buildParameterPayload(model, draft.params, t)
     : { values: {}, errors: {} }
-  const customResult = validateCustomParamsJson(draft.customJson)
+  const customResult = validateCustomParamsJson(draft.customJson, t)
   const reference = model?.reference
   const maxImages = reference?.max_images ?? 0
   const maxImageMb = reference?.max_image_mb ?? 15
@@ -172,9 +181,11 @@ export function GenerationPanel({
     retry: false,
     meta: { errorToast: false },
     mutationFn: (signal: AbortSignal) => {
-      if (!model) return Promise.reject(new Error('No media model is selected'))
+      if (!model) {
+        return Promise.reject(new Error(t('Select a model first')))
+      }
       const input: MediaInput = {
-        model: model?.name ?? '',
+        model: model.name,
         prompt: prompt.trim(),
         ...parameterResult.values,
         ...customResult.value,
@@ -212,7 +223,7 @@ export function GenerationPanel({
           generation.mutate(active.current.signal)
         }}
       >
-        <h2 className='mb-2 text-xl font-semibold'>创作设置</h2>
+        <h2 className='mb-2 text-xl font-semibold'>{t('Creation settings')}</h2>
         <label htmlFor={`${kind}-model`}>{t('Model')}</label>
         <NativeSelect
           id={`${kind}-model`}
@@ -270,12 +281,14 @@ export function GenerationPanel({
           <SingleImageSlot
             idPrefix={kind}
             fieldKey='input-reference'
-            title='参考图'
-            hint='为支持图生视频的模型提供一张参考图。'
-            uploadLabel='上传参考图'
-            urlTriggerLabel='或输入图片链接'
-            urlInputLabel='参考图片链接'
-            removeLabel='移除参考图'
+            title={t('Reference image')}
+            hint={t(
+              'Gives the model one image to start from, if it supports image input.'
+            )}
+            uploadLabel={t('Upload reference image')}
+            urlTriggerLabel={t('Or enter an image link')}
+            urlInputLabel={t('Image link')}
+            removeLabel={t('Remove reference image')}
             maxImageMb={maxImageMb}
             item={draft.refImages[0] ?? null}
             disabled={generation.isPending}
@@ -292,12 +305,12 @@ export function GenerationPanel({
           <SingleImageSlot
             idPrefix={kind}
             fieldKey='last-frame'
-            title='结束帧'
-            hint='指定视频结束时的画面。'
-            uploadLabel='上传结束帧'
-            urlTriggerLabel='或输入结束帧链接'
-            urlInputLabel='结束帧链接'
-            removeLabel='移除结束帧'
+            title={t('End frame')}
+            hint={t('Sets the picture the video ends on.')}
+            uploadLabel={t('Upload end frame')}
+            urlTriggerLabel={t('Or enter an image link')}
+            urlInputLabel={t('Image link')}
+            removeLabel={t('Remove end frame')}
             maxImageMb={maxImageMb}
             item={draft.lastFrame}
             disabled={generation.isPending}
@@ -311,12 +324,12 @@ export function GenerationPanel({
           <SingleImageSlot
             idPrefix={kind}
             fieldKey='mask'
-            title='蒙版'
-            hint='仅编辑模型支持蒙版输入。'
-            uploadLabel='上传蒙版'
-            urlTriggerLabel='或输入蒙版链接'
-            urlInputLabel='蒙版链接'
-            removeLabel='移除蒙版'
+            title={t('Mask')}
+            hint={t('Only editing models accept a mask.')}
+            uploadLabel={t('Upload mask')}
+            urlTriggerLabel={t('Or enter an image link')}
+            urlInputLabel={t('Image link')}
+            removeLabel={t('Remove mask')}
             maxImageMb={maxImageMb}
             item={draft.mask}
             disabled={generation.isPending}
@@ -344,22 +357,38 @@ export function GenerationPanel({
         ) : null}
         {model?.allow_custom_params && (
           <details className='rounded-xl border p-3'>
-            <summary className='cursor-pointer text-sm font-medium'>高级参数</summary>
-            <p className='mt-2 text-xs text-muted-foreground'>参数将按当前模型协议转发，具体支持项由上游模型校验。</p>
-            <label className='mt-3 grid gap-1.5 text-sm' htmlFor={`${kind}-custom-params`}>
-              自定义参数（JSON）
+            <summary className='cursor-pointer text-sm font-medium'>
+              {t('Advanced parameters')}
+            </summary>
+            <p className='text-muted-foreground mt-2 text-xs'>
+              {t(
+                'Parameters are forwarded as entered. The upstream model decides which ones it accepts.'
+              )}
+            </p>
+            <label
+              className='mt-3 grid gap-1.5 text-sm'
+              htmlFor={`${kind}-custom-params`}
+            >
+              {t('Custom parameters (JSON)')}
               <Textarea
                 id={`${kind}-custom-params`}
                 rows={4}
                 value={draft.customJson}
                 disabled={generation.isPending}
-                placeholder='{"negative_prompt":"模糊"}'
+                placeholder='{"negative_prompt":"blurry"}'
                 onChange={(event) =>
-                  setDraft((current) => ({ ...current, customJson: event.target.value }))
+                  setDraft((current) => ({
+                    ...current,
+                    customJson: event.target.value,
+                  }))
                 }
               />
             </label>
-            {customResult.error && <p role='alert' className='text-destructive text-xs'>{customResult.error}</p>}
+            {customResult.error && (
+              <p role='alert' className='text-destructive text-xs'>
+                {customResult.error}
+              </p>
+            )}
           </details>
         )}
         <label className='mt-3' htmlFor={`${kind}-prompt`}>
@@ -378,17 +407,17 @@ export function GenerationPanel({
           onChange={(e) => updatePrompt(e.target.value)}
         />
         <div className='flex flex-wrap items-center gap-2 text-xs'>
-          <span className='text-muted-foreground'>填入示例</span>
-          {examples[kind].map(([name, text]) => (
+          <span className='text-muted-foreground'>{t('Try an example')}</span>
+          {EXAMPLES[kind].map((example) => (
             <Button
-              key={name}
+              key={example.nameKey}
               type='button'
               size='sm'
               variant='outline'
               disabled={generation.isPending}
-              onClick={() => updatePrompt(text)}
+              onClick={() => updatePrompt(t(example.promptKey))}
             >
-              {name}
+              {t(example.nameKey)}
             </Button>
           ))}
         </div>
@@ -398,7 +427,7 @@ export function GenerationPanel({
             to='/sign-in'
             search={{ redirect: '/studio' }}
           >
-            登录后生成
+            {t('Sign in to generate')}
           </Link>
         ) : (
           <Button className='mt-3' type='submit' disabled={!ready}>
@@ -419,10 +448,10 @@ export function GenerationPanel({
         {generation.isIdle && (
           <div className='bg-background/60 grid min-h-56 place-content-center gap-2 rounded-xl border border-dashed p-6 text-center sm:min-h-72'>
             <p className='font-medium'>
-              尚无{kind === 'image' ? '图像' : '视频'}作品
+              {kind === 'image' ? t('No images yet') : t('No videos yet')}
             </p>
             <p className='text-muted-foreground'>
-              生成完成后，可在这里预览并下载。
+              {t('Finished work appears here for preview and download.')}
             </p>
           </div>
         )}

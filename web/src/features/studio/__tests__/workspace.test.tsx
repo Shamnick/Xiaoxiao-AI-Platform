@@ -46,7 +46,7 @@ function renderStudio() {
 
 it('allows guest drafts and links back to the studio without requesting media', async () => {
   renderStudio()
-  const link = await screen.findByRole('link', { name: '登录后生成' })
+  const link = await screen.findByRole('link', { name: 'Sign in to generate' })
   expect(screen.getByRole('main')).toContainElement(link)
   const target = new URL(link.getAttribute('href') ?? '', 'https://example.com')
   expect(target.pathname).toBe('/sign-in')
@@ -60,14 +60,20 @@ it('allows guest drafts and links back to the studio without requesting media', 
 
 it('restores the active medium and both edited examples after sign-in', async () => {
   renderStudio()
-  fireEvent.click(await screen.findByRole('button', { name: '山间晨雾' }))
-  expect(screen.getByDisplayValue(/松林/)).toBe(screen.getByRole('textbox'))
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Misty mountains' })
+  )
+  expect(screen.getByDisplayValue(/pine forest/)).toBe(
+    screen.getByRole('textbox')
+  )
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: '湖上晨雾' },
   })
   fireEvent.click(screen.getByRole('tab', { name: 'Video' }))
-  fireEvent.click(screen.getByRole('button', { name: '雨夜街景' }))
-  expect(screen.getByDisplayValue(/雨滴/)).toBe(screen.getByRole('textbox'))
+  fireEvent.click(screen.getByRole('button', { name: 'Rainy night street' }))
+  expect(screen.getByDisplayValue(/raindrops/)).toBe(
+    screen.getByRole('textbox')
+  )
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: '雨后街角' },
   })
@@ -137,10 +143,10 @@ it('loads the session catalog and sends the chosen image model', async () => {
   )
   fireEvent.click(screen.getByRole('tab', { name: 'Video' }))
   await screen.findByRole('option', { name: 'sora-2' })
-  fireEvent.change(screen.getByLabelText('视频时长（秒）'), {
+  fireEvent.change(screen.getByLabelText('Video duration (seconds)'), {
     target: { value: '8' },
   })
-  fireEvent.change(screen.getByLabelText('输出尺寸'), {
+  fireEvent.change(screen.getByLabelText('Output size'), {
     target: { value: '1280x720' },
   })
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'waves' } })
@@ -179,5 +185,50 @@ it('shows advanced parameters for routed models without reference uploads', asyn
   fireEvent.change(screen.getByRole('combobox'), {
     target: { value: 'relay-video' },
   })
-  expect(screen.getByLabelText('自定义参数（JSON）')).toBeInTheDocument()
+  expect(screen.getByLabelText('Custom parameters (JSON)')).toBeInTheDocument()
+})
+
+it('shows no untranslated Chinese in the English interface', async () => {
+  useAuthStore.getState().auth.setUser({ id: 1, username: 'artist', role: 1 })
+  vi.mocked(api.get).mockResolvedValue({
+    data: {
+      data: {
+        image: [],
+        video: [
+          {
+            name: 'motion',
+            allow_custom_params: true,
+            parameters: [
+              { name: 'seconds', type: 'integer', minimum: 1, maximum: 16 },
+              { name: 'watermark', type: 'boolean', default: true },
+              { name: 'negative_prompt', type: 'text' },
+              {
+                name: 'size',
+                type: 'enum',
+                values: ['1:1'],
+                allow_custom: true,
+              },
+            ],
+            reference: {
+              max_images: 4,
+              max_videos: 1,
+              last_frame: true,
+              mask: true,
+            },
+          },
+        ],
+      },
+    },
+  })
+  renderStudio()
+  fireEvent.click(await screen.findByRole('tab', { name: 'Video' }))
+  await screen.findByRole('option', { name: 'motion' })
+  const seconds = screen.getByLabelText('Video duration (seconds)')
+  fireEvent.change(seconds, { target: { value: '17' } })
+  fireEvent.change(screen.getByLabelText('Custom parameters (JSON)'), {
+    target: { value: '{' },
+  })
+
+  expect(seconds).toHaveAttribute('aria-invalid', 'true')
+  expect(document.body.innerHTML).not.toMatch(/\p{Script=Han}/u)
 })

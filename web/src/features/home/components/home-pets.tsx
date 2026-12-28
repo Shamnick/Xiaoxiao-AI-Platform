@@ -16,14 +16,19 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefCallback,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useMediaQuery } from '@/hooks'
 import '@/styles/home-pets.css'
 
 import { petPerches, usePetMotion, type PetKind, type PetPosition } from '../hooks/use-pet-motion'
-import { getPetPageMessages } from './pet-page-messages'
 
 type PointerSample = PetPosition & { time: number }
 
@@ -134,18 +139,36 @@ function PetArt(props: { kind: PetKind; happy: boolean; sleeping: boolean }) {
   )
 }
 
-function Pet(props: {
+// Types the message out letter by letter. Give it a key so that a new message
+// starts from the beginning.
+function TypedMessage(props: { message: string; reducedMotion: boolean }) {
+  const { message, reducedMotion } = props
+  const [length, setLength] = useState(0)
+  useEffect(() => {
+    if (reducedMotion) return
+    let typed = 0
+    const typing = window.setInterval(() => {
+      typed += 1
+      setLength(typed)
+      if (typed >= message.length) window.clearInterval(typing)
+    }, 38)
+    return () => window.clearInterval(typing)
+  }, [message, reducedMotion])
+  return reducedMotion ? message : message.slice(0, length)
+}
+
+function Pet({ ref, ...props }: {
   kind: PetKind
   position: PetPosition
   active: boolean
   reducedMotion: boolean
   sleeping: boolean
   onActivate: () => void
-  elementRef: (element: HTMLButtonElement | null) => void
+  ref: RefCallback<HTMLButtonElement>
   onGrab: () => PetPosition
   onDrag: (position: PetPosition) => void
   onRelease: (velocity: PetPosition) => void
-  bubbleMessage: string
+  message: string
 }) {
   const { t } = useTranslation()
   const start = useRef<(PointerSample & { id: number }) | null>(null)
@@ -220,7 +243,7 @@ function Pet(props: {
     <button
       id={`xx-pet-${props.kind}`}
       type='button'
-      ref={props.elementRef}
+      ref={ref}
       className={`xx-pet xx-pet-${props.kind} ${props.active ? 'is-active' : ''}`}
       style={{ left: props.position.x, top: props.position.y }}
       aria-label={t('Say hello to {{name}}', { name: `${petName} ${props.kind === 'crab' ? '🦀' : '🤖'}` })}
@@ -236,7 +259,9 @@ function Pet(props: {
       onLostPointerCapture={handlePointerUp}
     >
       <span className='xx-pet-bubble' aria-live='polite'>
-        {props.active && props.bubbleMessage}
+        {props.active && (
+          <TypedMessage key={props.message} message={props.message} reducedMotion={props.reducedMotion} />
+        )}
       </span>
       {props.sleeping && <span className='xx-pet-zzz' aria-hidden='true'>Z z z</span>}
       <PetArt kind={props.kind} happy={happy} sleeping={props.sleeping} />
@@ -244,20 +269,19 @@ function Pet(props: {
   )
 }
 
-export function HomePets(props: { pathname?: string }) {
+export function HomePets() {
   const { t } = useTranslation()
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [active, setActive] = useState<PetKind>('crab')
   const [sleeping, setSleeping] = useState(false)
   const [bubbleIndex, setBubbleIndex] = useState(0)
-  const [bubbleText, setBubbleText] = useState('')
-  const motion = usePetMotion({ reducedMotion, sleeping })
-  const pageMessages = getPetPageMessages(props.pathname ?? '/', active)
-  const messages = pageMessages.length ? pageMessages : defaultMessages[active]
+  const { canvasRef, elements, grab, drag, release } = usePetMotion({ reducedMotion, sleeping })
+  const messages = defaultMessages[active]
 
   useEffect(() => {
-    const sections = [...document.querySelectorAll<HTMLElement>('[data-home-pet-section]')]
     const updateSection = () => {
+      // The page content may render after the pets do.
+      const sections = [...document.querySelectorAll<HTMLElement>('[data-home-pet-section]')]
       const visible = sections.reduce((best, section, index) => {
         return section.getBoundingClientRect().top <= window.innerHeight * 0.48 ? index : best
       }, 0)
@@ -270,24 +294,10 @@ export function HomePets(props: { pathname?: string }) {
       window.removeEventListener('scroll', updateSection)
       window.removeEventListener('resize', updateSection)
     }
-  }, [props.pathname])
+  }, [])
 
   const key = messages[Math.min(bubbleIndex, messages.length - 1)]
-  const translatedMessage = key ? t(key, { name: petName }) : ''
-  useEffect(() => {
-    if (reducedMotion) {
-      setBubbleText(translatedMessage)
-      return
-    }
-    let index = 0
-    setBubbleText('')
-    const typing = window.setInterval(() => {
-      index += 1
-      setBubbleText(translatedMessage.slice(0, index))
-      if (index >= translatedMessage.length) window.clearInterval(typing)
-    }, 38)
-    return () => window.clearInterval(typing)
-  }, [reducedMotion, translatedMessage])
+  const message = key ? t(key, { name: petName }) : ''
 
   useEffect(() => {
     if (reducedMotion) return
@@ -312,7 +322,7 @@ export function HomePets(props: { pathname?: string }) {
 
   return (
     <div className='xx-home-pets' role='group' aria-label={t('AI companions')}>
-      <canvas ref={motion.canvasRef} className='xx-pet-stars' aria-hidden='true' />
+      <canvas ref={canvasRef} className='xx-pet-stars' aria-hidden='true' />
       {(['crab', 'robot'] as const).map((kind) => (
         <Pet
           key={kind}
@@ -321,11 +331,11 @@ export function HomePets(props: { pathname?: string }) {
           active={active === kind}
           reducedMotion={reducedMotion}
           sleeping={sleeping && !reducedMotion}
-          bubbleMessage={bubbleText}
-          elementRef={(element) => { motion.elements.current[kind] = element }}
-          onGrab={() => motion.grab(kind)}
-          onDrag={(position) => motion.drag(kind, position)}
-          onRelease={(velocity) => motion.release(kind, velocity)}
+          message={message}
+          ref={(element) => { elements.current[kind] = element }}
+          onGrab={() => grab(kind)}
+          onDrag={(position) => drag(kind, position)}
+          onRelease={(velocity) => release(kind, velocity)}
           onActivate={() => { setActive(kind); setSleeping(false) }}
         />
       ))}

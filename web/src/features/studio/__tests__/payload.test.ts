@@ -1,3 +1,4 @@
+import { t } from 'i18next'
 import { expect, it } from 'vitest'
 
 import { generationPayload, type MediaModel } from '../api'
@@ -87,8 +88,16 @@ it('maps xAI reference images and videos to its documented request fields', asyn
 
 it('rejects custom parameters that could replace media routing fields', async () => {
   const { validateCustomParamsJson } = await import('../params')
-  for (const field of ['model', 'vendorBody', 'callback_url', 'group', 'images']) {
-    expect(validateCustomParamsJson(JSON.stringify({ [field]: 'override' })).error).toContain(field)
+  for (const field of [
+    'model',
+    'vendorBody',
+    'callback_url',
+    'group',
+    'images',
+  ]) {
+    expect(
+      validateCustomParamsJson(JSON.stringify({ [field]: 'override' }), t).error
+    ).toContain(field)
   }
 })
 
@@ -115,5 +124,5 @@ it('rejects local files for URL-only providers before submission', async () => {
         images: [{ ...image, kind: 'file', file, url: 'blob:preview' }],
       }
     )
-  ).rejects.toThrow('仅接受可公开访问的素材链接')
+  ).rejects.toThrow('only accepts publicly accessible media links')
 })

@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -40,7 +41,7 @@ function dropHandlers(onFiles: (files: File[]) => void, disabled?: boolean) {
     onDrop: (event: DragEvent<HTMLDivElement>) => {
       event.preventDefault()
       if (disabled) return
-      const files = Array.from(event.dataTransfer?.files ?? [])
+      const files = [...(event.dataTransfer?.files ?? [])]
       if (files.length) onFiles(files)
     },
   }
@@ -55,6 +56,7 @@ function ImagePreviewMeta({
   onRemove: () => void
   removeLabel: string
 }) {
+  const { t } = useTranslation()
   return (
     <div className='grid min-w-0 gap-1'>
       <div className='bg-muted/50 relative aspect-square w-full overflow-hidden rounded-lg border'>
@@ -66,7 +68,7 @@ function ImagePreviewMeta({
           />
         ) : (
           <div className='text-muted-foreground grid size-full place-items-center p-2 text-center text-xs'>
-            图片预览
+            {t('Image preview')}
           </div>
         )}
       </div>
@@ -75,7 +77,7 @@ function ImagePreviewMeta({
       </p>
       <div className='flex items-center justify-between gap-1'>
         <span className='text-muted-foreground text-[11px]'>
-          {formatFileSize(item.size)}
+          {formatFileSize(item.size, t)}
         </span>
         <Button
           type='button'
@@ -84,7 +86,7 @@ function ImagePreviewMeta({
           aria-label={removeLabel}
           onClick={onRemove}
         >
-          移除
+          {t('Remove')}
         </Button>
       </div>
     </div>
@@ -106,6 +108,7 @@ export function ReferenceImagesField({
   items: AssetItem[]
   onChange: (items: AssetItem[]) => void
 } & CommonSlotProps) {
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [urlOpen, setUrlOpen] = useState(false)
   const [urlText, setUrlText] = useState('')
@@ -114,17 +117,20 @@ export function ReferenceImagesField({
   const inputId = `${idPrefix}-reference-images`
   const urlInputId = `${idPrefix}-reference-image-url`
 
-  function addFiles(fileList: File[] | FileList) {
-    const files = Array.from(fileList)
+  function addFiles(files: File[]) {
     const errors: string[] = []
     const accepted: AssetItem[] = []
     let count = items.length
     for (const file of files) {
       if (count >= maxImages) {
-        errors.push(`参考图最多添加 ${maxImages} 张，超出的图片未添加`)
+        errors.push(
+          t('You can add up to {{count}} reference images.', {
+            count: maxImages,
+          })
+        )
         break
       }
-      const invalid = validateImageFile(file, maxImageMb)
+      const invalid = validateImageFile(file, maxImageMb, t)
       if (invalid) {
         errors.push(invalid)
         continue
@@ -135,13 +141,13 @@ export function ReferenceImagesField({
       count += 1
     }
     if (accepted.length) onChange([...items, ...accepted])
-    setError(errors.join('；'))
+    setError(errors.join(' '))
   }
 
   function addUrls() {
     const candidates = splitUrlInput(urlText)
     if (!candidates.length) {
-      setError('请输入图片链接（支持 http/https）')
+      setError(t('Enter a valid http/https link.'))
       return
     }
     const errors: string[] = []
@@ -149,29 +155,37 @@ export function ReferenceImagesField({
     let count = items.length
     for (const url of candidates) {
       if (count >= maxImages) {
-        errors.push(`参考图最多添加 ${maxImages} 张`)
+        errors.push(
+          t('You can add up to {{count}} reference images.', {
+            count: maxImages,
+          })
+        )
         break
       }
       if (!isHttpUrl(url)) {
-        errors.push(`图片链接格式无效（需 http/https）：${url}`)
+        errors.push(t('Not a valid http/https link: {{url}}.', { url }))
         continue
       }
       accepted.push(assetFromUrl(url))
       count += 1
     }
     if (accepted.length) onChange([...items, ...accepted])
-    setError(errors.join('；'))
+    setError(errors.join(' '))
     if (!errors.length) setUrlText('')
   }
 
   return (
-    <section aria-label='参考图设置' className='grid min-w-0 gap-2'>
+    <section aria-label={t('Reference images')} className='grid min-w-0 gap-2'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <label htmlFor={inputId} className='text-sm font-medium'>
-          参考图
+          {t('Reference images')}
         </label>
         <span className='text-muted-foreground text-xs'>
-          已选 {items.length}/{maxImages} 张 · 单张最大 {maxImageMb}MB
+          {t('{{selected}}/{{limit}} selected · up to {{size}} MB each', {
+            selected: items.length,
+            limit: maxImages,
+            size: maxImageMb,
+          })}
         </span>
       </div>
       <div
@@ -192,12 +206,12 @@ export function ReferenceImagesField({
           disabled={disabled}
           onChange={(event) => {
             const files = event.target.files
-            if (files) addFiles(Array.from(files))
+            if (files) addFiles([...files])
             event.target.value = ''
           }}
         />
         <p className='text-muted-foreground text-xs'>
-          支持点击选择或拖拽图片到此处（PNG / JPEG / WebP / GIF）
+          {t('Click to choose or drag images here (PNG / JPEG / WebP / GIF)')}
         </p>
         <div>
           <Button
@@ -207,7 +221,7 @@ export function ReferenceImagesField({
             disabled={disabled || items.length >= maxImages}
             onClick={() => fileInputRef.current?.click()}
           >
-            上传参考图
+            {t('Upload reference images')}
           </Button>
         </div>
       </div>
@@ -216,12 +230,12 @@ export function ReferenceImagesField({
           type='button'
           className='text-primary focus-visible:ring-ring w-fit rounded text-xs underline-offset-4 outline-none hover:underline focus-visible:ring-2'
         >
-          或输入图片链接
+          {t('Or enter an image link')}
         </CollapsibleTrigger>
         <CollapsibleContent className='pt-2'>
           <div className='grid gap-1.5'>
             <label htmlFor={urlInputId} className='sr-only'>
-              图片链接
+              {t('Image link')}
             </label>
             <div className='flex flex-wrap gap-2 sm:flex-nowrap'>
               <Input
@@ -246,11 +260,11 @@ export function ReferenceImagesField({
                 disabled={disabled}
                 onClick={addUrls}
               >
-                添加
+                {t('Add')}
               </Button>
             </div>
             <p className='text-muted-foreground text-[11px]'>
-              支持粘贴 http/https 图片地址，可一次粘贴多个链接
+              {t('Paste one or more http/https image links.')}
             </p>
           </div>
         </CollapsibleContent>
@@ -262,7 +276,10 @@ export function ReferenceImagesField({
             <li key={item.id} className='min-w-0'>
               <ImagePreviewMeta
                 item={item}
-                removeLabel={`移除参考图 ${index + 1}：${item.name}`}
+                removeLabel={t('Remove reference image {{index}}: {{name}}', {
+                  index: index + 1,
+                  name: item.name,
+                })}
                 onRemove={() => {
                   releaseItem(item)
                   onChange(items.filter((entry) => entry.id !== item.id))
@@ -304,6 +321,7 @@ export function SingleImageSlot({
   item: AssetItem | null
   onChange: (item: AssetItem | null) => void
 } & CommonSlotProps) {
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [urlOpen, setUrlOpen] = useState(false)
   const [urlText, setUrlText] = useState('')
@@ -320,7 +338,7 @@ export function SingleImageSlot({
   function acceptFiles(files: File[]) {
     const file = files[0]
     if (!file) return
-    const invalid = validateImageFile(file, maxImageMb)
+    const invalid = validateImageFile(file, maxImageMb, t)
     if (invalid) {
       setError(invalid)
       return
@@ -334,7 +352,7 @@ export function SingleImageSlot({
   function addUrl() {
     const url = urlText.trim()
     if (!isHttpUrl(url)) {
-      setError(`${urlInputLabel}格式无效，请输入 http/https 链接`)
+      setError(t('Enter a valid http/https link.'))
       return
     }
     setSingle(assetFromUrl(url))
@@ -344,7 +362,7 @@ export function SingleImageSlot({
 
   return (
     <section
-      aria-label={`${title}设置`}
+      aria-label={title}
       className='grid min-w-0 gap-2 rounded-xl border border-dashed p-3'
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -352,7 +370,7 @@ export function SingleImageSlot({
           {title}
         </label>
         <span className='text-muted-foreground text-xs'>
-          单图 · 最大 {maxImageMb}MB
+          {t('One image · up to {{size}} MB', { size: maxImageMb })}
         </span>
       </div>
       <p className='text-muted-foreground text-xs'>{hint}</p>
@@ -373,7 +391,7 @@ export function SingleImageSlot({
           disabled={disabled}
           onChange={(event) => {
             const files = event.target.files
-            if (files) acceptFiles(Array.from(files))
+            if (files) acceptFiles([...files])
             event.target.value = ''
           }}
         />
@@ -385,7 +403,7 @@ export function SingleImageSlot({
             disabled={disabled}
             onClick={() => fileInputRef.current?.click()}
           >
-            {item ? '替换文件' : uploadLabel}
+            {item ? t('Replace file') : uploadLabel}
           </Button>
         </div>
       </div>
@@ -424,7 +442,7 @@ export function SingleImageSlot({
                 disabled={disabled}
                 onClick={addUrl}
               >
-                添加链接
+                {t('Add link')}
               </Button>
             </div>
           </div>
@@ -464,6 +482,7 @@ export function ReferenceVideoSlot({
   onUrlTextChange: (value: string) => void
   onChange: (item: AssetItem | null) => void
 } & CommonSlotProps) {
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const inputId = `${idPrefix}-reference-video`
@@ -477,7 +496,7 @@ export function ReferenceVideoSlot({
   function acceptFiles(files: File[]) {
     const file = files[0]
     if (!file) return
-    const invalid = validateVideoFile(file, maxVideoMb)
+    const invalid = validateVideoFile(file, maxVideoMb, t)
     if (invalid) {
       setError(invalid)
       return
@@ -491,7 +510,7 @@ export function ReferenceVideoSlot({
   function addUrl() {
     const url = urlText.trim()
     if (!isHttpUrl(url)) {
-      setError('视频链接格式无效，请输入 http/https 视频地址')
+      setError(t('Enter a valid http/https link.'))
       return
     }
     setSingle(assetFromUrl(url))
@@ -501,15 +520,15 @@ export function ReferenceVideoSlot({
 
   return (
     <section
-      aria-label='参考视频设置'
+      aria-label={t('Reference video')}
       className='grid min-w-0 gap-2 rounded-xl border border-dashed p-3'
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <label htmlFor={inputId} className='text-sm font-medium'>
-          参考视频
+          {t('Reference video')}
         </label>
         <span className='text-muted-foreground text-xs'>
-          单视频 · 最大 {maxVideoMb}MB
+          {t('One video · up to {{size}} MB', { size: maxVideoMb })}
         </span>
       </div>
       <div
@@ -525,12 +544,12 @@ export function ReferenceVideoSlot({
           disabled={disabled}
           onChange={(event) => {
             const files = event.target.files
-            if (files) acceptFiles(Array.from(files))
+            if (files) acceptFiles([...files])
             event.target.value = ''
           }}
         />
         <p className='text-muted-foreground text-xs'>
-          支持 MP4 / WebM / MOV，也可直接粘贴视频链接
+          {t('MP4 / WebM / MOV, or paste a video link')}
         </p>
         <div>
           <Button
@@ -540,13 +559,13 @@ export function ReferenceVideoSlot({
             disabled={disabled}
             onClick={() => fileInputRef.current?.click()}
           >
-            {item ? '替换视频文件' : '上传参考视频'}
+            {item ? t('Replace file') : t('Upload reference video')}
           </Button>
         </div>
       </div>
       <div className='grid gap-1.5'>
         <label htmlFor={urlInputId} className='text-xs font-medium'>
-          视频链接
+          {t('Video link')}
         </label>
         <div className='flex flex-wrap gap-2 sm:flex-nowrap'>
           <Input
@@ -571,7 +590,7 @@ export function ReferenceVideoSlot({
             disabled={disabled}
             onClick={addUrl}
           >
-            添加视频链接
+            {t('Add link')}
           </Button>
         </div>
       </div>
@@ -583,24 +602,24 @@ export function ReferenceVideoSlot({
             controls
             playsInline
             muted
-            aria-label='参考视频预览'
+            aria-label={t('Reference video preview')}
             className='max-h-44 w-full rounded-lg bg-black/5'
           />
           <div className='flex flex-wrap items-center justify-between gap-2 text-xs'>
             <span className='min-w-0 truncate font-medium' title={item.name}>
-              {item.name}（{formatFileSize(item.size)}）
+              {item.name} ({formatFileSize(item.size, t)})
             </span>
             <Button
               type='button'
               variant='ghost'
               size='xs'
-              aria-label='移除参考视频'
+              aria-label={t('Remove reference video')}
               onClick={() => {
                 setSingle(null)
                 setError('')
               }}
             >
-              移除
+              {t('Remove')}
             </Button>
           </div>
         </div>
