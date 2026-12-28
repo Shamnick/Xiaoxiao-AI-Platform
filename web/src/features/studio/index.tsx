@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Main } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -83,7 +82,7 @@ export function Studio() {
     meta: { errorToast: false },
   })
   return (
-    <Main className='overflow-y-auto'>
+    <main className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
       <div className='mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-8 sm:py-12'>
         <header className='grid gap-3 border-b pb-6'>
           <h1 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
@@ -128,7 +127,7 @@ export function Studio() {
           })}
         </Tabs>
       </div>
-    </Main>
+    </main>
   )
 }
 

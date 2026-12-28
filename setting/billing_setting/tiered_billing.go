@@ -7,11 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/billingexpr"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
-	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
-	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/config"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
 	"github.com/samber/lo"
@@ -304,16 +301,9 @@ func taskUsageSmokeVectors(schema map[string]jsplugin.UsageFieldSchema) []map[st
 			dimensions = append(dimensions, usageSmokeDimension{name: name, values: []any{false, true}})
 			continue
 		}
-		limit := relaycommon.MaxTaskDurationSeconds
-		if field.Unit == "count" {
-			limit = dto.MaxImageN
-		}
-		if field.Unit == "token" || field.Unit == "credit" {
-			limit = common.MaxQuota
-		}
 		dimensions = append(dimensions, usageSmokeDimension{
 			name:   name,
-			values: []any{float64(0), float64(1), float64(limit)},
+			values: []any{float64(0), float64(1), float64(field.NumberLimit())},
 		})
 	}
 

@@ -1,12 +1,10 @@
 package gemini
 
 import (
-	"fmt"
 	"io"
 	"net/http"
 
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
-	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
 	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/helper"
@@ -14,7 +12,6 @@ import (
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 
-	"github.com/MoeForge/moego/ojson"
 	"github.com/gin-gonic/gin"
 )
 
@@ -31,27 +28,13 @@ func GeminiTextGenerationHandler(c *gin.Context, info *relaycommon.RelayInfo, re
 
 	// 解析为 Gemini 原生响应格式
 	var geminiResponse dto.GeminiChatResponse
-	err = common.Unmarshal(responseBody, &geminiResponse)
-	if err != nil {
-		return nil, types.NewOpenAIError(err, types.ErrorCodeBadResponseBody, http.StatusInternalServerError)
+	usage, apiErr := decodeGeminiResponse(c, info, responseBody, &geminiResponse)
+	if apiErr != nil {
+		return nil, apiErr
 	}
-	info.ObserveResponseModel(ojson.GetBytes(responseBody, "modelVersion").Str)
-	var grounding geminiGroundingCounter
-	grounding.observe(&geminiResponse)
-	grounding.commit(info)
-	countGeminiBillableFunctionCalls(info, &geminiResponse)
-
-	if len(geminiResponse.Candidates) == 0 && geminiResponse.PromptFeedback != nil && geminiResponse.PromptFeedback.BlockReason != nil {
-		info.PerformanceBusinessRejection = true
-		common.SetContextKey(c, constant.ContextKeyAdminRejectReason, fmt.Sprintf("gemini_block_reason=%s", *geminiResponse.PromptFeedback.BlockReason))
-	}
-
-	// 计算使用量（优先上游 UsageMetadata，缺失时本地估算并保留 Gemini 计费语义）
-	usage := buildUsageFromGeminiResponse(c, info, &geminiResponse)
-
 	service.IOCopyBytesGracefully(c, resp, responseBody)
 
-	return &usage, nil
+	return usage, nil
 }
 
 func NativeGeminiEmbeddingHandler(c *gin.Context, resp *http.Response, info *relaycommon.RelayInfo) (*dto.Usage, *types.NewAPIError) {

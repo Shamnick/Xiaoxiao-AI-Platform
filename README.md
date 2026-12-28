@@ -219,6 +219,8 @@ curl --fail-with-body http://localhost:3000/v1/chat/completions \
 
 生产环境请把控制台放在 HTTPS 之后，并为反代配置流式与 WebSocket 升级；多节点部署必须共享主数据库与鉴权密钥。
 
+**已有的 Compose 部署**需要在本地 `docker-compose.yml` 的 `xiaoxiao-ai` 服务下加入 `stop_grace_period: 3m`，拉取新镜像不会改动这个文件。首次升级时执行 `docker compose up -d --timeout 180 xiaoxiao-ai`，让旧容器有最多三分钟处理完进行中的请求，并把待写入的批量更新写进数据库。
+
 ## API 概览
 
 | 接口 | 端点 |

@@ -203,6 +203,25 @@ export function RequestProcessing() {
                   </TableCell>
                   <TableCell className='max-w-48 font-medium wrap-anywhere whitespace-normal'>
                     {instance.name}
+                    {plugin?.media_read_hash && instance.media_read_hash && (
+                      <div>
+                        {instance.media_read_hash === plugin.media_read_hash ? (
+                          <Badge variant='secondary'>
+                            {t('Media access granted')}
+                          </Badge>
+                        ) : (
+                          <Button
+                            variant='link'
+                            size='sm'
+                            className='h-auto p-0 whitespace-normal'
+                            disabled={busy}
+                            onClick={() => openEditor(instance)}
+                          >
+                            {t('Review media access')}
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className='flex max-w-52 min-w-0 flex-wrap items-center gap-2'>

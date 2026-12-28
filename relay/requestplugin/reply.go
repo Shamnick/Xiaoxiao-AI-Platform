@@ -20,6 +20,7 @@ import (
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/i18n"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/plugins"
 	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	relayconstant "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
@@ -94,6 +95,11 @@ func Reply(c *gin.Context, format types.RelayFormat, info *relaycommon.RelayInfo
 		return func() {}
 	}
 	instances := plan.scope(StageReply, group, info.OriginModelName, channelType, setting.RequestPlugins)
+	// Skip buffering only for known pass-through replies. Capture above and
+	// any other matching reply checks still run.
+	instances = slices.DeleteFunc(instances, func(instance *request_plugin_setting.Instance) bool {
+		return instance.BuiltinReplyOff && plugins.IsEmbedded(plan.plugins[instance.Plugin])
+	})
 	if len(instances) == 0 {
 		return func() {}
 	}

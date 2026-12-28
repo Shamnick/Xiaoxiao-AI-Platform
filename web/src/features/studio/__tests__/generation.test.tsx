@@ -10,7 +10,6 @@ vi.mock('@/lib/api', () => ({ api: { post: vi.fn() } }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
-vi.mock('@/components/layout', () => ({ Main: 'main' }))
 afterEach(() => {
   cleanup()
   sessionStorage.clear()

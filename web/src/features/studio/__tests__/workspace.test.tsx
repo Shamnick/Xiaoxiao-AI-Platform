@@ -15,7 +15,6 @@ import { useAuthStore } from '@/stores/auth-store'
 import { Studio } from '..'
 
 vi.mock('@/lib/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }))
-vi.mock('@/components/layout', () => ({ Main: 'main' }))
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
@@ -48,6 +47,7 @@ function renderStudio() {
 it('allows guest drafts and links back to the studio without requesting media', async () => {
   renderStudio()
   const link = await screen.findByRole('link', { name: '登录后生成' })
+  expect(screen.getByRole('main')).toContainElement(link)
   const target = new URL(link.getAttribute('href') ?? '', 'https://example.com')
   expect(target.pathname).toBe('/sign-in')
   expect(target.searchParams.get('redirect')).toBe('/studio')

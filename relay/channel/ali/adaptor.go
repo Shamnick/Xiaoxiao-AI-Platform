@@ -14,6 +14,7 @@ import (
 	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relay/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/match"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 
@@ -33,9 +34,7 @@ func supportsAliAnthropicMessages(modelName string) bool {
 		return false
 	}
 
-	return lo.SomeBy(aliAnthropicMessagesModelPatterns(), func(pattern string) bool {
-		return strings.Contains(normalizedModelName, pattern)
-	})
+	return match.Contains.Any(normalizedModelName, aliAnthropicMessagesModelPatterns())
 }
 
 func aliAnthropicMessagesModelPatterns() []string {

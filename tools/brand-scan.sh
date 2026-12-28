@@ -54,6 +54,10 @@ ALLOW="${ALLOW}|icon: 'newapi'"
 ALLOW="${ALLOW}|newapi_channel_conn"
 # 第三方客户端协议标识（Cherry Studio / AionUI / DeepChat 依赖这些值识别平台）
 ALLOW="${ALLOW}|(id|platform): 'new-api'"
+# AstrLink 一键导入协议的 kind 字面量（客户端内置预设名，改动会导致导入失败）
+ALLOW="${ALLOW}|ASTRLINK_KIND_NEWAPI|get\('kind'\)\)\.toBe\('newapi'\)|newapi provider import link|built-in \`newapi\` preset"
+# 法定署名使用的 i18n key
+ALLOW="${ALLOW}|footer\.newapi\.projectAttributionSuffix"
 # Fluent 注入脚本创建的容器 id（外部契约，改动会破坏集成）
 ALLOW="${ALLOW}|fluent-new-api-container"
 # 法定衍生声明（英文与各语言译文）

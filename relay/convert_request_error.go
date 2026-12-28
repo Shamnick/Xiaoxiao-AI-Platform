@@ -7,6 +7,7 @@ import (
 	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
 	kitreasoning "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/relayconvert/reasoning"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -21,7 +22,7 @@ func newConvertRequestFailedError(c *gin.Context, info *relaycommon.RelayInfo, e
 		info.RecordConversionDiagnostics(c, loss.Diagnostics)
 		return types.NewErrorWithStatusCode(err, types.ErrorCodeConvertRequestFailed, http.StatusBadRequest, types.ErrOptionWithSkipRetry())
 	}
-	if kitreasoning.IsClientError(err) {
+	if kitreasoning.IsClientError(err) || service.IsMediaInputError(err) {
 		return types.NewErrorWithStatusCode(err, types.ErrorCodeConvertRequestFailed, http.StatusBadRequest, types.ErrOptionWithSkipRetry())
 	}
 	return types.NewError(err, types.ErrorCodeConvertRequestFailed, types.ErrOptionWithSkipRetry())

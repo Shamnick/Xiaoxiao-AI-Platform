@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MoeForge/moego/regexp"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/match"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/config"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/operation_setting"
 	"gorm.io/gorm"
@@ -179,7 +179,7 @@ func BuildRequestPolicy(options map[string]string) (*RequestPolicySnapshot, erro
 			patterns = append(patterns, rule.ValueRegex)
 		}
 		for _, pattern := range patterns {
-			if _, err := regexp.Compile(pattern); err != nil {
+			if _, err := match.CompileRegex(pattern); err != nil {
 				return nil, fmt.Errorf("rule %q: %w", rule.Name, err)
 			}
 		}

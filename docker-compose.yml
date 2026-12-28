@@ -19,6 +19,7 @@ services:
     image: ghcr.io/shamnick/xiaoxiao-ai-platform:latest
     container_name: xiaoxiao-ai
     restart: always
+    stop_grace_period: 3m
     command: --log-dir /app/logs
     ports:
       - "3000:3000"

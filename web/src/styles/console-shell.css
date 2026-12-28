@@ -70,17 +70,17 @@
   color: var(--sidebar-accent-foreground);
 }
 
-.console-shell main[data-scene] {
+.console-shell [data-scene] {
   --section-ink: #0891b2;
   --section-gutter: clamp(0.75rem, 2cqi, 2rem);
   background-color: color-mix(in srgb, var(--section-ink) 4%, transparent);
 }
 
-.console-shell main[data-scene='directory'] { --section-ink: #2563eb; }
-.console-shell main[data-scene='settings'] { --section-ink: #64748b; }
-.console-shell main[data-scene='catalog'] { --section-ink: #805ad5; }
-.console-shell main[data-scene='ledger'] { --section-ink: #168269; }
-.console-shell main[data-scene='logs'] { --section-ink: #b78132; }
+.console-shell [data-scene='directory'] { --section-ink: #2563eb; }
+.console-shell [data-scene='settings'] { --section-ink: #64748b; }
+.console-shell [data-scene='catalog'] { --section-ink: #805ad5; }
+.console-shell [data-scene='ledger'] { --section-ink: #168269; }
+.console-shell [data-scene='logs'] { --section-ink: #b78132; }
 
 .console-shell [data-scene] > :is(.xx-page-header, [data-slot='section-content'], :last-child) {
   min-width: 0;

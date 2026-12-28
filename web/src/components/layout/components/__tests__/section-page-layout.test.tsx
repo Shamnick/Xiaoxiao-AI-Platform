@@ -9,13 +9,15 @@ it.each([
   [false, 'overflow-auto'],
 ] as const)('keeps pagination outside the content scroll area when fixedContent is %s', (fixedContent, overflow) => {
   render(
-    <SectionPageLayout scene='logs' fixedContent={fixedContent}>
-      <SectionPageLayout.Title>Audit logs</SectionPageLayout.Title>
-      <SectionPageLayout.Content>
-        <p>Records</p>
-        <PageFooterPortal>Pagination</PageFooterPortal>
-      </SectionPageLayout.Content>
-    </SectionPageLayout>
+    <main>
+      <SectionPageLayout scene='logs' fixedContent={fixedContent}>
+        <SectionPageLayout.Title>Audit logs</SectionPageLayout.Title>
+        <SectionPageLayout.Content>
+          <p>Records</p>
+          <PageFooterPortal>Pagination</PageFooterPortal>
+        </SectionPageLayout.Content>
+      </SectionPageLayout>
+    </main>
   )
 
   const content = screen.getByText('Records').parentElement

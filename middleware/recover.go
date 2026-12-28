@@ -1,13 +1,14 @@
 package middleware
 
 import (
-	"fmt"
 	"net/http"
 	"runtime/debug"
 
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/gin-gonic/gin"
 )
+
+const panicResponseMessage = "Internal server error. Please submit an issue here: https://github.com/Shamnick/Xiaoxiao-AI-Platform/issues"
 
 func RelayPanicRecover() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -17,7 +18,7 @@ func RelayPanicRecover() gin.HandlerFunc {
 				common.SysLog(common.LogText("stacktrace from panic: %s", string(debug.Stack())))
 				c.JSON(http.StatusInternalServerError, gin.H{
 					"error": gin.H{
-						"message": fmt.Sprintf("Panic detected, error: %v. Please submit a issue here: https://github.com/Shamnick/Xiaoxiao-AI-Platform/issues", err),
+						"message": panicResponseMessage,
 						"type":    "xx_ai_panic",
 					},
 				})
@@ -35,7 +36,7 @@ func PanicRecover() gin.HandlerFunc {
 		common.SysLog(common.LogText("panic detected: %v", err))
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": gin.H{
-				"message": fmt.Sprintf("Panic detected, error: %v. Please submit a issue here: https://github.com/Shamnick/Xiaoxiao-AI-Platform/issues", err),
+				"message": panicResponseMessage,
 				"type":    "xx_ai_panic",
 			},
 		})
