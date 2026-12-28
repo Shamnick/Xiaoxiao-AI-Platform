@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net"
+	netmail "net/mail"
 	"net/smtp"
 	"strings"
 	"time"
@@ -113,13 +114,16 @@ func SendEmail(subject string, receiver string, content string) error {
 		return NewMessage("SMTP server is not configured")
 	}
 	encodedSubject := fmt.Sprintf("=?UTF-8?B?%s?=", base64.StdEncoding.EncodeToString([]byte(subject)))
+	// Header text must be ASCII (RFC 5322), so a non-ASCII site name is encoded
+	// as RFC 2047 requires; a name with special characters is quoted.
+	from := (&netmail.Address{Name: systemName, Address: settings.from}).String()
 	mail := []byte(fmt.Sprintf("To: %s\r\n"+
-		"From: %s <%s>\r\n"+
+		"From: %s\r\n"+
 		"Subject: %s\r\n"+
 		"Date: %s\r\n"+
 		"Message-ID: %s\r\n"+ // 添加 Message-ID 头
 		"Content-Type: text/html; charset=UTF-8\r\n\r\n%s\r\n",
-		receiver, systemName, settings.from, encodedSubject, time.Now().Format(time.RFC1123Z), id, content))
+		receiver, from, encodedSubject, time.Now().Format(time.RFC1123Z), id, content))
 	addr := fmt.Sprintf("%s:%d", settings.server, settings.port)
 	client, err := settings.newClient(addr)
 	if err != nil {

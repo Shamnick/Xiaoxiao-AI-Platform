@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"math/big"
 	"net"
+	"net/mail"
 	"net/smtp"
 	"strconv"
 	"strings"
@@ -481,7 +482,15 @@ func TestSendEmailSkipsAuthWhenCredentialsAreIncomplete(t *testing.T) {
 	select {
 	case message := <-server.messages:
 		require.Contains(t, message, "<p>123456</p>")
-		require.Contains(t, message, "From: 小小科技 AI 平台 <sender@example.com>")
+		header, _, _ := strings.Cut(message, "\r\n\r\n")
+		for _, char := range header {
+			require.Less(t, char, rune(0x80), "mail headers must be ASCII: %s", header)
+		}
+		parsed, err := mail.ReadMessage(strings.NewReader(message))
+		require.NoError(t, err)
+		from, err := parsed.Header.AddressList("From")
+		require.NoError(t, err)
+		require.Equal(t, []*mail.Address{{Name: "小小科技 AI 平台", Address: "sender@example.com"}}, from)
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for SMTP DATA")
 	}
