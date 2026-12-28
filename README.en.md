@@ -94,7 +94,7 @@ Typical uses:
 | Check usage and balance | Dashboard `/dashboard`, usage logs `/usage-logs`, wallet `/wallet` |
 | Administer the gateway (requires the relevant permissions) | Channels `/channels`, users `/users`, task plugins `/task-plugins`, system settings `/system-settings` |
 
-On first visit, the **xx-tech dark theme** highlights panels with cyan glows and luminous borders against a dark background. The **light theme** uses a pale background with subtle teal highlights. Use the theme menu in the public page header to choose Light, Dark or System. The browser remembers your choice for this site. System follows changes to your operating system’s appearance.
+The whole site uses the **xx-tech dark theme**, which highlights panels with cyan glows and luminous borders against a dark background. There is no light theme at present.
 
 ## Architecture
 

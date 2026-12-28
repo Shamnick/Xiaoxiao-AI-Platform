@@ -8,11 +8,16 @@ Description=Xiaoxiao AI Platform Service
 After=network.target
 
 [Service]
-User=ubuntu  # 注意修改用户名
-WorkingDirectory=/path/to/xiaoxiao-ai-platform  # 注意修改路径
-ExecStart=/path/to/xiaoxiao-ai-platform/bin/xx-ai --port 3000 --log-dir /path/to/xiaoxiao-ai-platform/logs  # 注意修改路径和端口号
+# 注意修改用户名
+User=ubuntu
+# 注意修改路径
+WorkingDirectory=/path/to/xiaoxiao-ai-platform
+# 注意修改路径和端口号
+ExecStart=/path/to/xiaoxiao-ai-platform/bin/xx-ai --port 3000 --log-dir /path/to/xiaoxiao-ai-platform/logs
 Restart=always
 RestartSec=5
+# 停止时默认最多等 120 秒让进行中的请求完成（SHUTDOWN_TIMEOUT_SECONDS），此处需大于该值，否则会被 systemd 强制结束
+TimeoutStopSec=180
 
 [Install]
 WantedBy=multi-user.target

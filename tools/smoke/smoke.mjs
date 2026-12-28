@@ -54,6 +54,16 @@ async function waitForStatus() {
   fail('网关未在 90s 内就绪')
 }
 
+// 结算与写日志在响应返回后异步完成，轮询到结果出现为止；超时返回最后一次的值，由调用方报错
+async function poll(read, done) {
+  let value = await read()
+  for (let i = 0; i < 50 && !done(value); i++) {
+    await new Promise((r) => setTimeout(r, 100))
+    value = await read()
+  }
+  return value
+}
+
 const pickItems = (data) => {
   if (Array.isArray(data)) return data
   if (Array.isArray(data?.items)) return data.items
@@ -172,17 +182,22 @@ async function main() {
   ok(`中转调用成功：${content}（usage=${chat.json.usage.total_tokens} tokens）`)
 
   // 9) 额度扣减
-  const self1 = assertOk(await api('/api/user/self', { token: accessToken }), '复查用户信息')
-  const quotaAfter = self1.data?.quota
+  const quotaAfter = await poll(
+    async () => assertOk(await api('/api/user/self', { token: accessToken }), '复查用户信息').data?.quota,
+    (quota) => quota < quotaBefore
+  )
   if (!(quotaAfter < quotaBefore)) {
     fail(`额度未扣减 before=${quotaBefore} after=${quotaAfter}`)
   }
   ok(`额度已扣减 ${quotaBefore - quotaAfter}（${quotaBefore} → ${quotaAfter}）`)
 
   // 10) 日志
-  const logs = assertOk(await api('/api/log/self?p=0&size=10', { token: accessToken }), '查询日志')
-  const items = pickItems(logs.data)
-  const hit = items.find((l) => l.model_name === MODEL || l.model === MODEL)
+  const isHit = (l) => l.model_name === MODEL || l.model === MODEL
+  const items = await poll(
+    async () => pickItems(assertOk(await api('/api/log/self?p=0&size=10', { token: accessToken }), '查询日志').data),
+    (list) => list.some(isHit)
+  )
+  const hit = items.find(isHit)
   if (!hit) fail('日志中未找到本次调用记录', items.slice(0, 3))
   ok(`日志已记录：model=${hit.model_name ?? hit.model} quota=${hit.quota} tokens=${hit.prompt_tokens}+${hit.completion_tokens}`)
 
