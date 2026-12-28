@@ -62,6 +62,9 @@ For commercial licensing, please contact support@quantumnous.com
 .ambient-public-header::after {
   inset-inline: 0;
   top: 0;
+  /* The fixed header is a stacking context: this keeps the blur above the page
+     but below the header's own content. */
+  z-index: -1;
   height: 5rem;
   border-bottom: 1px solid rgb(255 255 255 / 0.1);
   background: color-mix(in oklch, var(--background) 35%, transparent);
