@@ -1659,8 +1659,8 @@ func TestUploadTaskPluginReportsUnknownMetaField(t *testing.T) {
 	}
 	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
 	assert.False(t, response.Success)
-	assert.Equal(t, `Plugin metadata contains an unknown field "futureField". If this plugin was downloaded from the official marketplace, it may require a newer version of this platform. Try updating this platform and installing the plugin again.`, response.Message)
-	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of this platform. Try updating this platform and installing the plugin again.`, response.MessageKey)
+	assert.Equal(t, `Plugin metadata contains an unknown field "futureField". If this plugin was downloaded from the official marketplace, it may require a newer version of Xiaoxiao AI Platform. Try updating Xiaoxiao AI Platform and installing the plugin again.`, response.Message)
+	assert.Equal(t, `Plugin metadata contains an unknown field "{{field}}". If this plugin was downloaded from the official marketplace, it may require a newer version of Xiaoxiao AI Platform. Try updating Xiaoxiao AI Platform and installing the plugin again.`, response.MessageKey)
 	assert.Equal(t, map[string]any{"field": "futureField"}, response.MessageParams)
 }
 
@@ -1832,7 +1832,6 @@ func TestGetTaskPluginMarketplaceSourcesDefaultWhenUnset(t *testing.T) {
 	require.True(t, response.Success)
 	require.Equal(t, []setting.TaskPluginMarketplaceSource{
 		{Name: "Official", IndexURL: "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"},
-		{Name: "GitHub", IndexURL: "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"},
 	}, response.Data)
 	var count int64
 	require.NoError(t, model.DB.Model(&model.Option{}).Where("key = ?", setting.TaskPluginMarketplaceSourcesKey).Count(&count).Error)

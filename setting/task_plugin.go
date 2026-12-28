@@ -13,7 +13,6 @@ const (
 	TaskPluginDisabledFactoryKeysKey = "TaskPluginDisabledFactoryKeys"
 
 	officialTaskPluginMarketplaceIndexURL = "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"
-	githubTaskPluginMarketplaceIndexURL   = "https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"
 	// CommunityTaskPluginMarketplaceIndexURL is empty: the community source is
 	// disabled by default, so no community index is listed.
 	CommunityTaskPluginMarketplaceIndexURL = ""
@@ -28,14 +27,14 @@ const (
 )
 
 // TaskPluginMarketplaceSourceKind returns the kind of the source at indexURL:
-// the built-in official addresses are official, the built-in community address
-// is community, and anything else is a third-party source.
+// the built-in official address is official, the built-in community address (if
+// there is one) is community, and anything else is a third-party source.
 func TaskPluginMarketplaceSourceKind(indexURL string) string {
 	trimmed := strings.TrimSpace(indexURL)
-	if trimmed == officialTaskPluginMarketplaceIndexURL || trimmed == githubTaskPluginMarketplaceIndexURL {
+	if trimmed == officialTaskPluginMarketplaceIndexURL {
 		return TaskPluginMarketplaceKindOfficial
 	}
-	if trimmed == CommunityTaskPluginMarketplaceIndexURL {
+	if trimmed != "" && trimmed == CommunityTaskPluginMarketplaceIndexURL {
 		return TaskPluginMarketplaceKindCommunity
 	}
 	return TaskPluginMarketplaceKindThirdParty
@@ -49,7 +48,6 @@ type TaskPluginMarketplaceSource struct {
 func defaultTaskPluginMarketplaceSources() []TaskPluginMarketplaceSource {
 	return []TaskPluginMarketplaceSource{
 		{Name: "Official", IndexURL: officialTaskPluginMarketplaceIndexURL},
-		{Name: "GitHub", IndexURL: githubTaskPluginMarketplaceIndexURL},
 	}
 }
 

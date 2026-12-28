@@ -66,11 +66,12 @@ func TestTaskPluginDisabledFactoryKeysBadJSONReturnsEmpty(t *testing.T) {
 
 func TestTaskPluginMarketplaceSourceKindComesFromTheAddress(t *testing.T) {
 	cases := map[string]string{
-		"https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json":         TaskPluginMarketplaceKindOfficial,
-		" https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json ":      TaskPluginMarketplaceKindOfficial,
-		"https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json?x=1":    TaskPluginMarketplaceKindThirdParty,
-		"http://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json":        TaskPluginMarketplaceKindThirdParty,
-		"https://mirror.example.com/plugins/index.json":                                                 TaskPluginMarketplaceKindThirdParty,
+		"https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json":     TaskPluginMarketplaceKindOfficial,
+		" https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json ":   TaskPluginMarketplaceKindOfficial,
+		"https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json?x=1": TaskPluginMarketplaceKindThirdParty,
+		"http://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json":      TaskPluginMarketplaceKindThirdParty,
+		"": TaskPluginMarketplaceKindThirdParty,
+		"https://mirror.example.com/plugins/index.json": TaskPluginMarketplaceKindThirdParty,
 	}
 	for indexURL, kind := range cases {
 		assert.Equal(t, kind, TaskPluginMarketplaceSourceKind(indexURL), indexURL)
@@ -82,7 +83,6 @@ func TestTaskPluginMarketplaceDefaultsHaveNoCommunityButSavedListsStay(t *testin
 	assert.Empty(t, CommunityTaskPluginMarketplaceIndexURL)
 	assert.Equal(t, []TaskPluginMarketplaceSource{
 		{Name: "Official", IndexURL: officialTaskPluginMarketplaceIndexURL},
-		{Name: "GitHub", IndexURL: githubTaskPluginMarketplaceIndexURL},
 	}, GetTaskPluginMarketplaceSources())
 
 	common.OptionMap[TaskPluginMarketplaceSourcesKey] = `[{"name":"Official","index_url":"https://raw.githubusercontent.com/Shamnick/Xiaoxiao-AI-Platform/main/plugins/index.json"}]`
