@@ -227,6 +227,12 @@ func choice(name string, values ...string) playgroundMediaParameter {
 	return playgroundMediaParameter{Name: name, Type: "enum", Values: values}
 }
 
+// secondsRange offers every whole second between the two limits, for models
+// whose durations are a range rather than a short list.
+func secondsRange(minimum, maximum int) playgroundMediaParameter {
+	return playgroundMediaParameter{Name: "seconds", Type: "integer", Minimum: minimum, Maximum: maximum}
+}
+
 func playgroundCapabilities(channel int, medium, name, plugin string) ([]playgroundMediaParameter, *playgroundMediaReference) {
 	videoReference := &playgroundMediaReference{MaxImages: 1, MaxImageMB: playgroundMaxImageBytes >> 20}
 	if medium == "video" && plugin == "sora" {
@@ -254,9 +260,9 @@ func playgroundCapabilities(channel int, medium, name, plugin string) ([]playgro
 			}
 		case "kling":
 			if name == "kling-4.0" {
-				return []playgroundMediaParameter{{Name: "seconds", Type: "integer", Minimum: 3, Maximum: 30}, choice("resolution", "720p", "1080p"), choice("size", "1280x720", "720x1280", "1024x1024", "1792x1024", "1024x1792", "21:9", "4:3", "3:4")}, &playgroundMediaReference{MaxImages: 1, LastFrame: true, MaxImageMB: 10}
+				return []playgroundMediaParameter{secondsRange(3, 30), choice("resolution", "720p", "1080p"), choice("size", "1280x720", "720x1280", "1024x1024", "1792x1024", "1024x1792", "21:9", "4:3", "3:4")}, &playgroundMediaReference{MaxImages: 1, LastFrame: true, MaxImageMB: 10}
 			}
-			return []playgroundMediaParameter{{Name: "seconds", Type: "integer", Minimum: 1, Maximum: 3600}, choice("mode", "std", "pro")}, videoReference
+			return []playgroundMediaParameter{secondsRange(1, 3600), choice("mode", "std", "pro")}, videoReference
 		case "vidu":
 			return viduVideoCapability(name)
 		case "hailuo":
@@ -318,9 +324,9 @@ func playgroundCapabilities(channel int, medium, name, plugin string) ([]playgro
 		case constant.ChannelTypeMiniMax:
 			switch name {
 			case "MiniMax-H3":
-				return []playgroundMediaParameter{choice("resolution", "768P", "2K"), {Name: "duration", Type: "integer", Minimum: 4, Maximum: 10}}, &playgroundMediaReference{MaxImages: 9, MaxVideos: 1, LastFrame: true, MaxImageMB: 15, MaxVideoMB: 25}
+				return []playgroundMediaParameter{choice("resolution", "768P", "2K"), {Name: "duration", Type: "integer", Minimum: 4, Maximum: 15}}, &playgroundMediaReference{MaxImages: 9, MaxVideos: 1, LastFrame: true, MaxImageMB: 15, MaxVideoMB: 25}
 			case "MiniMax-H3-Max":
-				return []playgroundMediaParameter{choice("resolution", "480P", "768P"), {Name: "duration", Type: "integer", Minimum: 5, Maximum: 10}}, &playgroundMediaReference{MaxImages: 9, MaxVideos: 1, LastFrame: true, MaxImageMB: 15, MaxVideoMB: 25}
+				return []playgroundMediaParameter{choice("resolution", "480P", "768P"), {Name: "duration", Type: "integer", Minimum: 5, Maximum: 15}}, &playgroundMediaReference{MaxImages: 9, MaxVideos: 1, LastFrame: true, MaxImageMB: 15, MaxVideoMB: 25}
 			}
 		case constant.ChannelTypeJimeng:
 			if name == "jimeng_vgfm_t2v_l20" {
@@ -339,16 +345,19 @@ type playgroundCapability struct {
 	reference  *playgroundMediaReference
 }
 
+// The video capabilities below repeat the limits each task plugin applies
+// (plugins/tasks/<provider>/plugin.js), so the studio never offers a value the
+// plugin refuses.
 func doubaoVideoCapability(name string) *playgroundCapability {
 	resolutions := []string{"480p", "720p", "1080p"}
-	maxSeconds := "12"
+	maxSeconds := 12
 	reference := &playgroundMediaReference{MaxImages: 9, MaxImageMB: 30}
 	if strings.Contains(name, "seedance-2") {
-		maxSeconds = "15"
+		maxSeconds = 15
 		reference.MaxVideos = 1
-	} else if strings.Contains(name, "seedance-2-5") || strings.Contains(name, "seedance-2.5") {
-		maxSeconds = "30"
-		reference.MaxVideos = 1
+	}
+	if strings.Contains(name, "seedance-2-5") || strings.Contains(name, "seedance-2.5") {
+		maxSeconds = 30
 	}
 	if strings.Contains(name, "seedance-2-0-fast") || strings.Contains(name, "seedance-2-0-mini") {
 		resolutions = []string{"480p", "720p"}
@@ -356,31 +365,47 @@ func doubaoVideoCapability(name string) *playgroundCapability {
 		resolutions = []string{"480p", "720p", "1080p", "4k"}
 	}
 	return &playgroundCapability{
-		parameters: []playgroundMediaParameter{{Name: "seconds", Type: "integer", Minimum: 1, Maximum: atoi(maxSeconds)}, choice("resolution", resolutions...)},
+		parameters: []playgroundMediaParameter{secondsRange(1, maxSeconds), choice("resolution", resolutions...)},
 		reference:  reference,
 	}
 }
 
 func alibabaVideoCapability(name string) *playgroundCapability {
 	resolutions := []string{"480P", "720P", "1080P"}
-	seconds := []string{"5", "10", "15"}
+	seconds := choice("seconds", "5")
 	reference := &playgroundMediaReference{MaxImages: 2, LastFrame: true, MaxImageMB: 10}
-	if strings.Contains(name, "wan3") || strings.Contains(name, "wan2.7") {
-		seconds = []string{"5", "10", "15", "30"}
-	} else if strings.Contains(name, "wan2.6") {
-		seconds = []string{"5", "10", "15"}
-	} else {
-		seconds = []string{"3", "4", "5"}
-	}
-	if strings.Contains(name, "wan2.7") || strings.Contains(name, "wan2.6") {
+	switch {
+	case strings.HasPrefix(name, "wan3"):
+		seconds = secondsRange(2, 30)
+	case name == "happywan":
+		seconds = secondsRange(2, 45)
+	case strings.HasPrefix(name, "wan2.7"), strings.HasPrefix(name, "wan2.6"):
+		seconds = secondsRange(2, 15)
+		if strings.HasSuffix(name, "-us") {
+			seconds = choice("seconds", "5", "10", "15")
+		}
 		resolutions = []string{"720P", "1080P"}
+	case strings.HasPrefix(name, "wan2.5"):
+		seconds = choice("seconds", "5", "10")
+	case strings.HasPrefix(name, "wan2.2") && strings.HasSuffix(name, "-plus"):
+		resolutions = []string{"480P", "1080P"}
+	case strings.HasPrefix(name, "wanx2.1") || strings.HasPrefix(name, "wan2.1"):
+		resolutions = []string{"720P"}
+		if strings.HasSuffix(name, "-turbo") {
+			resolutions = []string{"480P", "720P"}
+		}
+		if strings.HasSuffix(name, "-i2v-turbo") {
+			seconds = choice("seconds", "3", "4", "5")
+		}
 	}
-	if strings.Contains(name, "wan2.2-kf2v") {
-		seconds = []string{"5"}
-	} else if strings.Contains(name, "t2v") {
+	if strings.Contains(name, "t2v") {
 		reference = nil
 	}
-	return &playgroundCapability{parameters: []playgroundMediaParameter{choice("seconds", seconds...), choice("resolution", resolutions...)}, reference: reference}
+	parameters := []playgroundMediaParameter{seconds, choice("resolution", resolutions...)}
+	if name == "wan2.2-s2v" { // The output is as long as the audio track.
+		parameters = []playgroundMediaParameter{choice("resolution", "480P", "720P")}
+	}
+	return &playgroundCapability{parameters: parameters, reference: reference}
 }
 
 func hailuoVideoCapability(name string) []playgroundMediaParameter {
@@ -404,34 +429,25 @@ func hailuoVideoCapability(name string) []playgroundMediaParameter {
 }
 
 func viduVideoCapability(name string) ([]playgroundMediaParameter, *playgroundMediaReference) {
-	durations := []string{"1", "16"}
+	var seconds playgroundMediaParameter
 	resolutions := []string{"540p", "720p", "1080p"}
-	maxImages := 1
 	switch name {
 	case "viduq4-preview":
-		durations, resolutions = []string{"3", "16"}, []string{"540p", "720p", "1080p", "2K", "4K"}
+		seconds, resolutions = secondsRange(3, 16), []string{"540p", "720p", "1080p", "2K", "4K"}
 	case "viduq3-pro", "viduq3-turbo":
-		durations = []string{"1", "16"}
+		seconds = secondsRange(1, 16)
 	case "viduq3-pro-fast":
-		durations, resolutions = []string{"1", "16"}, []string{"720p", "1080p"}
+		seconds, resolutions = secondsRange(1, 16), []string{"720p", "1080p"}
 	case "viduq2-pro", "viduq2-turbo":
-		durations = []string{"1", "10"}
+		seconds = secondsRange(1, 10)
 	case "viduq1", "viduq1-classic":
-		durations, resolutions = []string{"5"}, []string{"1080p"}
+		seconds, resolutions = choice("seconds", "5"), []string{"1080p"}
 	case "vidu2.0", "vidu1.5":
-		durations, resolutions = []string{"4", "8"}, []string{"360p", "720p", "1080p"}
+		seconds, resolutions = choice("seconds", "4", "8"), []string{"360p", "720p", "1080p"}
 	default:
 		return nil, nil
 	}
-	if strings.Contains(name, "mix") || strings.Contains(name, "drama") || strings.Contains(name, "ad") {
-		return nil, nil
-	}
-	return []playgroundMediaParameter{choice("seconds", durations...), choice("resolution", resolutions...)}, &playgroundMediaReference{MaxImages: maxImages, MaxImageMB: 15}
-}
-
-func atoi(value string) int {
-	n, _ := strconv.Atoi(value)
-	return n
+	return []playgroundMediaParameter{seconds, choice("resolution", resolutions...)}, &playgroundMediaReference{MaxImages: 1, MaxImageMB: 15}
 }
 
 func ValidatePlaygroundMedia(c *gin.Context) {

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/ratio_setting"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/system_setting"
 	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -252,4 +254,105 @@ func TestPlaygroundMediaSessionRoutes(t *testing.T) {
 	w = call("GET", path, "", bundle.AccessToken)
 	require.Equal(t, http.StatusBadRequest, w.Code)
 	require.Contains(t, w.Body.String(), "task_not_exist")
+}
+
+// The studio offers and accepts what each provider plugin accepts: a duration
+// range must not shrink to its two ends, nor exceed the model's longest one.
+func TestPlaygroundVideoParametersMatchProviderLimits(t *testing.T) {
+	setupRelayRouterTestDB(t)
+	require.NoError(t, i18n.Init())
+	require.NoError(t, model.DB.AutoMigrate(&model.UserSession{}, &model.Channel{}))
+	user := model.User{Username: "pg-video-limits", Role: common.RoleCommonUser, Group: "default", Status: common.UserStatusEnabled, AuthVersion: 1}
+	require.NoError(t, model.DB.Create(&user).Error)
+	bundle, err := service.CreateLoginSession(user.Id, "password", "127.0.0.1", "test")
+	require.NoError(t, err)
+	engine := gin.New()
+	SetRelayRouter(engine)
+	call := func(method, path, body string) string {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+bundle.AccessToken)
+		w := httptest.NewRecorder()
+		engine.ServeHTTP(w, req)
+		return w.Body.String()
+	}
+
+	tests := []struct {
+		name        string
+		channelType int
+		accepted    []int
+		rejected    []int
+		resolutions []string
+	}{
+		{"viduq4-preview", constant.ChannelTypeVidu, []int{3, 5, 16}, []int{2, 17}, []string{"540p", "720p", "1080p", "2K", "4K"}},
+		{"viduq3-pro", constant.ChannelTypeVidu, []int{1, 5, 16}, []int{0, 17}, []string{"540p", "720p", "1080p"}},
+		{"viduq3-pro-fast", constant.ChannelTypeVidu, []int{1, 5, 16}, []int{17}, []string{"720p", "1080p"}},
+		{"viduq2-turbo", constant.ChannelTypeVidu, []int{1, 5, 10}, []int{11}, []string{"540p", "720p", "1080p"}},
+		{"viduq1", constant.ChannelTypeVidu, []int{5}, []int{4, 6}, []string{"1080p"}},
+		{"vidu2.0", constant.ChannelTypeVidu, []int{4, 8}, []int{5}, []string{"360p", "720p", "1080p"}},
+		{"doubao-seedance-1-5-pro-251215", constant.ChannelTypeDoubaoVideo, []int{12}, []int{13}, []string{"480p", "720p", "1080p"}},
+		{"doubao-seedance-2-0-260128", constant.ChannelTypeDoubaoVideo, []int{15}, []int{16}, []string{"480p", "720p", "1080p", "4k"}},
+		{"doubao-seedance-2-5-260628", constant.ChannelTypeDoubaoVideo, []int{16, 30}, []int{31}, []string{"480p", "720p", "1080p"}},
+		{"wan3.0-video", constant.ChannelTypeAli, []int{2, 7, 30}, []int{1, 31}, []string{"480P", "720P", "1080P"}},
+		{"happywan", constant.ChannelTypeAli, []int{2, 45}, []int{46}, []string{"480P", "720P", "1080P"}},
+		{"wan2.7-t2v-2026-04-25", constant.ChannelTypeAli, []int{2, 7, 15}, []int{16, 30}, []string{"720P", "1080P"}},
+		{"wan2.6-i2v", constant.ChannelTypeAli, []int{2, 15}, []int{16}, []string{"720P", "1080P"}},
+		{"wan2.6-t2v-us", constant.ChannelTypeAli, []int{5, 10, 15}, []int{7}, []string{"720P", "1080P"}},
+		{"wan2.5-i2v-preview", constant.ChannelTypeAli, []int{5, 10}, []int{3, 4}, []string{"480P", "720P", "1080P"}},
+		{"wan2.2-t2v-plus", constant.ChannelTypeAli, []int{5}, []int{3, 10}, []string{"480P", "1080P"}},
+		{"wan2.2-i2v-flash", constant.ChannelTypeAli, []int{5}, []int{4}, []string{"480P", "720P", "1080P"}},
+		{"wanx2.1-t2v-plus", constant.ChannelTypeAli, []int{5}, []int{4}, []string{"720P"}},
+		{"wanx2.1-i2v-turbo", constant.ChannelTypeAli, []int{3, 4, 5}, []int{6}, []string{"480P", "720P"}},
+	}
+	for _, tt := range tests {
+		channel := model.Channel{Type: tt.channelType, Status: common.ChannelStatusEnabled}
+		require.NoError(t, model.DB.Create(&channel).Error)
+		require.NoError(t, model.DB.Create(&model.Ability{Group: "default", Model: tt.name, Enabled: true, ChannelId: channel.Id}).Error)
+	}
+
+	type parameter struct {
+		Name, Type       string
+		Minimum, Maximum int
+		Values           []string
+	}
+	var catalog struct {
+		Data struct {
+			Video []struct {
+				Name       string
+				Parameters []parameter
+			}
+		}
+	}
+	require.NoError(t, common.UnmarshalJsonStr(call("GET", "/pg/media/models?parameters=1", ""), &catalog))
+	offered := map[string]map[string]parameter{}
+	for _, item := range catalog.Data.Video {
+		offered[item.Name] = map[string]parameter{}
+		for _, p := range item.Parameters {
+			offered[item.Name][p.Name] = p
+		}
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seconds := offered[tt.name]["seconds"]
+			offers := func(value int) bool {
+				if seconds.Type == "integer" {
+					return value >= seconds.Minimum && value <= seconds.Maximum
+				}
+				return slices.Contains(seconds.Values, fmt.Sprint(value))
+			}
+			submit := func(value int) string {
+				return call("POST", "/pg/videos", fmt.Sprintf(`{"model":%q,"prompt":"waves","seconds":"%d"}`, tt.name, value))
+			}
+			const refusal = "Unsupported value for parameter: seconds"
+			for _, value := range tt.accepted {
+				assert.Truef(t, offers(value), "%d seconds should be offered", value)
+				assert.NotContainsf(t, submit(value), refusal, "%d seconds", value)
+			}
+			for _, value := range tt.rejected {
+				assert.Falsef(t, offers(value), "%d seconds should not be offered", value)
+				assert.Containsf(t, submit(value), refusal, "%d seconds", value)
+			}
+			assert.ElementsMatch(t, tt.resolutions, offered[tt.name]["resolution"].Values)
+		})
+	}
 }
