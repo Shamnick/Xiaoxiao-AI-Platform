@@ -295,6 +295,31 @@ func TestStreamScannerHandler_SkipsNonDataLines(t *testing.T) {
 	assert.Equal(t, int64(100), count.Load())
 }
 
+func TestStreamScannerHandler_HidesGatewayErrorType(t *testing.T) {
+	t.Parallel()
+
+	events := []struct{ sent, want string }{
+		{`{"error":{"message":"busy","type":"one_api_error","code":7}}`, `{"error":{"message":"busy","type":"upstream_error","code":7}}`},
+		{`{"type":"response.failed","response":{"error":{"type":"one_api_error"}}}`, `{"type":"response.failed","response":{"error":{"type":"upstream_error"}}}`},
+		{`{"error":{"type":"rate_limit_error"}}`, `{"error":{"type":"rate_limit_error"}}`},
+		{`{"choices":[{"delta":{"content":"what is \"one_api_error\"?"}}]}`, `{"choices":[{"delta":{"content":"what is \"one_api_error\"?"}}]}`},
+	}
+	var body strings.Builder
+	want := make([]string, 0, len(events))
+	for _, event := range events {
+		body.WriteString("data: " + event.sent + "\n\n")
+		want = append(want, event.want)
+	}
+	c, resp, info := setupStreamTest(t, strings.NewReader(body.String()))
+
+	var got []string
+	StreamScannerHandler(c, resp, info, func(data string, sr *StreamResult) {
+		got = append(got, data)
+	})
+
+	assert.Equal(t, want, got)
+}
+
 func TestStreamScannerHandler_DataWithExtraSpaces(t *testing.T) {
 	t.Parallel()
 

@@ -14,6 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -103,4 +104,35 @@ func TestServeFrontendFilesCompressesEachFileOnce(t *testing.T) {
 	missing := performFrontendRequest(router, http.MethodGet, "/static/js/missing.js", "gzip")
 	assert.Equal(t, http.StatusTeapot, missing.Code)
 	assert.Equal(t, "fallback", missing.Body.String())
+}
+
+func TestWebPageSecurityHeadersAllowOnlyKnownScripts(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	page := []byte(`<head><script defer src="/static/js/index.js"></script>` +
+		`<script defer src="https://stats.example.com/script.js" data-website-id="1"></script>` +
+		`<script>hello()</script></head>`)
+	router := gin.New()
+	router.Use(SecurityHeaders())
+	router.GET("/api/status", func(c *gin.Context) { c.Status(http.StatusOK) })
+	router.NoRoute(WebPageSecurityHeaders(page), func(c *gin.Context) { c.Status(http.StatusOK) })
+	telegram := common.TelegramOAuthEnabled
+	t.Cleanup(func() { common.TelegramOAuthEnabled = telegram })
+
+	common.TelegramOAuthEnabled = false
+	header := performFrontendRequest(router, http.MethodGet, "/", "").Header()
+	// printf 'hello()' | openssl dgst -sha256 -binary | base64
+	assert.Equal(t, "script-src 'self' https://challenges.cloudflare.com https://stats.example.com "+
+		"'sha256-mTytrf2QssaOZNGNRT1WCtMRd3ocH8LJxQQu5qMUanU='; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+		header.Get("Content-Security-Policy"))
+	assert.Equal(t, "SAMEORIGIN", header.Get("X-Frame-Options"))
+	assert.Equal(t, "nosniff", header.Get("X-Content-Type-Options"))
+	assert.Equal(t, "strict-origin-when-cross-origin", header.Get("Referrer-Policy"))
+
+	common.TelegramOAuthEnabled = true
+	policy := performFrontendRequest(router, http.MethodGet, "/", "").Header().Get("Content-Security-Policy")
+	assert.Contains(t, policy, " https://telegram.org 'unsafe-eval';")
+
+	api := performFrontendRequest(router, http.MethodGet, "/api/status", "").Header()
+	assert.Equal(t, "nosniff", api.Get("X-Content-Type-Options"))
+	assert.Empty(t, api.Get("Content-Security-Policy"))
 }

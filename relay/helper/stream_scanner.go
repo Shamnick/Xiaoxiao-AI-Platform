@@ -15,10 +15,13 @@ import (
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
 	relaycommon "github.com/Shamnick/Xiaoxiao-AI-Platform/relay/common"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/types"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/service"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/setting/operation_setting"
 
+	"github.com/MoeForge/moego/ojson"
 	"github.com/bytedance/gopkg/util/gopool"
+	"github.com/tidwall/sjson"
 
 	"github.com/gin-gonic/gin"
 )
@@ -153,6 +156,23 @@ func WithFirstResponsePredicate(pred func(data string) bool) StreamScannerOption
 	return func(cfg *streamScannerConfig) {
 		cfg.isFirstResponse = pred
 	}
+}
+
+// hideGatewayErrorType replaces an error type that names the software of an
+// upstream gateway, as types.NewAPIError does for errors before the stream.
+func hideGatewayErrorType(data string) string {
+	if !strings.Contains(data, `_api_error"`) {
+		return data
+	}
+	for _, path := range []string{"error.type", "response.error.type"} {
+		if !types.IsGatewayErrorType(ojson.Get(data, path).Str) {
+			continue
+		}
+		if replaced, err := sjson.Set(data, path, string(types.ErrorTypeUpstreamError)); err == nil {
+			data = replaced
+		}
+	}
+	return data
 }
 
 func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon.RelayInfo, dataHandler func(data string, sr *StreamResult), opts ...StreamScannerOption) {
@@ -370,6 +390,7 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 					info.SetFirstResponseTime()
 				}
 				info.ReceivedResponseCount++
+				data = hideGatewayErrorType(data)
 
 				select {
 				case dataChan <- data:
