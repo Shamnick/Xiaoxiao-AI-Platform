@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "作品はこのブラウザにのみ保存されます。必要なものはダウンロードしてください。",
     "Yesterday": "昨日",
     "up to {{count}} s": "最長 {{count}} 秒",
-    "{{count}} s": "{{count}} 秒"
+    "{{count}} s": "{{count}} 秒",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "プロバイダーのファイルストレージに接続できません。後でもう一度試すか、ファイルの公開リンクを入力してください。"
   }
 }

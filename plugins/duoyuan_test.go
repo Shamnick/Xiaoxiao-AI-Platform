@@ -212,20 +212,21 @@ func TestDuoyuanWritesEachFamilysRequest(t *testing.T) {
 
 func TestDuoyuanRejectsRequestsTheUpstreamWouldMisread(t *testing.T) {
 	plugin := newDuoyuanPlugin(t)
-	for _, test := range []struct{ model, request, want string }{
-		{"doubao-seedance-2-0-mini", `{"seconds":4,"reference_video":"` + duoyuanVideo + `"}`, "from 5 to 15"},
-		{"MiniMax-H3", `{"reference_images":["` + duoyuanFrame + `"]}`, "at least 3"},
-		{"kling-2.5", `{"seconds":7}`, "one of 5, 10"},
-		{"kling-2.5", `{"last_frame":"` + duoyuanLast + `"}`, "last frame"},
-		{"wan3.0-video", `{"image":"` + duoyuanFrame + `","reference_video":"` + duoyuanVideo + `"}`, "cannot be combined"},
-		{"wan3.0-video", `{"metadata":{"duration":30}}`, "unsupported parameter: metadata"},
-		{"wan3.0-video", `{"seconds":-1}`, "from 2 to 30"},
-		{"happywan", `{"reference_video":"file:///etc/passwd"}`, "http(s) URL"},
-		{"doubao-seedance-2.5", `{"video_mode":"edit"}`, "reference_video"},
+	for _, test := range []struct{ protocol, model, request, want string }{
+		{"openai_image", "qwen-image-3.0", `{"n":2}`, "n must be"},
+		{"openai_video", "doubao-seedance-2-0-mini", `{"seconds":4,"reference_video":"` + duoyuanVideo + `"}`, "from 5 to 15"},
+		{"openai_video", "MiniMax-H3", `{"reference_images":["` + duoyuanFrame + `"]}`, "at least 3"},
+		{"openai_video", "kling-2.5", `{"seconds":7}`, "one of 5, 10"},
+		{"openai_video", "kling-2.5", `{"last_frame":"` + duoyuanLast + `"}`, "last frame"},
+		{"openai_video", "wan3.0-video", `{"image":"` + duoyuanFrame + `","reference_video":"` + duoyuanVideo + `"}`, "cannot be combined"},
+		{"openai_video", "wan3.0-video", `{"metadata":{"duration":30}}`, "unsupported parameter: metadata"},
+		{"openai_video", "wan3.0-video", `{"seconds":-1}`, "from 2 to 30"},
+		{"openai_video", "happywan", `{"reference_video":"file:///etc/passwd"}`, "http(s) URL"},
+		{"openai_video", "doubao-seedance-2.5", `{"video_mode":"edit"}`, "reference_video"},
 	} {
 		var body map[string]any
 		require.NoError(t, common.UnmarshalJsonStr(test.request, &body))
-		_, _, err := submitDuoyuan(t, plugin, "openai_video", test.model, body)
+		_, _, err := submitDuoyuan(t, plugin, test.protocol, test.model, body)
 		require.Error(t, err, test.request)
 		assert.Contains(t, err.Error(), test.want, test.request)
 	}

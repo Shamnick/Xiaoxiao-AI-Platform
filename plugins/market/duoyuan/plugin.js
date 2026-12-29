@@ -175,8 +175,9 @@ const IMAGE_MODELS = {
   "gemini-2.5-flash-image-c": gemini(["1K"], { ...FIXED, images: 3 }),
   "doubao-seedream-5-5-261028": { ...PIXEL_IMAGE, family: "seedream", images: 10 },
   "doubao-seedream-5-0-pro-260628": { ...PIXEL_IMAGE, family: "seedream", images: 10 },
-  "qwen-image-3.0-pro": { ...PIXEL_IMAGE, family: "qwen", images: 3, count: 6 },
-  "qwen-image-3.0": { ...PIXEL_IMAGE, family: "qwen", images: 3, count: 6 },
+  // The gateway charges for n images here but returns one.
+  "qwen-image-3.0-pro": { ...PIXEL_IMAGE, family: "qwen", images: 3 },
+  "qwen-image-3.0": { ...PIXEL_IMAGE, family: "qwen", images: 3 },
 };
 
 // Pixel sizes of the 2K tier for families that take width x height. The 1K
@@ -263,7 +264,7 @@ export const meta = {
   key: "duoyuan",
   name: { en: "Duoyuan AI", zh: "多元 AI" },
   description: { en: "Image and video models of many vendors through Duoyuan AI", zh: "通过多元 AI 使用多家厂商的图片与视频模型" },
-  version: "1.0.0",
+  version: "1.0.1",
   author: { name: "Shamnick" },
   baseUrl: "https://zx1.deepwl.net",
   upstreams: ["vendor", "new_api"],

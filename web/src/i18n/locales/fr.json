@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "Les créations restent dans ce navigateur seulement. Téléchargez celles qu’il vous faut.",
     "Yesterday": "Hier",
     "up to {{count}} s": "jusqu’à {{count}} s",
-    "{{count}} s": "{{count}} s"
+    "{{count}} s": "{{count}} s",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "Le stockage de fichiers du fournisseur est injoignable. Réessayez plus tard ou saisissez un lien public vers le fichier."
   }
 }

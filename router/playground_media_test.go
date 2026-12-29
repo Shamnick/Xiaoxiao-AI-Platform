@@ -187,7 +187,7 @@ func TestStudioRelayWithGatewayPlugin(t *testing.T) {
 	require.NoError(t, model.DB.Model(&model.User{}).Where("id = ?", h.userID).Updates(map[string]any{"role": common.RoleCommonUser, "auth_version": 1}).Error)
 	bundle, err := service.CreateLoginSession(h.userID, "password", "127.0.0.1", "studio-test")
 	require.NoError(t, err)
-	const video, image, speech, transcription = "doubao-seedance-2-0-mini", "qwen-image-3.0", "eleven_v3", "scribe_v2"
+	const video, image, speech, transcription = "doubao-seedance-2-0-mini", "gpt-image-2-high", "eleven_v3", "scribe_v2"
 	channel := h.newChannel(constant.ChannelTypeNewAPI, "local-fixture")
 	channel.SetSetting(dto.ChannelSettings{TaskPluginKey: "duoyuan"})
 	channel.Models = strings.Join([]string{video, image, speech, transcription}, ",")
@@ -212,7 +212,7 @@ func TestStudioRelayWithGatewayPlugin(t *testing.T) {
 		"billing_mode": `{"eleven_v3":"tiered_expr","scribe_v2":"tiered_expr"}`,
 		"billing_expr": `{"eleven_v3":"tier(\"base\", p * 80)","scribe_v2":"tier(\"base\", p * 3)"}`,
 		"plugin_billing_expr": `{"duoyuan::doubao-seedance-2-0-mini":"tier(\"base\", u(\"tokens\") * 2 / 1000000)",` +
-			`"duoyuan::qwen-image-3.0":"tier(\"base\", u(\"image_count\") * 0.03)"}`,
+			`"duoyuan::gpt-image-2-high":"tier(\"base\", u(\"image_count\") * 0.03)"}`,
 	}))
 
 	const second = 16000 // one second of 8 kHz 16-bit mono silence
@@ -336,7 +336,7 @@ func TestStudioRelayWithGatewayPlugin(t *testing.T) {
 	require.Contains(t, body, `"url":"/v1/tasks/`, "the studio plays videos from the address it was opened at")
 	require.Equal(t, 50_000, spent(), "50,000 reported tokens at $2 per million")
 
-	status, body = call("POST", "/pg/images/generations", "application/json", `{"model":"qwen-image-3.0","prompt":"lake","n":2,"resolution":"1K","aspect_ratio":"16:9"}`)
+	status, body = call("POST", "/pg/images/generations", "application/json", `{"model":"gpt-image-2-high","prompt":"lake","n":2,"size":"1536x1024"}`)
 	require.Equal(t, 200, status, body)
 	require.Contains(t, body, "https://files.example/2.png")
 	require.Equal(t, 80_000, spent(), "two images at $0.03")

@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "Tác phẩm chỉ được lưu trong trình duyệt này. Hãy tải về những gì bạn cần.",
     "Yesterday": "Hôm qua",
     "up to {{count}} s": "tối đa {{count}} giây",
-    "{{count}} s": "{{count}} giây"
+    "{{count}} s": "{{count}} giây",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "Không thể kết nối tới kho tệp của nhà cung cấp. Hãy thử lại sau hoặc nhập liên kết công khai tới tệp."
   }
 }

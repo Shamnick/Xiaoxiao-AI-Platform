@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "Работы хранятся только в этом браузере. Скачайте нужные.",
     "Yesterday": "Вчера",
     "up to {{count}} s": "до {{count}} с",
-    "{{count}} s": "{{count}} с"
+    "{{count}} s": "{{count}} с",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "Не удалось подключиться к файловому хранилищу провайдера. Повторите попытку позже или укажите публичную ссылку на файл."
   }
 }

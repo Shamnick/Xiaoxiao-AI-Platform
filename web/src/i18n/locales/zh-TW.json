@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "作品只儲存在這個瀏覽器裡，需要的請及時下載。",
     "Yesterday": "昨天",
     "up to {{count}} s": "最長 {{count}} 秒",
-    "{{count}} s": "{{count}} 秒"
+    "{{count}} s": "{{count}} 秒",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "無法連線到供應商的檔案儲存空間。請稍後再試，或改為填寫檔案的公開連結。"
   }
 }

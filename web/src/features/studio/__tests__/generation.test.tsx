@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { api } from '@/lib/api'
@@ -182,6 +183,33 @@ it('uploads the first frame and sends the settings of that mode', async () => {
       expect.anything()
     )
   )
+})
+
+it('explains a failed upload and points to links', async () => {
+  vi.mocked(api.post).mockRejectedValue(
+    new AxiosError('Request failed', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      status: 502,
+      statusText: 'Bad Gateway',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: { error: { message: 'Failed to store the reference file' } },
+    })
+  )
+  await openStudio(
+    {
+      video: [{ name: 'motion', upload: true, modes: [{ name: 'first_frame' }] }],
+    },
+    'Video'
+  )
+  write('waves')
+  fireEvent.change(screen.getByLabelText('First frame', { selector: 'input' }), {
+    target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] },
+  })
+  fireEvent.submit(screen.getByRole('form'))
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    /enter a public link/
+  )
+  expect(screen.queryAllByRole('listitem')).toHaveLength(0)
 })
 
 it('reads text aloud with the chosen speaker', async () => {

@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import i18next from 'i18next'
 import { z } from 'zod'
 
@@ -5,6 +6,7 @@ import { api } from '@/lib/api'
 import {
   getServerErrorMessage,
   requireServerSuccess,
+  safeServerErrorMessage,
 } from '@/lib/server-error-message'
 
 import { assetToPayload } from './assets'
@@ -249,8 +251,19 @@ async function uploadReference(model: string, file: File): Promise<string> {
   const upload = api
     .post('/pg/media/uploads', form, { timeout: GENERATION_TIMEOUT_MS })
     .then(({ data }) => z.object({ url: z.string().url() }).parse(data).url)
+    .catch((error: unknown) => {
+      links.delete(model)
+      if (!isAxiosError(error) || error.response?.status !== 502) throw error
+      const explained = new Error(
+        i18next.t(
+          "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead."
+        ),
+        { cause: error }
+      )
+      // Shown instead of the reply's own short message.
+      throw Object.assign(explained, { [safeServerErrorMessage]: true })
+    })
   links.set(model, upload)
-  upload.catch(() => links.delete(model))
   return upload
 }
 

@@ -8150,6 +8150,7 @@
     "Works are kept in this browser only. Download the ones you need.": "作品只保存在这个浏览器里，需要的请及时下载。",
     "Yesterday": "昨天",
     "up to {{count}} s": "最长 {{count}} 秒",
-    "{{count}} s": "{{count}} 秒"
+    "{{count}} s": "{{count}} 秒",
+    "The provider's file storage could not be reached. Try again later, or enter a public link to the file instead.": "连不上供应商的文件存储。请稍后再试，或改为填写文件的公开链接。"
   }
 }

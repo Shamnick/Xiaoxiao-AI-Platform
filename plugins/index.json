@@ -14,12 +14,12 @@
       },
       "task": true,
       "protocols": ["openai_video", "openai_image"],
-      "latest": "1.0.0",
+      "latest": "1.0.1",
       "versions": [
         {
-          "version": "1.0.0",
+          "version": "1.0.1",
           "path": "market/duoyuan/plugin.js",
-          "sha256": "a376073f278a080332ec45e67841da7960f72c5905a97251c955591b8ba6f951",
+          "sha256": "44decdc7e7643f038f91566481f910b6026985069b98786a796ec49c4cb9dffd",
           "minApiVersion": 1,
           "kind": "task",
           "baseUrl": "https://zx1.deepwl.net"
