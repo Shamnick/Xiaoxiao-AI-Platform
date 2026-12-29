@@ -1,15 +1,20 @@
 package middleware
 
 import (
+	"strings"
+
 	"github.com/gin-gonic/gin"
 )
 
 func Cache() func(c *gin.Context) {
 	return func(c *gin.Context) {
 		// HTML entry points must not outlive a deployment that replaces the chunks they reference.
-		switch c.Request.URL.Path {
-		case "/", "/index.html":
+		switch path := c.Request.URL.Path; {
+		case path == "/", path == "/index.html":
 			c.Header("Cache-Control", "no-store")
+		case strings.HasPrefix(path, "/static/"):
+			// Build files carry a content hash in their names.
+			c.Header("Cache-Control", "public, max-age=31536000, immutable")
 		default:
 			c.Header("Cache-Control", "max-age=604800") // one week
 		}

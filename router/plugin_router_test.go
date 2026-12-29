@@ -1282,7 +1282,8 @@ func TestDashboardCacheEntryPointHeaders(t *testing.T) {
 		{"/?from=bookmark", "no-store"},
 		{"/index.html", "no-store"},
 		{"/index.html?from=bookmark", "no-store"},
-		{"/static/js/index.1234567890.js", "max-age=604800"},
+		{"/static/js/index.1234567890.js", "public, max-age=31536000, immutable"},
+		{"/logo.svg", "max-age=604800"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			res := performPluginRequest(outer, http.MethodGet, tc.path)
