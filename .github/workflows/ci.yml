@@ -1,8 +1,12 @@
 name: CI
 
 on:
+  # Dependabot branches are checked through their pull requests.
+  push:
+    branches-ignore: ['dependabot/**']
   pull_request:
-    types: [opened, synchronize, closed]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,11 +16,10 @@ concurrency:
   cancel-in-progress: true
 
 # Checkout the event commit in each job. A PR merge ref can disappear while
-# queued runs start, and a base branch can advance after the merge event.
+# queued runs start.
 jobs:
   backend:
     name: Backend vet, build, and test
-    if: github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -26,7 +29,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          repository: ${{ github.repository }}
           ref: ${{ github.sha }}
 
       - name: Set up Go
@@ -38,6 +41,9 @@ jobs:
             relaykit/go.sum
             tokenkit/go.sum
             pluginkit/go.sum
+
+      - name: Scan for leftover upstream branding
+        run: bash tools/brand-scan.sh
 
       - name: Create frontend embed placeholder
         run: |
@@ -79,7 +85,6 @@ jobs:
 
   frontend-changes:
     name: Check frontend inputs
-    if: github.event.action != 'closed' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -88,7 +93,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          repository: ${{ github.repository }}
           ref: ${{ github.sha }}
           fetch-depth: 2
 
@@ -97,8 +102,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          # A rebase merge can span several commits. Only skip when the
-          # first-parent diff covers the entire PR, including shared billing data.
+          # Only skip when the first-parent diff covers the entire PR, including
+          # shared billing data. A push has no base here and is always checked.
           if [[ "$(git rev-parse HEAD^1)" == "$BASE_SHA" ]] &&
              git diff --quiet HEAD^1 HEAD -- \
                web/ pkg/billingexpr/holiday-cn.json pkg/billingexpr/testdata/frontend_simulation.json .github/workflows/ci.yml; then
@@ -125,7 +130,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          repository: ${{ github.repository }}
           ref: ${{ github.sha }}
 
       - name: Set up Bun
