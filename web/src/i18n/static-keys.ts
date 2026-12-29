@@ -393,12 +393,12 @@ export const STATIC_I18N_KEYS = [
   'Successfully created {{count}} redemption codes',
 
   // Home page (constants-driven labels)
-  'Hello! I am {{name}}, your little AI companion 🦀',
+  'Hello! I am {{name}}. Click me and ask me anything 🦀',
   'Patrolling the model universe. All systems nominal 🧠',
   'The gateway is ready. Pick a model and let us go ✨',
   'Keeping an eye on every request and response 🔐',
   'Need a hand? I am right here 🚀',
-  'Systems online! {{name}} is ready to help ⚡',
+  'Systems online! Ask {{name}} about any model ⚡',
   'All model channels are standing by 🤖',
   'Response stream looks good. Keep building ✨',
   'Secure connection established 🔐',

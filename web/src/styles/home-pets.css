@@ -25,7 +25,7 @@
   background: transparent;
   pointer-events: auto;
   touch-action: none;
-  cursor: grab;
+  cursor: pointer;
   transform: translate(-50%, -50%) rotate(var(--pet-rotation, 0deg));
   transition: opacity 350ms ease, filter 350ms ease;
   animation: xx-pet-bob 3.6s ease-in-out infinite;
@@ -78,15 +78,18 @@
 .xx-pet-leg {
   transform-box: fill-box;
   transform-origin: 50% 0;
-  animation: xx-pet-step 1.1s ease-in-out infinite;
 }
 
-.xx-pet-leg:nth-of-type(even) {
-  animation-delay: 550ms;
+/* 只有走动时才迈腿 */
+.xx-pet[data-walking] .xx-pet-leg {
+  animation: xx-pet-step 0.42s ease-in-out infinite;
 }
 
-.xx-pet-robot .xx-pet-leg {
-  transform-origin: 50% 0;
+.xx-pet[data-walking] .xx-pet-leg:nth-of-type(even) {
+  animation-delay: 210ms;
+}
+
+.xx-pet-robot[data-walking] .xx-pet-leg {
   animation-name: xx-pet-robot-leg;
 }
 
@@ -116,6 +119,8 @@
   line-height: 1.45;
   opacity: 0;
   pointer-events: none;
+  /* 宠物倾斜时文字保持水平 */
+  rotate: calc(var(--pet-rotation, 0deg) * -1);
   transform: translate(-50%, 8px) scale(0.96);
   transition: opacity 220ms ease, transform 220ms ease;
   backdrop-filter: blur(14px);
@@ -124,6 +129,32 @@
 .xx-pet.is-active .xx-pet-bubble {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
+}
+
+/* 靠边时气泡朝屏幕内侧展开，不被裁掉 */
+.xx-pet[data-bubble='start'] .xx-pet-bubble {
+  left: 0;
+  transform: translate(0, 8px) scale(0.96);
+}
+.xx-pet[data-bubble='end'] .xx-pet-bubble {
+  left: auto;
+  right: 0;
+  transform: translate(0, 8px) scale(0.96);
+}
+.xx-pet.is-active:is([data-bubble='start'], [data-bubble='end'])
+  .xx-pet-bubble {
+  transform: translate(0, 0) scale(1);
+}
+
+/* 思考中：机器人核心急促闪动，螃蟹快速挥钳 */
+.xx-pet.is-thinking .xx-pet-core {
+  animation-duration: 0.35s;
+}
+.xx-pet-crab.is-thinking :is(.xx-pet-arm-left, .xx-pet-arm-right) {
+  animation-duration: 0.5s;
+}
+.xx-pet.is-thinking .xx-pet-pupils {
+  animation: xx-pet-ponder 1.6s ease-in-out infinite;
 }
 
 
@@ -151,6 +182,11 @@
 @keyframes xx-pet-bob {
   0%, 100% { margin-top: 0; }
   50% { margin-top: -7px; }
+}
+
+@keyframes xx-pet-ponder {
+  0%, 100% { transform: translate(-3px, -3px); }
+  50% { transform: translate(3px, -3px); }
 }
 
 @keyframes xx-pet-glow {
