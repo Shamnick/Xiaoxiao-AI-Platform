@@ -194,8 +194,10 @@ var GeminiSafetySetting string
 var CohereSafetySetting string
 
 const (
-	RequestIdKey         = "X-Oneapi-Request-Id"
+	RequestIdKey         = "X-Xiaoxiao-Request-Id"
 	UpstreamRequestIdKey = "X-Upstream-Request-Id"
+	// NewAPIRequestIdHeader carries the request ID of some upstream gateways.
+	NewAPIRequestIdHeader = "X-Oneapi-Request-Id"
 )
 
 const (

@@ -23,7 +23,7 @@ var (
 )
 
 func printHelp() {
-	fmt.Println("Xiaoxiao AI Platform (xx-ai) " + Version + " - The next-generation LLM gateway and AI asset management system supports multiple languages.")
+	fmt.Println("Xiaoxiao AI Platform (xx-ai) " + Version + " - A unified gateway and console for chat, image, video and audio models.")
 	fmt.Println("Original Project: OneAPI by JustSong - https://github.com/songquanpeng/one-api")
 	fmt.Println("Repository: https://github.com/Shamnick/Xiaoxiao-AI-Platform")
 	fmt.Println("Usage: xx-ai [--port <port>] [--log-dir <log directory>] [--version] [--help]")

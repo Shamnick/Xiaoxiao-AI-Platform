@@ -26,7 +26,7 @@ type ClaudeError struct {
 type ErrorType string
 
 const (
-	ErrorTypeNewAPIError     ErrorType = "new_api_error"
+	ErrorTypeNewAPIError     ErrorType = "xiaoxiao_error"
 	ErrorTypeOpenAIError     ErrorType = "openai_error"
 	ErrorTypeClaudeError     ErrorType = "claude_error"
 	ErrorTypeMidjourneyError ErrorType = "midjourney_error"
@@ -223,6 +223,15 @@ func (e *NewAPIError) SetMessage(message string) {
 	e.Err = errors.New(message)
 }
 
+// publicErrorType hides an error type that carries an upstream address or names
+// the software an upstream gateway runs.
+func publicErrorType(value string, upstreamURLs []string) string {
+	if value == "new_api_error" || value == "one_api_error" || unsafePublicErrorField(value, upstreamURLs) {
+		return string(ErrorTypeUpstreamError)
+	}
+	return value
+}
+
 func unsafePublicErrorField(value string, upstreamURLs []string) bool {
 	return kitutil.PublicErrorText(value) != value || kitutil.MaskSensitiveInfo(value, upstreamURLs...) != value
 }
@@ -261,9 +270,7 @@ func (e *NewAPIError) ToOpenAIError(upstreamURLs ...string) OpenAIError {
 	if unsafePublicErrorField(result.Param, upstreamURLs) {
 		result.Param = ""
 	}
-	if unsafePublicErrorField(result.Type, upstreamURLs) {
-		result.Type = string(ErrorTypeUpstreamError)
-	}
+	result.Type = publicErrorType(result.Type, upstreamURLs)
 	if code := fmt.Sprint(result.Code); unsafePublicErrorField(code, upstreamURLs) || containsNetworkErrorDetail(result.Code) {
 		result.Code = ErrorCodeBadResponseStatusCode
 	}
@@ -298,9 +305,7 @@ func (e *NewAPIError) ToClaudeError(upstreamURLs ...string) ClaudeError {
 		}
 	}
 	result.Message = e.publicMessage(result.Message, upstreamURLs)
-	if unsafePublicErrorField(result.Type, upstreamURLs) {
-		result.Type = string(ErrorTypeUpstreamError)
-	}
+	result.Type = publicErrorType(result.Type, upstreamURLs)
 	if result.Message == "" {
 		result.Message = string(e.errorType)
 	}

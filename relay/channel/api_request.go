@@ -1,6 +1,7 @@
 package channel
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -592,7 +593,7 @@ func doRequest(c *gin.Context, req *http.Request, info *common.RelayInfo) (*http
 			resp.Proto)
 	}
 
-	if upID := resp.Header.Get(common2.RequestIdKey); upID != "" {
+	if upID := cmp.Or(resp.Header.Get(common2.RequestIdKey), resp.Header.Get(common2.NewAPIRequestIdHeader)); upID != "" {
 		c.Set(common2.UpstreamRequestIdKey, upID)
 	}
 

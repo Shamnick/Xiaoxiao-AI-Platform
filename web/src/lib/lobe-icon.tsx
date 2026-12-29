@@ -26,6 +26,7 @@ For commercial licensing, please contact support@quantumnous.com
  * - Size parameter: getLobeIcon("OpenAI", 20)
  */
 import { toc } from '@lobehub/icons/es/toc'
+import { SlidersHorizontal, Waypoints } from 'lucide-react'
 import {
   lazy,
   Suspense,
@@ -39,6 +40,8 @@ import { IconSub2api } from '@/assets/custom/icon-sub2api'
 import { IconWan } from '@/assets/custom/icon-wan'
 
 const CUSTOM_ICONS: Record<string, ComponentType<{ size?: number }>> = {
+  AdvancedCustom: SlidersHorizontal,
+  Gateway: Waypoints,
   SGLang: (props) => (
     <img
       src={sglangLogo}
@@ -160,7 +163,7 @@ export function getLobeIcon(
   const cacheKey = `${baseKey}.${variant}`
   let IconComponent = LAZY_ICONS.get(cacheKey)
   if (!IconComponent) {
-IconComponent = lazy(() =>
+    IconComponent = lazy(() =>
       import(
         /* webpackMode: "lazy-once" */
         /* webpackInclude: /[\\/]components[\\/](Mono|Avatar|Brand|BrandColor|Color|Combine|Text|TextCn|TextColor|Simple|Morden)\.js$/ */

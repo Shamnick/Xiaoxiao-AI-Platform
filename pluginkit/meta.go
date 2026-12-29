@@ -375,7 +375,7 @@ func cloneRelayRoutes(routes []dto.AdvancedCustomRoute) []dto.AdvancedCustomRout
 
 // Upstream kinds a plugin driver can address. Every driver speaks to its
 // vendor; a driver that also builds its own native-route URLs when the channel
-// points at another New API gateway declares UpstreamKindNewAPI in
+// points at another gateway of this kind declares UpstreamKindNewAPI in
 // meta.upstreams, which is what makes it bindable to a type-60 channel.
 const (
 	UpstreamKindVendor = "vendor"

@@ -42,6 +42,7 @@ func TestErrorMaskingExemptionRequiresLocalTokenCountError(t *testing.T) {
 			}
 			if tc.name == "upstream OpenAI code" {
 				assert.Equal(t, "count_token_failed", tc.err.ToOpenAIError(upstreamURL).Code)
+				assert.Equal(t, string(ErrorTypeUpstreamError), tc.err.ToOpenAIError(upstreamURL).Type, "the type must not name the upstream gateway software")
 			}
 		})
 	}

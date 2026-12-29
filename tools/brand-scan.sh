@@ -23,7 +23,7 @@ QUIET=0
 [ "${1:-}" = "--quiet" ] && QUIET=1
 
 # 需要拦截的品牌词
-PATTERN='new-api|newapi|New API|NewAPI|QuantumNous|Calcium-Ion|CalciumIon|One API|one-api|OneAPI|宇天|yutian|ytk'
+PATTERN='new-api|newapi|New API|NewAPI|QuantumNous|Calcium-Ion|CalciumIon|One API|one-api|OneAPI|Oneapi|oneapi-|New-Api|new_api_(error|refresh|has_session)|NEW_API_KEY|宇天|yutian|ytk'
 
 # 允许清单：命中这些模式的行不算残留
 ALLOW='github\.com/QuantumNous/new-api'
@@ -33,6 +33,7 @@ ALLOW="${ALLOW}|basellm\.github\.io"
 ALLOW="${ALLOW}|llm-metadata/api/newapi"
 ALLOW="${ALLOW}|newapi/(models|vendors)\.json"
 ALLOW="${ALLOW}|/api/i18n/[^/]*/newapi/"
+ALLOW="${ALLOW}|github\.com/QuantumNous/new-api-plugins/blob/main/docs/marketplace\.md"
 ALLOW="${ALLOW}|github\.com/Calcium-Ion/go-epay"
 ALLOW="${ALLOW}|Copyright \(C\) 2023-2026 QuantumNous"
 ALLOW="${ALLOW}|support@quantumnous\.com"
@@ -44,6 +45,8 @@ ALLOW="${ALLOW}|author: \{ name: \"QuantumNous\" \}"
 ALLOW="${ALLOW}|new-api:suno:artifact-key"
 # 插件上游类型字面量（协议契约）
 ALLOW="${ALLOW}|\bnew_api\b"
+# 识别并隐藏上游网关（new-api / one-api）自报的响应头与错误类型
+ALLOW="${ALLOW}|NewAPIRequestIdHeader|X-New-Api-Version|\"x-new-api-\"|X-Oneapi-Request-Id\", false|== \"new_api_error\"|Type: \"new_api_error\", Message"
 # 内部标识符（类型/常量/函数名，非品牌展示）
 ALLOW="${ALLOW}|NewAPI[A-Za-z]*"
 ALLOW="${ALLOW}|newAPI[A-Za-z]*"
@@ -76,7 +79,7 @@ ALLOW="${ALLOW}|songquanpeng/one-api"
 
 # 整文件跳过（法务文件 / 本脚本 / 版权头模板 / 依赖锁文件 / 模块定义 /
 # 插件与模块契约文档（内含功能性标识符与来源说明））
-SKIP_PATHS='^\./(LICENSE|NOTICE|THIRD-PARTY-LICENSES\.md|\.gitignore|tools/brand-scan\.sh|web/scripts/(add-copyright|format-with-protected-headers)\.mjs|go\.mod|go\.sum|web/bun\.lock|relaykit/go\.(mod|sum)|tokenkit/go\.(mod|sum)|pluginkit/go\.(mod|sum)|pluginkit/v1\.md|pluginkit/v1\.d\.ts|pluginkit/v1\.schema\.json|pluginkit/README\.md|relaykit/README\.md|tokenkit/README\.md):'
+SKIP_PATHS='^\./(LICENSE|NOTICE|THIRD-PARTY-LICENSES\.md|\.gitignore|tools/brand-scan\.sh|web/scripts/(add-copyright|format-with-protected-headers)\.mjs|go\.mod|go\.sum|web/bun\.lock|relaykit/go\.(mod|sum)|tokenkit/go\.(mod|sum)|pluginkit/go\.(mod|sum)|relaykit/README\.md|tokenkit/README\.md):'
 
 # 跳过的目录
 SKIP_DIRS=(node_modules dist .git bin build coverage .rsbuild .turbo logs data)

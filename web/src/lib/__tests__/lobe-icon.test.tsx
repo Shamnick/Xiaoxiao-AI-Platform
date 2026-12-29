@@ -135,6 +135,7 @@ describe('Lobe icons', () => {
       expect.arrayContaining([
         'OpenAI',
         'Claude.Color',
+        'Gateway',
         'SGLang',
         'Sub2API',
         'Wan',

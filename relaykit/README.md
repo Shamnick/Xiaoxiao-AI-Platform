@@ -57,7 +57,7 @@ go get github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit@latest
 
 | 包 | 内容 |
 |---|---|
-| `relaykit/dto` | 四种协议的请求、响应、流式事件和 usage 结构，以及 new-api 宿主共用的渠道、定价和用户设置结构 |
+| `relaykit/dto` | 四种协议的请求、响应、流式事件和 usage 结构，以及 本平台宿主共用的渠道、定价和用户设置结构 |
 | `relaykit/types` | 协议格式、错误、诊断、文件来源等共享类型 |
 | `relaykit/match` | 模型名规则的统一校验与匹配，支持精确名称、`re:` 正则和已有配置指定的匹配方式 |
 | `relaykit/relayconvert` | 请求、响应和流式转换入口 |
@@ -282,7 +282,7 @@ GOWORK=off go build ./...
 GOWORK=off go test ./...
 ```
 
-`GOWORK=off` 让模块脱离仓库的 workspace 单独构建，这是 new-api 对 RelayKit 改动的检查项。转换矩阵由 golden test 覆盖，协议输出变化确认是预期行为后更新快照：
+`GOWORK=off` 让模块脱离仓库的 workspace 单独构建，这是本仓库对 RelayKit 改动的检查项。转换矩阵由 golden test 覆盖，协议输出变化确认是预期行为后更新快照：
 
 ```bash
 GOWORK=off go test ./relayconvert -run TestGolden -update
@@ -294,4 +294,4 @@ RelayKit 处于 `v0.x`。公开 API 和 DTO 可能在小版本里变化，升级
 
 ## 许可证
 
-RelayKit 是 new-api 项目的一部分，遵循项目根目录中的 [GNU Affero General Public License v3.0](../LICENSE)。
+RelayKit 是小小科技 AI 平台的一部分，遵循项目根目录中的 [GNU Affero General Public License v3.0](../LICENSE)。

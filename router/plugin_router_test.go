@@ -1469,7 +1469,7 @@ export const native = {
 			wantJSON: `{"vendor":"early-a","path":"/only-a/submit","bodyIsNull":true,"code":"permission_denied","status":403}`,
 		},
 		{
-			name:     "shared task route keeps host new_api_error even when first candidate opts in",
+			name:     "shared task route keeps host xiaoxiao_error even when first candidate opts in",
 			method:   http.MethodPost,
 			path:     "/shared-early/submit",
 			status:   http.StatusUnauthorized,
@@ -1490,7 +1490,7 @@ export const native = {
 			wantHost: true,
 		},
 		{
-			name:     "read route on hybrid plugin keeps host new_api_error",
+			name:     "read route on hybrid plugin keeps host xiaoxiao_error",
 			method:   http.MethodGet,
 			path:     "/only-a/models",
 			status:   http.StatusUnauthorized,
@@ -1507,12 +1507,12 @@ export const native = {
 			outer.ServeHTTP(rec, req)
 			require.Equal(t, tc.status, rec.Code, rec.Body.String())
 			if tc.wantHost {
-				assert.Contains(t, rec.Body.String(), `"type":"new_api_error"`)
+				assert.Contains(t, rec.Body.String(), `"type":"xiaoxiao_error"`)
 				assert.NotContains(t, rec.Body.String(), `"vendor"`)
 				assert.NotContains(t, rec.Body.String(), `"bypassed"`)
 			} else {
 				assert.JSONEq(t, tc.wantJSON, rec.Body.String())
-				assert.NotContains(t, rec.Body.String(), `"new_api_error"`)
+				assert.NotContains(t, rec.Body.String(), `"xiaoxiao_error"`)
 			}
 		})
 	}

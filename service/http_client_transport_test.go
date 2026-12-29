@@ -18,6 +18,7 @@ import (
 
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/http2"
@@ -708,4 +709,26 @@ func TestRelayHTTP2HealthCheck(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestShouldCopyUpstreamHeaderHidesUpstreamGateway(t *testing.T) {
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	cases := []struct {
+		name string
+		copy bool
+	}{
+		{"Content-Type", true},
+		{"X-Ratelimit-Remaining-Requests", true},
+		{"Content-Length", false},
+		{"X-New-Api-Version", false},
+		{"X-Xiaoxiao-Version", false},
+		{"X-Oneapi-Request-Id", false},
+	}
+	for _, tc := range cases {
+		assert.Equal(t, tc.copy, ShouldCopyUpstreamHeader(c, tc.name, []string{"value"}), tc.name)
+	}
+	assert.Equal(t, "value", c.GetString(common.UpstreamRequestIdKey))
+
+	assert.False(t, ShouldCopyUpstreamHeader(c, common.RequestIdKey, []string{"own-kind"}))
+	assert.Equal(t, "own-kind", c.GetString(common.UpstreamRequestIdKey))
 }

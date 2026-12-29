@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -322,4 +323,25 @@ func TestAcquireLogExportLock(t *testing.T) {
 			releaseAgain()
 		})
 	}
+}
+
+func TestGetLogFilesListsServerLogs(t *testing.T) {
+	previous := *common.LogDir
+	*common.LogDir = t.TempDir()
+	t.Cleanup(func() { *common.LogDir = previous })
+	for _, name := range []string{"xx-ai-20260101000000.log", "start.log", "xx-ai-notes.txt"} {
+		require.NoError(t, os.WriteFile(filepath.Join(*common.LogDir, name), []byte("line\n"), 0o600))
+	}
+
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	GetLogFiles(c)
+
+	var response struct {
+		Data LogFilesResponse `json:"data"`
+	}
+	require.NoError(t, common.Unmarshal(recorder.Body.Bytes(), &response))
+	require.Len(t, response.Data.Files, 1)
+	assert.Equal(t, "xx-ai-20260101000000.log", response.Data.Files[0].Name)
+	assert.EqualValues(t, 5, response.Data.TotalSize)
 }

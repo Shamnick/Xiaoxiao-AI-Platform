@@ -39,6 +39,9 @@ func GetCurrentLogPath() string {
 	return currentLogPath
 }
 
+// LogFilePrefix starts the name of every log file this program writes.
+const LogFilePrefix = "xx-ai-"
+
 func SetupLogger() {
 	if *common.LogDir != "" {
 		ok := setupLogLock.TryLock()
@@ -49,7 +52,7 @@ func SetupLogger() {
 		defer func() {
 			setupLogLock.Unlock()
 		}()
-		logPath := filepath.Join(*common.LogDir, fmt.Sprintf("xx-ai-%s.log", time.Now().Format("20060102150405")))
+		logPath := filepath.Join(*common.LogDir, fmt.Sprintf("%s%s.log", LogFilePrefix, time.Now().Format("20060102150405")))
 		fd, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 		if err != nil {
 			log.Fatal(common.LogText("failed to open log file"))
