@@ -43,6 +43,7 @@ func TestTaskToOpenAIVideoStatusAndCompletedAt(t *testing.T) {
 		wantStatus          string
 		wantCompletedAt     int64
 		wantCompletedAtJSON bool
+		wantError           string
 	}{
 		{
 			name:            "not start maps to queued",
@@ -70,6 +71,12 @@ func TestTaskToOpenAIVideoStatusAndCompletedAt(t *testing.T) {
 			wantCompletedAt:     20,
 			wantCompletedAtJSON: true,
 		},
+		{
+			name:       "failure tells the reason",
+			task:       Task{TaskID: "t5", Status: TaskStatusFailure, FailReason: "The image may contain sensitive content"},
+			wantStatus: "failed",
+			wantError:  "The image may contain sensitive content",
+		},
 	}
 
 	for _, tt := range tests {
@@ -77,6 +84,12 @@ func TestTaskToOpenAIVideoStatusAndCompletedAt(t *testing.T) {
 			video := tt.task.ToOpenAIVideo()
 			assert.Equal(t, tt.wantStatus, video.Status)
 			assert.Equal(t, tt.wantCompletedAt, video.CompletedAt)
+			if tt.wantError != "" {
+				require.NotNil(t, video.Error)
+				assert.Equal(t, tt.wantError, video.Error.Message)
+			} else {
+				assert.Nil(t, video.Error)
+			}
 
 			encoded, err := common.Marshal(video)
 			require.NoError(t, err)

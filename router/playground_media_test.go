@@ -333,7 +333,7 @@ func TestStudioRelayWithGatewayPlugin(t *testing.T) {
 	status, body = call("GET", "/pg/videos/"+submit.ID, "", "")
 	require.Equal(t, 200, status, body)
 	require.Contains(t, body, `"status":"completed"`)
-	require.Contains(t, body, "https://studio.example/")
+	require.Contains(t, body, `"url":"/v1/tasks/`, "the studio plays videos from the address it was opened at")
 	require.Equal(t, 50_000, spent(), "50,000 reported tokens at $2 per million")
 
 	status, body = call("POST", "/pg/images/generations", "application/json", `{"model":"qwen-image-3.0","prompt":"lake","n":2,"resolution":"1K","aspect_ratio":"16:9"}`)

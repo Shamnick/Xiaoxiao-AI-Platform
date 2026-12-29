@@ -1,48 +1,23 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { api } from '@/lib/api'
-import { useAuthStore } from '@/stores/auth-store'
 
-import { Studio } from '..'
+import { useDraftStore } from '../draft-store'
+import {
+  catalogue,
+  pickModel,
+  renderStudio,
+  resetStudio,
+  signIn,
+} from './render-studio'
 
 vi.mock('@/lib/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }))
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}))
 
-afterEach(() => {
-  cleanup()
-  sessionStorage.clear()
+afterEach(async () => {
+  await resetStudio()
   vi.clearAllMocks()
-  useAuthStore.getState().auth.reset()
 })
-
-function renderStudio() {
-  const root = createRootRoute()
-  const route = createRoute({
-    getParentRoute: () => root,
-    path: '/studio',
-    component: Studio,
-  })
-  const router = createRouter({
-    routeTree: root.addChildren([route]),
-    history: createMemoryHistory({ initialEntries: ['/studio'] }),
-  })
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  )
-}
 
 it('allows guest drafts and links back to the studio without requesting media', async () => {
   renderStudio()
@@ -63,172 +38,144 @@ it('restores the active medium and both edited examples after sign-in', async ()
   fireEvent.click(
     await screen.findByRole('button', { name: 'Misty mountains' })
   )
-  expect(screen.getByDisplayValue(/pine forest/)).toBe(
-    screen.getByRole('textbox')
-  )
+  expect(screen.getByRole('textbox')).toHaveDisplayValue(/pine forest/)
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: '湖上晨雾' },
   })
   fireEvent.click(screen.getByRole('tab', { name: 'Video' }))
   fireEvent.click(screen.getByRole('button', { name: 'Rainy night street' }))
-  expect(screen.getByDisplayValue(/raindrops/)).toBe(
-    screen.getByRole('textbox')
-  )
+  expect(screen.getByRole('textbox')).toHaveDisplayValue(/raindrops/)
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: '雨后街角' },
   })
   cleanup()
-  useAuthStore.getState().auth.setUser({ id: 1, username: 'artist', role: 1 })
-  vi.mocked(api.get).mockResolvedValue({
-    data: { data: { image: [], video: ['motion'] } },
-  })
+  useDraftStore.getState().reset()
+  signIn()
+  vi.mocked(api.get).mockResolvedValue(catalogue({ video: ['motion'] }))
   renderStudio()
-  await screen.findByRole('option', { name: 'motion' })
+  await screen.findByText('motion')
   expect(screen.getByRole('textbox')).toHaveValue('雨后街角')
   fireEvent.click(screen.getByRole('tab', { name: 'Image' }))
   expect(screen.getByRole('textbox')).toHaveValue('湖上晨雾')
   expect(api.post).not.toHaveBeenCalled()
 })
 
-it('loads the session catalog and sends the chosen image model', async () => {
-  useAuthStore.getState().auth.setUser({ id: 1, username: 'artist', role: 1 })
-  vi.mocked(api.get).mockResolvedValue({
-    data: {
-      data: {
-        image: [
-          { name: 'ink', parameters: [] },
-          {
-            name: 'canvas',
-            parameters: [
-              { name: 'n', type: 'number', minimum: 1, maximum: 128 },
-            ],
-          },
-        ],
-        video: [
-          {
-            name: 'sora-2',
-            parameters: [
-              { name: 'seconds', type: 'enum', values: ['4', '8'] },
-              { name: 'size', type: 'enum', values: ['720x1280', '1280x720'] },
-            ],
-          },
-        ],
-      },
-    },
-  })
-  vi.mocked(api.post).mockResolvedValue({
-    data: { data: [{ url: '/image.png' }] },
-  })
+it('finds a model by name and by vendor', async () => {
+  signIn()
+  vi.mocked(api.get).mockResolvedValue(
+    catalogue({ image: ['gpt-image-2', 'qwen-image-3.0', 'qwen-image-3.0-pro'] })
+  )
   renderStudio()
-  await screen.findByRole('option', { name: 'canvas' })
-  expect(api.get).toHaveBeenCalledWith(
-    '/pg/media/models?parameters=1',
-    expect.objectContaining({ signal: expect.anything() })
-  )
-  expect(screen.queryByRole('option', { name: 'motion' })).toBeNull()
-  fireEvent.change(screen.getByRole('combobox'), {
-    target: { value: 'canvas' },
+  await screen.findByText('gpt-image-2')
+  fireEvent.click(screen.getByRole('combobox', { name: 'Model' }))
+  const vendors = await screen.findByRole('group', { name: 'Vendor' })
+  fireEvent.click(within(vendors).getByRole('button', { name: /Qwen/ }))
+  expect(screen.getAllByRole('option')).toHaveLength(2)
+  fireEvent.click(within(vendors).getByRole('button', { name: 'All' }))
+  fireEvent.change(screen.getByPlaceholderText('Search models'), {
+    target: { value: 'gpt' },
   })
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'harbor' } })
-  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '129' } })
-  fireEvent.submit(screen.getByRole('form'))
-  expect(api.post).not.toHaveBeenCalled()
-  fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '3' } })
-  fireEvent.submit(screen.getByRole('form'))
-  await screen.findByRole('img')
-  expect(api.post).toHaveBeenCalledWith(
-    '/pg/images/generations',
-    { model: 'canvas', prompt: 'harbor', n: 3 },
-    expect.anything()
-  )
-  fireEvent.click(screen.getByRole('tab', { name: 'Video' }))
-  await screen.findByRole('option', { name: 'sora-2' })
-  fireEvent.change(screen.getByLabelText('Video duration (seconds)'), {
-    target: { value: '8' },
-  })
-  fireEvent.change(screen.getByLabelText('Output size'), {
-    target: { value: '1280x720' },
-  })
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'waves' } })
-  vi.mocked(api.post).mockResolvedValueOnce({
-    data: { status: 'completed', url: '/video.mp4' },
-  })
-  fireEvent.submit(screen.getByRole('form'))
-  await screen.findByRole('link', { name: /Download/ })
-  expect(api.post).toHaveBeenLastCalledWith(
-    '/pg/videos',
-    { model: 'sora-2', prompt: 'waves', seconds: '8', size: '1280x720' },
-    expect.anything()
-  )
+  expect(screen.getAllByRole('option')).toHaveLength(1)
 })
 
-it('shows advanced parameters for routed models without reference uploads', async () => {
-  useAuthStore.getState().auth.setUser({ id: 1, username: 'artist', role: 1 })
-  vi.mocked(api.get).mockResolvedValue({
-    data: {
-      data: {
-        image: [],
-        video: [
-          {
-            name: 'relay-video',
-            protocol: 'openai_video',
-            allow_custom_params: true,
-            parameters: [],
-          },
-        ],
-      },
-    },
-  })
+it('shows only what the chosen model supports and keeps choices both share', async () => {
+  signIn()
+  const seconds = { name: 'seconds', type: 'integer', minimum: 4, default: 5 }
+  const resolution = { name: 'resolution', type: 'enum', default: '720p' }
+  vi.mocked(api.get).mockResolvedValue(
+    catalogue({
+      video: [
+        {
+          name: 'long',
+          parameters: [
+            { ...seconds, maximum: 30 },
+            { ...resolution, values: ['720p', '1080p', '4k'] },
+          ],
+          modes: [{ name: 'text' }, { name: 'first_frame' }],
+        },
+        {
+          name: 'short',
+          parameters: [
+            { ...seconds, maximum: 10 },
+            { ...resolution, values: ['720p', '1080p'] },
+          ],
+        },
+      ],
+    })
+  )
   renderStudio()
   fireEvent.click(await screen.findByRole('tab', { name: 'Video' }))
-  await screen.findByRole('option', { name: 'relay-video' })
-  fireEvent.change(screen.getByRole('combobox'), {
-    target: { value: 'relay-video' },
-  })
-  expect(screen.getByLabelText('Custom parameters (JSON)')).toBeInTheDocument()
+  const lengths = () => screen.getAllByRole('button', { name: /^\d+ s$/ })
+  const tier = () => screen.getByRole('group', { name: 'Resolution' })
+  expect(within(tier()).getByRole('button', { name: '4K' })).toBeVisible()
+  fireEvent.click(within(tier()).getByRole('button', { name: '1080p' }))
+  expect(lengths()).toHaveLength(8)
+  expect(screen.getByRole('group', { name: 'Generation mode' })).toBeVisible()
+
+  await pickModel('short')
+
+  expect(within(tier()).queryByRole('button', { name: '4K' })).toBeNull()
+  expect(within(tier()).getByRole('button', { name: '1080p' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  expect(lengths()).toHaveLength(5)
+  expect(screen.queryByRole('group', { name: 'Generation mode' })).toBeNull()
+})
+
+it('asks for the pictures a mode needs before it can generate', async () => {
+  signIn()
+  vi.mocked(api.get).mockResolvedValue(
+    catalogue({
+      video: [
+        {
+          name: 'motion',
+          modes: [{ name: 'text' }, { name: 'first_last_frame' }],
+        },
+      ],
+    })
+  )
+  renderStudio()
+  fireEvent.click(await screen.findByRole('tab', { name: 'Video' }))
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'waves' } })
+  expect(screen.getByRole('button', { name: 'Generate' })).toBeEnabled()
+  fireEvent.click(screen.getByRole('button', { name: 'First and last frame' }))
+  expect(screen.getByText('Add the first frame.')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Generate' })).toBeDisabled()
 })
 
 it('shows no untranslated Chinese in the English interface', async () => {
-  useAuthStore.getState().auth.setUser({ id: 1, username: 'artist', role: 1 })
-  vi.mocked(api.get).mockResolvedValue({
-    data: {
-      data: {
-        image: [],
-        video: [
-          {
-            name: 'motion',
-            allow_custom_params: true,
-            parameters: [
-              { name: 'seconds', type: 'integer', minimum: 1, maximum: 16 },
-              { name: 'watermark', type: 'boolean', default: true },
-              { name: 'negative_prompt', type: 'text' },
-              {
-                name: 'size',
-                type: 'enum',
-                values: ['1:1'],
-                allow_custom: true,
-              },
-            ],
-            reference: {
-              max_images: 4,
-              max_videos: 1,
-              last_frame: true,
-              mask: true,
-            },
+  signIn()
+  vi.mocked(api.get).mockResolvedValue(
+    catalogue({
+      video: [
+        {
+          name: 'motion',
+          allow_custom_params: true,
+          parameters: [
+            { name: 'seconds', type: 'integer', minimum: 1, maximum: 16 },
+            { name: 'watermark', type: 'boolean', default: true },
+            { name: 'negative_prompt', type: 'text' },
+            { name: 'size', type: 'enum', values: ['1:1'], allow_custom: true },
+          ],
+          reference: {
+            max_images: 4,
+            max_videos: 1,
+            last_frame: true,
+            mask: true,
           },
-        ],
-      },
-    },
-  })
+        },
+      ],
+    })
+  )
   renderStudio()
   fireEvent.click(await screen.findByRole('tab', { name: 'Video' }))
-  await screen.findByRole('option', { name: 'motion' })
-  const seconds = screen.getByLabelText('Video duration (seconds)')
-  fireEvent.change(seconds, { target: { value: '17' } })
-  fireEvent.change(screen.getByLabelText('Custom parameters (JSON)'), {
+  const modes = screen.getByRole('group', { name: 'Generation mode' })
+  fireEvent.click(within(modes).getByRole('button', { name: 'Reference video' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Advanced parameters' }))
+  fireEvent.change(await screen.findByLabelText('Custom parameters (JSON)'), {
     target: { value: '{' },
   })
-
-  expect(seconds).toHaveAttribute('aria-invalid', 'true')
+  expect(screen.getByRole('alert')).toBeVisible()
   expect(document.body.innerHTML).not.toMatch(/\p{Script=Han}/u)
 })

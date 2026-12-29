@@ -13,16 +13,13 @@
         "zh": "通过多元 AI 使用多家厂商的图片与视频模型"
       },
       "task": true,
-      "protocols": [
-        "openai_video",
-        "openai_image"
-      ],
+      "protocols": ["openai_video", "openai_image"],
       "latest": "1.0.0",
       "versions": [
         {
           "version": "1.0.0",
           "path": "market/duoyuan/plugin.js",
-          "sha256": "25d4ca5cdaab144491ec601e6c5e0d62f93f0b63bb8b8d71333fe75a8ca9beed",
+          "sha256": "a376073f278a080332ec45e67841da7960f72c5905a97251c955591b8ba6f951",
           "minApiVersion": 1,
           "kind": "task",
           "baseUrl": "https://zx1.deepwl.net"

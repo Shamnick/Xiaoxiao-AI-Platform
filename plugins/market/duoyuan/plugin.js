@@ -195,6 +195,7 @@ const PIXELS_2K = {
 // Largest frame area of each tier, used to size a Seedance reservation.
 const FRAME_PIXELS = { "480p": 428544, "720p": 927408, "1080p": 2088960, "2k": 3686400, "4k": 8355840 };
 const MAX_PROMPT_LENGTH = 32000;
+const MAX_SEED = 2147483647;
 const MAX_INLINE_IMAGE_BYTES = 31457280;
 const GPT_INPUT_IMAGE_TOKENS = 2048;
 
@@ -313,6 +314,10 @@ function videoControls(video) {
   }
   if (video.ratios) parameters.push({ name: "aspect_ratio", type: "enum", values: video.ratios, default: "16:9" });
   if (video.audio) parameters.push({ name: "audio", type: "boolean", default: true });
+  if (video.family === "seedance" || video.family === "wan") {
+    parameters.push({ name: "seed", type: "integer", minimum: 0, maximum: MAX_SEED });
+    parameters.push({ name: "watermark", type: "boolean", default: false });
+  }
   const modes = [{ name: "text" }];
   // A frame sets the picture, so its ratio is followed wherever that is offered.
   const frame = {};
@@ -346,6 +351,7 @@ function imageControls(image) {
     parameters.push({ name: "aspect_ratio", type: "enum", values: image.ratios, ...(image.family === "gemini" ? {} : { default: "1:1" }) });
     if (!image.fixedResolution) parameters.push({ name: "resolution", type: "enum", values: image.resolutions, default: image.resolutions[0] });
   }
+  if (image.family === "seedream" || image.family === "qwen") parameters.push({ name: "watermark", type: "boolean", default: false });
   if (image.count) parameters.push({ name: "n", type: "integer", minimum: 1, maximum: image.count, default: 1 });
   return { parameters, modes: [{ name: "text" }, { name: "reference_images", min_images: 1, max_images: image.images }] };
 }
@@ -523,7 +529,7 @@ function decodeVideo(ctx) {
   else if (fields.audio !== undefined) throw new Error("this model does not take audio");
   if (["seedance", "wan"].includes(video.family)) {
     request.watermark = readBoolean("watermark", fields.watermark, false);
-    const seed = readInteger("seed", fields.seed, 0, 2147483647);
+    const seed = readInteger("seed", fields.seed, 0, MAX_SEED);
     if (seed !== undefined) request.seed = seed;
   } else if (fields.seed !== undefined || fields.watermark !== undefined) throw new Error("this model does not take seed or watermark");
   let action = "text_to_video";

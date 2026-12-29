@@ -729,5 +729,10 @@ func (t *Task) ToOpenAIVideo() *dto.OpenAIVideo {
 			openAIVideo.CompletedAt = t.UpdatedAt
 		}
 	}
+	if t.Status == TaskStatusFailure {
+		if reason := strings.TrimSpace(t.PublicFailReason()); reason != "" {
+			openAIVideo.Error = &dto.OpenAIVideoError{Message: reason, Code: "video_generation_failed"}
+		}
+	}
 	return openAIVideo
 }

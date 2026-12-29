@@ -5,6 +5,7 @@ import (
 	"math"
 	"mime"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 	"strconv"
@@ -791,6 +792,11 @@ func writePlaygroundVideo(c *gin.Context, task *model.Task) {
 		if err != nil {
 			writeTaskArtifactError(c, 500, "artifact_url_error", "Failed to build artifact content URL")
 			return
+		}
+		// The studio is served by this gateway, under whichever address the
+		// viewer opened; the configured public address may be unreachable there.
+		if parsed, err := url.Parse(contentURL); err == nil {
+			contentURL = parsed.RequestURI()
 		}
 	}
 	c.JSON(http.StatusOK, struct {

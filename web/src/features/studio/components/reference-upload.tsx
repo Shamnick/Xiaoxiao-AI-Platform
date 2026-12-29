@@ -21,12 +21,11 @@ import {
   splitUrlInput,
   validateImageFile,
   validateVideoFile,
-} from './assets'
-import type { AssetItem } from './params'
+} from '../assets'
+import type { AssetItem } from '../params'
 
 type CommonSlotProps = {
   disabled?: boolean
-  onTrackUrl: (url: string) => void
 }
 
 function releaseItem(item: AssetItem | null) {
@@ -100,7 +99,6 @@ export function ReferenceImagesField({
   items,
   disabled,
   onChange,
-  onTrackUrl,
 }: {
   idPrefix: string
   maxImages: number
@@ -136,7 +134,6 @@ export function ReferenceImagesField({
         continue
       }
       const objectUrl = safeCreateObjectUrl(file)
-      onTrackUrl(objectUrl)
       accepted.push(assetFromFile(file, objectUrl))
       count += 1
     }
@@ -307,7 +304,6 @@ export function SingleImageSlot({
   item,
   disabled,
   onChange,
-  onTrackUrl,
 }: {
   idPrefix: string
   fieldKey: string
@@ -344,7 +340,6 @@ export function SingleImageSlot({
       return
     }
     const objectUrl = safeCreateObjectUrl(file)
-    onTrackUrl(objectUrl)
     setSingle(assetFromFile(file, objectUrl))
     setError('')
   }
@@ -468,23 +463,23 @@ export function SingleImageSlot({
 export function ReferenceVideoSlot({
   idPrefix,
   maxVideoMb,
+  maxSeconds,
+  acceptsWebm = true,
   item,
-  urlText,
   disabled,
-  onUrlTextChange,
   onChange,
-  onTrackUrl,
 }: {
   idPrefix: string
   maxVideoMb: number
+  maxSeconds?: number
+  acceptsWebm?: boolean
   item: AssetItem | null
-  urlText: string
-  onUrlTextChange: (value: string) => void
   onChange: (item: AssetItem | null) => void
 } & CommonSlotProps) {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
+  const [urlText, setUrlText] = useState('')
   const inputId = `${idPrefix}-reference-video`
   const urlInputId = `${idPrefix}-reference-video-url`
 
@@ -496,13 +491,15 @@ export function ReferenceVideoSlot({
   function acceptFiles(files: File[]) {
     const file = files[0]
     if (!file) return
-    const invalid = validateVideoFile(file, maxVideoMb, t)
+    const invalid =
+      file.type === 'video/webm' && !acceptsWebm
+        ? t('This model reads MP4 and MOV videos only.')
+        : validateVideoFile(file, maxVideoMb, t)
     if (invalid) {
       setError(invalid)
       return
     }
     const objectUrl = safeCreateObjectUrl(file)
-    onTrackUrl(objectUrl)
     setSingle(assetFromFile(file, objectUrl))
     setError('')
   }
@@ -514,7 +511,7 @@ export function ReferenceVideoSlot({
       return
     }
     setSingle(assetFromUrl(url))
-    onUrlTextChange('')
+    setUrlText('')
     setError('')
   }
 
@@ -549,7 +546,11 @@ export function ReferenceVideoSlot({
           }}
         />
         <p className='text-muted-foreground text-xs'>
-          {t('MP4 / WebM / MOV, or paste a video link')}
+          {acceptsWebm
+            ? t('MP4 / WebM / MOV, or paste a video link')
+            : t('MP4 / MOV, or paste a video link')}
+          {maxSeconds !== undefined &&
+            ` · ${t('up to {{count}} s', { count: maxSeconds })}`}
         </p>
         <div>
           <Button
@@ -575,7 +576,7 @@ export function ReferenceVideoSlot({
             placeholder='https://example.com/video.mp4'
             value={urlText}
             disabled={disabled}
-            onChange={(event) => onUrlTextChange(event.target.value)}
+            onChange={(event) => setUrlText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault()

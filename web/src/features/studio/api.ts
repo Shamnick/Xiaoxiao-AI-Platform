@@ -2,12 +2,16 @@ import i18next from 'i18next'
 import { z } from 'zod'
 
 import { api } from '@/lib/api'
-import { requireServerSuccess } from '@/lib/server-error-message'
+import {
+  getServerErrorMessage,
+  requireServerSuccess,
+} from '@/lib/server-error-message'
 
 import { assetToPayload } from './assets'
 import type { AssetItem } from './params'
 
-export type Medium = 'image' | 'video'
+export type Medium = 'image' | 'video' | 'audio'
+export type AudioTask = 'speech' | 'transcription'
 export type MediaParameterType =
   | 'enum'
   | 'number'
@@ -30,6 +34,18 @@ export type MediaParameter = {
   advanced?: boolean
 }
 
+/** One way to start a generation, declared by the model's plugin. */
+export type MediaMode = {
+  name: string
+  min_images?: number
+  max_images?: number
+  max_video_seconds?: number
+  /** Parameters that replace the model's own of the same name. */
+  parameters?: MediaParameter[]
+  /** Parameters the mode does not take. */
+  omit?: string[]
+}
+
 export type MediaModel = {
   name: string
   provider?: string
@@ -38,11 +54,15 @@ export type MediaModel = {
   prompt_required?: boolean
   parameters: MediaParameter[]
   reference?: MediaReference
+  modes?: MediaMode[]
+  /** References must be links; local files are stored upstream first. */
+  upload?: boolean
+  task?: AudioTask
 }
 
 export type MediaInput = {
   model: string
-  prompt: string
+  prompt?: string
   reference_images?: string[]
   mask?: string
   last_frame?: string
@@ -105,6 +125,15 @@ const mediaReference = z.object({
   hint: z.string().optional().catch(undefined),
 })
 
+const mediaMode = z.object({
+  name: z.string(),
+  min_images: z.number().optional().catch(undefined),
+  max_images: z.number().optional().catch(undefined),
+  max_video_seconds: z.number().optional().catch(undefined),
+  parameters: z.array(mediaParameter).optional().catch(undefined),
+  omit: z.array(z.string()).optional().catch(undefined),
+})
+
 const modelObject = z.object({
   name: z.string(),
   provider: z.string().optional().catch(undefined),
@@ -113,6 +142,9 @@ const modelObject = z.object({
   prompt_required: z.boolean().optional().catch(undefined),
   parameters: z.array(mediaParameter).optional().catch(undefined),
   reference: mediaReference.optional().catch(undefined),
+  modes: z.array(mediaMode).optional().catch(undefined),
+  upload: z.boolean().optional().catch(undefined),
+  task: z.enum(['speech', 'transcription']).optional().catch(undefined),
 })
 
 const modelNames = z
@@ -132,9 +164,17 @@ const modelNames = z
   .optional()
   .transform((items) => items ?? [])
 
-const modelCatalog = z.object({ image: modelNames, video: modelNames })
+const modelCatalog = z.object({
+  image: modelNames,
+  video: modelNames,
+  audio: modelNames,
+})
 
-export async function fetchMediaModels(signal: AbortSignal) {
+export type MediaCatalogue = z.infer<typeof modelCatalog>
+
+export async function fetchMediaModels(
+  signal: AbortSignal
+): Promise<MediaCatalogue> {
   const { data } = await api.get('/pg/media/models?parameters=1', { signal })
   const parsed = modelCatalog.safeParse(requireServerSuccess(data)?.data)
   if (!parsed.success) {
@@ -195,18 +235,90 @@ export async function generateImages(input: MediaInput, signal: AbortSignal) {
   return [...new Set(urls)]
 }
 
+const uploadedLinks = new WeakMap<File, Map<string, Promise<string>>>()
+
+/** Stores a local reference at the model's upstream, once per file and model. */
+async function uploadReference(model: string, file: File): Promise<string> {
+  const links = uploadedLinks.get(file) ?? new Map<string, Promise<string>>()
+  uploadedLinks.set(file, links)
+  const known = links.get(model)
+  if (known) return known
+  const form = new FormData()
+  form.append('model', model)
+  form.append('file', file)
+  const upload = api
+    .post('/pg/media/uploads', form, { timeout: GENERATION_TIMEOUT_MS })
+    .then(({ data }) => z.object({ url: z.string().url() }).parse(data).url)
+  links.set(model, upload)
+  upload.catch(() => links.delete(model))
+  return upload
+}
+
+export type GenerationAssets = {
+  images?: AssetItem[]
+  firstFrame?: AssetItem | null
+  lastFrame?: AssetItem | null
+  mask?: AssetItem | null
+  video?: AssetItem | null
+}
+
+// Plugins that declare modes all read this one request; the plugin turns it
+// into the vendor's own.
+async function modePayload(
+  model: MediaModel,
+  input: MediaInput,
+  assets: GenerationAssets,
+  medium: Medium,
+  edit: boolean
+): Promise<MediaInput> {
+  const resolve = (asset: AssetItem) =>
+    model.upload && asset.file
+      ? uploadReference(model.name, asset.file)
+      : assetToPayload(asset)
+  const payload: MediaInput = { ...input }
+  if (assets.firstFrame) payload.image = await resolve(assets.firstFrame)
+  if (assets.lastFrame) payload.last_frame = await resolve(assets.lastFrame)
+  if (assets.images?.length) {
+    const links = await Promise.all(assets.images.map(resolve))
+    payload[medium === 'video' ? 'reference_images' : 'images'] = links
+  }
+  if (assets.video) payload.reference_video = await resolve(assets.video)
+  if (edit) payload.video_mode = 'edit'
+  return payload
+}
+
+// These providers read their own settings from metadata.
+const METADATA_PARAMETERS: Record<string, readonly string[]> = {
+  doubao: ['ratio', 'generate_audio'],
+  hailuo: ['ratio'],
+}
+
 export async function generationPayload(
   model: MediaModel,
   input: MediaInput,
-  assets: {
-    images?: AssetItem[]
-    lastFrame?: AssetItem | null
-    mask?: AssetItem | null
-    video?: AssetItem | null
-  }
+  chosen: GenerationAssets,
+  medium: Medium = 'image',
+  edit = false
 ): Promise<MediaInput> {
+  if (model.modes?.length) {
+    return modePayload(model, input, chosen, medium, edit)
+  }
+  const assets = {
+    ...chosen,
+    images: [
+      ...(chosen.firstFrame ? [chosen.firstFrame] : []),
+      ...(chosen.images ?? []),
+    ],
+  }
   const payload: MediaInput = { ...input }
-  const imageUrls = await Promise.all((assets.images ?? []).map(assetToPayload))
+  if (medium === 'video') {
+    for (const name of METADATA_PARAMETERS[model.provider ?? ''] ?? []) {
+      if (payload[name] === undefined) continue
+      payload.metadata = { ...payload.metadata, [name]: payload[name] }
+      delete payload[name]
+    }
+  }
+  const imageUrls = await Promise.all(assets.images.map(assetToPayload))
   const lastFrame = assets.lastFrame
     ? await assetToPayload(assets.lastFrame)
     : undefined
@@ -218,7 +330,7 @@ export async function generationPayload(
   if (
     urlOnlyProvider &&
     [
-      ...(assets.images ?? []),
+      ...assets.images,
       ...(assets.lastFrame ? [assets.lastFrame] : []),
       ...(assets.video ? [assets.video] : []),
       ...(assets.mask ? [assets.mask] : []),
@@ -331,7 +443,27 @@ export function extractTaskError(error: unknown): string | undefined {
   return undefined
 }
 
-function waitForPoll(signal: AbortSignal) {
+/** What went wrong, in the words of the provider when it sent any. */
+export function failureText(error: unknown): string {
+  const text = getServerErrorMessage(error)
+  const json = /\{.*\}/s.exec(text)
+  if (!json) return text
+  try {
+    const reply = JSON.parse(json[0])
+    return extractTaskError(reply.error) ?? extractTaskError(reply) ?? text
+  } catch {
+    return text
+  }
+}
+
+/** The task may still finish: the page only stopped hearing about it. */
+class TaskPendingError extends Error {}
+
+export function isTaskPending(error: unknown): boolean {
+  return error instanceof TaskPendingError
+}
+
+function waitForPoll(signal: AbortSignal, delay: number) {
   signal.throwIfAborted()
   return new Promise<void>((resolve, reject) => {
     const abort = () => {
@@ -341,7 +473,7 @@ function waitForPoll(signal: AbortSignal) {
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', abort)
       resolve()
-    }, 3000)
+    }, delay)
     signal.addEventListener('abort', abort, { once: true })
   })
 }
@@ -355,62 +487,160 @@ const FAILURE_STATUSES = new Set([
   'expired',
 ])
 
+type VideoState = { id?: string; url?: string; progress?: number }
+
+/** Reads one task reply; throws when the task ended without a video. */
+function readVideoTask(data: unknown): VideoState {
+  requireServerSuccess(data as never)
+  const body = data as { data?: unknown } | null
+  const parsed = videoTask.safeParse(body?.data ?? data)
+  if (!parsed.success) throw invalidResult()
+  const task = parsed.data
+  const status = task.status?.toLowerCase()
+  const errorMessage = extractTaskError(task.error)
+  if (errorMessage || (status && FAILURE_STATUSES.has(status))) {
+    throw new Error(
+      errorMessage ?? i18next.t('Generation failed. Try again later.'),
+      { cause: task }
+    )
+  }
+  const url =
+    task.url ??
+    task.video_url ??
+    task.metadata?.url ??
+    task.content?.video_url
+  const finished = (status && SUCCESS_STATUSES.has(status)) || (!status && url)
+  if (finished && !url) {
+    throw new Error(
+      i18next.t('The task finished without returning a playable video.'),
+      { cause: task }
+    )
+  }
+  const percent = String(task.progress ?? '')
+    .trim()
+    .replace(/%$/, '')
+  const progress =
+    percent && Number.isFinite(Number(percent))
+      ? Math.max(0, Math.min(100, Number(percent)))
+      : undefined
+  return {
+    id: task.task_id || task.id,
+    url: finished ? url : undefined,
+    progress: finished ? 100 : progress,
+  }
+}
+
+// Long, high-resolution videos can take most of an hour.
+const FAST_POLLS = 100
+const FAST_POLL_MS = 3000
+const SLOW_POLL_MS = 10_000
+const MAX_POLLS = 400
+const MAX_MISSED_POLLS = 5
+
+/** Waits for a video task and returns its link. */
+export async function pollVideo(
+  taskId: string,
+  signal: AbortSignal,
+  onProgress?: (value: number) => void
+): Promise<string[]> {
+  let missed = 0
+  for (let poll = 0; poll < MAX_POLLS; poll++) {
+    await waitForPoll(signal, poll < FAST_POLLS ? FAST_POLL_MS : SLOW_POLL_MS)
+    let data: unknown
+    try {
+      ;({ data } = await api.get(`/pg/videos/${encodeURIComponent(taskId)}`, {
+        signal,
+      }))
+      missed = 0
+    } catch (error) {
+      signal.throwIfAborted()
+      const status = (error as { response?: { status?: number } }).response
+        ?.status
+      // The task is gone or not the viewer's: asking again cannot help.
+      if (status && status >= 400 && status < 500 && status !== 429) throw error
+      missed += 1
+      if (missed < MAX_MISSED_POLLS) continue
+      throw new TaskPendingError(
+        i18next.t('The connection was lost while waiting for the video.'),
+        { cause: error }
+      )
+    }
+    const state = readVideoTask(data)
+    if (state.progress !== undefined) onProgress?.(state.progress)
+    if (state.url) return [state.url]
+  }
+  throw new TaskPendingError(i18next.t('Video status check timed out.'))
+}
+
 export async function generateVideo(
   input: MediaInput,
   signal: AbortSignal,
   onTask: (id: string) => void,
   onProgress?: (value: number) => void
-) {
-  let { data } = await api.post('/pg/videos', input, {
+): Promise<string[]> {
+  const { data } = await api.post('/pg/videos', input, {
     signal,
     timeout: GENERATION_TIMEOUT_MS,
   })
-  let taskId: string | undefined
-  for (let poll = 0; poll <= 200; poll++) {
-    signal.throwIfAborted()
-    requireServerSuccess(data)
-    const parsed = videoTask.safeParse(data?.data ?? data)
-    if (!parsed.success) throw invalidResult()
-    const task = parsed.data
-    const status = task.status?.toLowerCase()
-    const errorMessage = extractTaskError(task.error)
-    if (errorMessage || (status && FAILURE_STATUSES.has(status))) {
-      throw new Error(
-        errorMessage ?? i18next.t('Generation failed. Try again later.'),
-        { cause: task }
-      )
-    }
-    const percent = String(task.progress ?? '')
-      .trim()
-      .replace(/%$/, '')
-    if (percent && Number.isFinite(Number(percent))) {
-      onProgress?.(Math.max(0, Math.min(100, Number(percent))))
-    }
-    const url =
-      task.url ??
-      task.video_url ??
-      task.metadata?.url ??
-      task.content?.video_url
-    if ((status && SUCCESS_STATUSES.has(status)) || (!status && url)) {
-      if (!url) {
-        throw new Error(
-          i18next.t('The task finished without returning a playable video.'),
-          { cause: task }
-        )
-      }
-      onProgress?.(100)
-      return [url]
-    }
-    if (!taskId) {
-      taskId = task.task_id || task.id
-      if (!taskId) throw invalidResult()
-      onTask(taskId)
-    }
-    if (poll === 200) break
-    await waitForPoll(signal)
-    ;({ data } = await api.get(`/pg/videos/${encodeURIComponent(taskId)}`, {
+  const state = readVideoTask(data)
+  if (state.url) return [state.url]
+  if (!state.id) throw invalidResult()
+  if (state.progress !== undefined) onProgress?.(state.progress)
+  onTask(state.id)
+  return pollVideo(state.id, signal, onProgress)
+}
+
+/** Signed content links expire; the task hands out a fresh one. */
+export async function refreshVideoLink(
+  taskId: string
+): Promise<string | undefined> {
+  const { data } = await api.get(`/pg/videos/${encodeURIComponent(taskId)}`)
+  return readVideoTask(data).url
+}
+
+export async function generateSpeech(
+  input: MediaInput,
+  signal: AbortSignal
+): Promise<Blob> {
+  const { data } = await api
+    .post<Blob>('/pg/audio/speech', input, {
       signal,
-    }))
+      responseType: 'blob',
+      timeout: GENERATION_TIMEOUT_MS,
+    })
+    .catch(async (error) => {
+      // A blob request also receives its error message as a blob.
+      const reply = error?.response?.data
+      if (reply instanceof Blob) {
+        const text = await reply.text()
+        try {
+          error.response.data = JSON.parse(text)
+        } catch {
+          error.response.data = undefined
+        }
+      }
+      throw error
+    })
+  if (!(data instanceof Blob) || data.size === 0) throw invalidResult()
+  return data
+}
+
+export async function transcribeAudio(
+  input: MediaInput,
+  file: File,
+  signal: AbortSignal
+): Promise<string> {
+  const form = new FormData()
+  for (const [name, value] of Object.entries(input)) {
+    if (value !== undefined && value !== '') form.append(name, String(value))
   }
-  throw new Error(i18next.t('Video status check timed out.'))
+  form.append('file', file)
+  const { data } = await api.post('/pg/audio/transcriptions', form, {
+    signal,
+    timeout: GENERATION_TIMEOUT_MS,
+  })
+  const text =
+    typeof data === 'string' ? data : requireServerSuccess(data)?.text
+  if (typeof text !== 'string' || !text.trim()) throw invalidResult()
+  return text.trim()
 }

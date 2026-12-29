@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { MediaModel, MediaParameter } from './api'
+import type { MediaParameter } from './api'
 
 export type AssetItem = {
   id: string
@@ -11,37 +11,24 @@ export type AssetItem = {
   size?: number
 }
 
-export type ModelDraft = {
-  params: Record<string, string>
-  customJson: string
-  refImages: AssetItem[]
-  lastFrame: AssetItem | null
-  mask: AssetItem | null
-  refVideo: AssetItem | null
-  videoUrlText: string
-}
-
-export function createEmptyDraft(): ModelDraft {
-  return {
-    params: {},
-    customJson: '',
-    refImages: [],
-    lastFrame: null,
-    mask: null,
-    refVideo: null,
-    videoUrlText: '',
-  }
-}
-
 // Translation keys, also registered in src/i18n/static-keys.ts.
 const PARAMETER_LABEL_KEYS: Record<string, string> = {
   n: 'Number of images',
   size: 'Output size',
   quality: 'Image quality',
   response_format: 'Response format',
-  seconds: 'Video duration (seconds)',
-  duration: 'Video duration (seconds)',
-  resolution: 'Video resolution',
+  seconds: 'Video length',
+  duration: 'Video length',
+  resolution: 'Resolution',
+  audio: 'Generate audio',
+  generate_audio: 'Generate audio',
+  background: 'Background',
+  output_format: 'File format',
+  mode: 'Generation quality',
+  voice: 'Speaker',
+  speed: 'Speaking speed',
+  language: 'Language',
+  instructions: 'Speaking style',
   aspect_ratio: 'Aspect ratio',
   ratio: 'Aspect ratio',
   negative_prompt: 'Negative prompt',
@@ -58,7 +45,21 @@ const PARAMETER_LABEL_KEYS: Record<string, string> = {
   motion_strength: 'Motion strength',
 }
 
-export const CUSTOM_SELECT_VALUE = '__custom__'
+const VALUE_LABEL_KEYS: Record<string, string> = {
+  adaptive: 'Match the reference',
+  auto: 'Auto',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  xhigh: 'Extra high',
+  max: 'Highest',
+  standard: 'Standard',
+  std: 'Standard',
+  hd: 'HD',
+  pro: 'Professional',
+  opaque: 'Opaque',
+  transparent: 'Transparent',
+}
 
 const RESERVED_CUSTOM_KEYS = new Set([
   'model',
@@ -85,9 +86,56 @@ export function parameterLabel(field: MediaParameter, t: TFunction): string {
   return key ? t(key) : field.name
 }
 
-export function optionDisplayText(field: MediaParameter, value: string) {
+/** What a choice is called on its button. */
+export function optionLabel(
+  field: MediaParameter,
+  value: string,
+  t: TFunction
+): string {
   const label = field.labels?.[value]
-  return label && label !== value ? `${label} (${value})` : value
+  if (label) return label
+  const key = VALUE_LABEL_KEYS[value.toLowerCase()]
+  if (key) return t(key)
+  // Vendors spell tiers their own way: 720P, 720p, 2k, 2K.
+  if (/^\d+p$/i.test(value)) return value.toLowerCase()
+  if (/^[\d.]+k$/i.test(value)) return value.toUpperCase()
+  if (field.name === 'speed') return `${value}×`
+  if (field.name === 'seconds' || field.name === 'duration') {
+    return t('{{count}} s', { count: Number(value) })
+  }
+  return value
+}
+
+/** Width divided by height of "16:9", "1024x1536" or "1024*1536". */
+export function parseRatio(value: string | undefined): number | undefined {
+  const match = /^(\d+(?:\.\d+)?)\s*[:x*×]\s*(\d+(?:\.\d+)?)$/i.exec(value ?? '')
+  if (!match) return undefined
+  const ratio = Number(match[1]) / Number(match[2])
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : undefined
+}
+
+/** The shape a result will have, for the tile that waits for it. */
+export function expectedRatio(
+  values: Record<string, unknown>,
+  fallback: number
+): number {
+  for (const name of ['aspect_ratio', 'ratio', 'size']) {
+    const value = values[name]
+    const ratio = typeof value === 'string' ? parseRatio(value) : undefined
+    if (ratio) return ratio
+  }
+  return fallback
+}
+
+/** A choice the viewer made, or the one the model starts from. */
+export function parameterValue(
+  field: MediaParameter,
+  params: Record<string, string>
+): string {
+  return (
+    params[field.name] ??
+    (field.default === undefined ? '' : String(field.default))
+  )
 }
 
 export function validateParameterValue(
@@ -136,7 +184,7 @@ export function validateParameterValue(
 }
 
 export function buildParameterPayload(
-  model: MediaModel,
+  fields: MediaParameter[],
   params: Record<string, string>,
   t: TFunction
 ): {
@@ -145,14 +193,14 @@ export function buildParameterPayload(
 } {
   const values: Record<string, string | number | boolean> = {}
   const errors: Record<string, string> = {}
-  for (const field of model.parameters ?? []) {
-    const raw = params[field.name]
+  for (const field of fields) {
+    const raw = parameterValue(field, params)
     const error = validateParameterValue(field, raw, t)
     if (error) {
       errors[field.name] = error
       continue
     }
-    if (raw === undefined || !raw.trim()) continue
+    if (!raw.trim()) continue
     if (field.type === 'number' || field.type === 'integer') {
       values[field.name] = Number(raw)
     } else if (field.type === 'boolean') {
@@ -160,6 +208,12 @@ export function buildParameterPayload(
     } else {
       values[field.name] = raw
     }
+  }
+  if (
+    values.background === 'transparent' &&
+    values.output_format === 'jpeg'
+  ) {
+    errors.output_format = t('A transparent background needs PNG or WebP.')
   }
   return { values, errors }
 }
@@ -200,12 +254,18 @@ export function validateCustomParamsJson(
   return { value: parsed as Record<string, unknown> }
 }
 
-export function countFilledParameters(
+/** Drops choices another model does not offer, and keeps the rest. */
+export function keepValidParams(
   fields: MediaParameter[],
-  params: Record<string, string>
-): number {
-  return fields.filter((field) => {
-    const value = params[field.name]
-    return value !== undefined && value.trim() !== ''
-  }).length
+  params: Record<string, string>,
+  t: TFunction
+): Record<string, string> {
+  return Object.fromEntries(
+    fields.flatMap((field) => {
+      const value = params[field.name]
+      return value !== undefined && !validateParameterValue(field, value, t)
+        ? [[field.name, value]]
+        : []
+    })
+  )
 }

@@ -52,6 +52,17 @@ describe('resolveModelProvider', () => {
     }
   })
 
+  it.each([
+    ['eleven_v3', 'ElevenLabs'],
+    ['scribe_v2', 'ElevenLabs'],
+    ['pixverse-v6', 'PixVerse'],
+    ['omni_flash', 'Gemini'],
+    ['happywan-2.7', 'Wan'],
+    ['wan2.7-t2v', 'Wan'],
+  ])('maps the media model %s to %s', (model, name) => {
+    expect(resolveModelProvider(model)).toMatchObject({ name })
+  })
+
   it('keeps existing matches', () => {
     expect(resolveModelProvider('deepseek-chat')).toMatchObject({
       name: 'DeepSeek',
