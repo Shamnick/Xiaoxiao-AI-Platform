@@ -37,6 +37,24 @@ var defaultVendorRules = map[string]string{
 	"kling":    "快手",
 	"jimeng":   "即梦",
 	"vidu":     "Vidu",
+
+	"text-embedding-ada": "OpenAI",
+	"text-embedding-3":   "OpenAI",
+	"opus-":              "Anthropic",
+	"sonnet-":            "Anthropic",
+	"haiku-":             "Anthropic",
+	"lyria":              "Google",
+	"veo-":               "Google",
+	"imagen-":            "Google",
+	"omni_":              "Google", // Gemini Omni video names
+	"wan2":               "阿里巴巴",
+	"wan3":               "阿里巴巴",
+	"happywan":           "阿里巴巴",
+	"muse-video":         "Meta",
+	"mimo-":              "小米",
+	"eleven_":            "ElevenLabs",
+	"scribe_":            "ElevenLabs",
+	"pixverse":           "PixVerse",
 }
 
 // 供应商默认图标映射
@@ -59,11 +77,14 @@ var defaultVendorIcons = map[string]string{
 	"Jina":       "Jina",
 	"Mistral":    "Mistral.Color",
 	"xAI":        "XAI",
-	"Meta":       "Ollama",
+	"Meta":       "Meta.Color",
 	"字节跳动":       "Doubao.Color",
 	"快手":         "Kling.Color",
 	"即梦":         "Jimeng.Color",
 	"Vidu":       "Vidu",
+	"小米":         "XiaomiMiMo",
+	"ElevenLabs": "ElevenLabs",
+	"PixVerse":   "PixVerse.Color",
 	"微软":         "AzureAI",
 	"Microsoft":  "AzureAI",
 	"Azure":      "AzureAI",
@@ -134,6 +155,9 @@ var defaultVendorDisplayIDs = map[string]int{
 	"讯飞":         -1021,
 	"阿里巴巴":       -1022,
 	"零一万物":       -1023,
+	"ElevenLabs": -1024,
+	"PixVerse":   -1025,
+	"小米":         -1026,
 }
 
 func getDisplayVendor(vendorName string, vendorMap map[int]*Vendor) int {

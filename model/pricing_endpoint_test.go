@@ -292,3 +292,43 @@ func TestCacheUpdateChannelSyncsAdvancedCustomConfig(t *testing.T) {
 
 	assert.Nil(t, channel2advancedCustomConfig[401])
 }
+
+func TestDefaultVendorMappingRecognizesModelNames(t *testing.T) {
+	want := map[string]string{
+		"happywan-prime":          "阿里巴巴",
+		"wan3.0-video":            "阿里巴巴",
+		"qwen3.8-max":             "阿里巴巴",
+		"omni_1_2_flash-hd":       "Google",
+		"lyria-3-pro-preview":     "Google",
+		"kling-3.0-omni":          "快手",
+		"text-embedding-3-large":  "OpenAI",
+		"text-embedding-ada-002":  "OpenAI",
+		"quick-opus-5.5-thinking": "Anthropic",
+		"quick-sonnet-5.5":        "Anthropic",
+		"quick-haiku-5.5":         "Anthropic",
+		"muse-video-2.0":          "Meta",
+		"mimo-v2.6-pro":           "小米",
+		"eleven_multilingual_v2":  "ElevenLabs",
+		"scribe_v3":               "ElevenLabs",
+		"pixverse-c1-720p-audio":  "PixVerse",
+		"my-company-model":        "",
+	}
+	abilities := make([]AbilityWithChannel, 0, len(want))
+	for name := range want {
+		abilities = append(abilities, AbilityWithChannel{Ability: Ability{Model: name}})
+	}
+	models, vendors := map[string]*Model{}, map[int]*Vendor{}
+	initDefaultVendorMapping(models, vendors, abilities)
+
+	for name, vendorName := range want {
+		vendor := vendors[models[name].VendorID]
+		if vendorName == "" {
+			assert.Nil(t, vendor, name)
+			continue
+		}
+		if assert.NotNil(t, vendor, name) {
+			assert.Equal(t, vendorName, vendor.Name, name)
+			assert.NotEmpty(t, vendor.Icon, name)
+		}
+	}
+}
