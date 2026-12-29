@@ -99,6 +99,7 @@ import {
   taskTierConditions,
   pricingDisplayFallbackKey,
 } from '../lib/task-price-display'
+import { getTaskPriceExamples } from '../lib/task-price-examples'
 import type {
   ModelCapability,
   PriceType,
@@ -109,6 +110,7 @@ import { DynamicPricingBreakdown } from './dynamic-pricing-breakdown'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelDetailsApi } from './model-details-api'
 import { ModelDetailsPerformance } from './model-details-performance'
+import { TaskPriceExamples } from './task-price-examples'
 
 // ----------------------------------------------------------------------------
 // Local UI helpers
@@ -1162,12 +1164,41 @@ function ProviderGroupPricingSection(
     )
 
     if (dynamicTiers.length === 0) {
+      const examplesByGroup = availableGroups
+        .map((group) => ({
+          group,
+          examples: getTaskPriceExamples(
+            props.model,
+            {
+              tokenUnit: props.tokenUnit,
+              showRechargePrice,
+              priceRate: props.priceRate,
+              usdExchangeRate: props.usdExchangeRate,
+              groupRatioMultiplier: props.groupRatio[group] || 1,
+            },
+            i18n.language,
+            t
+          ),
+        }))
+        .filter((row) => row.examples.length > 0)
       return (
         <section>
           {!props.hideTitle && (
             <SectionTitle>{t('Pricing by Group')}</SectionTitle>
           )}
           <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
+          {examplesByGroup.map(({ group, examples }) => (
+            <div
+              key={group}
+              className='mb-3 flex flex-wrap items-start justify-between gap-3 rounded-lg border px-3 py-2'
+            >
+              <GroupBadge group={group} size='sm' />
+              <TaskPriceExamples
+                examples={examples}
+                className='flex flex-col items-end gap-1'
+              />
+            </div>
+          ))}
           <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3 dark:border-amber-500/20 dark:bg-amber-500/10'>
             <div className='text-sm font-medium text-amber-800 dark:text-amber-200'>
               {t('Special billing expression')}

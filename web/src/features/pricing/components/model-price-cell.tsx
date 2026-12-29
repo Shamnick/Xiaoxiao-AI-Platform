@@ -34,7 +34,9 @@ import { isTokenBasedModel } from '../lib/model-helpers'
 import { withBasePricing } from '../lib/plugin-pricing'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
+import { getTaskPriceExamples } from '../lib/task-price-examples'
 import type { PricingModel, TokenUnit } from '../types'
+import { TaskPriceExamples } from './task-price-examples'
 
 export type ModelPriceCellOptions = {
   tokenUnit?: TokenUnit
@@ -61,24 +63,21 @@ export function ModelPriceCell(props: {
   const tokenUnit = options.tokenUnit ?? DEFAULT_TOKEN_UNIT
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
   const billingTime = useBillingTime(model.billing_expr)
-  const dynamic = useMemo(
-    () =>
-      getDynamicPricingSummary(model, {
-        priceRate: options.priceRate,
-        usdExchangeRate: options.usdExchangeRate,
-        showRechargePrice: options.showRechargePrice,
-        now: billingTime === undefined ? undefined : new Date(billingTime),
-        tokenUnit,
-        showCurrencySymbol: false,
-        useProviderGroups:
-          !options.selectedGroup || options.selectedGroup === FILTER_ALL,
-        groupRatioMultiplier: getDynamicDisplayGroupRatio(
-          model,
-          options.selectedGroup
-        ),
-      }),
-    // Currency is read indirectly by the price formatter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const priceOptions = useMemo(
+    () => ({
+      priceRate: options.priceRate,
+      usdExchangeRate: options.usdExchangeRate,
+      showRechargePrice: options.showRechargePrice,
+      now: billingTime === undefined ? undefined : new Date(billingTime),
+      tokenUnit,
+      showCurrencySymbol: false,
+      useProviderGroups:
+        !options.selectedGroup || options.selectedGroup === FILTER_ALL,
+      groupRatioMultiplier: getDynamicDisplayGroupRatio(
+        model,
+        options.selectedGroup
+      ),
+    }),
     [
       model,
       tokenUnit,
@@ -87,9 +86,21 @@ export function ModelPriceCell(props: {
       options.showRechargePrice,
       options.selectedGroup,
       billingTime,
-      currency,
     ]
   )
+  const dynamic = useMemo(
+    () => getDynamicPricingSummary(model, priceOptions),
+    // Currency is read indirectly by the price formatter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [model, priceOptions, currency]
+  )
+  // Token prices and expressions without a price table do not tell what one
+  // image or video costs.
+  const examples =
+    dynamic?.isSpecialExpression ||
+    (dynamic?.isTaskUsage && dynamic.primaryEntries[0]?.unit === 'token')
+      ? getTaskPriceExamples(model, priceOptions, i18n.language, t)
+      : []
   let metrics: Array<{ key?: string; label: string; value: string }>
   const providerCaption = dynamic?.providerCount
     ? t('{{count}} providers', { count: dynamic.providerCount })
@@ -106,9 +117,13 @@ export function ModelPriceCell(props: {
     if (dynamic.isSpecialExpression) {
       return (
         <span className='block max-w-full min-w-0'>
-          <span className='text-muted-foreground block truncate text-sm'>
-            {t('Special billing expression')}
-          </span>
+          {examples.length > 0 ? (
+            <TaskPriceExamples examples={examples} className='block' />
+          ) : (
+            <span className='text-muted-foreground block truncate text-sm'>
+              {t('Special billing expression')}
+            </span>
+          )}
           {providerCaption && (
             <span className='text-muted-foreground block text-xs'>
               {[providerCaption, unconfiguredCaption]
@@ -116,7 +131,7 @@ export function ModelPriceCell(props: {
                 .join(' · ')}
             </span>
           )}
-          {props.showExpression !== false && (
+          {props.showExpression !== false && examples.length === 0 && (
             <code className='text-muted-foreground mt-1 line-clamp-2 block text-xs break-all whitespace-normal'>
               {dynamic.rawExpression}
             </code>
@@ -276,6 +291,9 @@ export function ModelPriceCell(props: {
       >
         {caption}
       </span>
+      {examples.length > 0 && (
+        <TaskPriceExamples examples={examples.slice(0, 1)} className='block' />
+      )}
     </span>
   )
 }

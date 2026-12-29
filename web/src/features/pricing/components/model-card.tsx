@@ -41,10 +41,12 @@ import { isTokenBasedModel } from '../lib/model-helpers'
 import { withBasePricing } from '../lib/plugin-pricing'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
+import { getTaskPriceExamples } from '../lib/task-price-examples'
 import type { PricingModel, PriceType, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
 import { OfficialReferencePrice } from './official-catalog'
+import { TaskPriceExamples } from './task-price-examples'
 
 export interface ModelCardProps {
   model: PricingModel
@@ -115,12 +117,22 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [model, dynamicPriceOptions, currency]
   )
+  const specialExamples = dynamicSummary?.isSpecialExpression
+    ? getTaskPriceExamples(model, dynamicPriceOptions, i18n.language, t)
+    : []
   let priceSummary: ReactNode
   if (dynamicSummary) {
     const cacheReadEntries = dynamicSummary.secondaryEntries.filter(
       (entry) => entry.field === 'cacheReadPrice' && entry.unit === 'token'
     )
-    if (dynamicSummary.isSpecialExpression) {
+    if (specialExamples.length > 0) {
+      priceSummary = (
+        <TaskPriceExamples
+          examples={specialExamples}
+          className='col-span-full flex min-w-0 flex-col gap-1'
+        />
+      )
+    } else if (dynamicSummary.isSpecialExpression) {
       priceSummary = (
         <div className='col-span-full min-w-0'>
           <span className='text-warning'>

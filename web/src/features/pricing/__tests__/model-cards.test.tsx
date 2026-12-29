@@ -710,9 +710,9 @@ describe('model cards', () => {
     expect(screen.getByText(/480p · 5s ≈/)).toBeVisible()
   })
 
-  it('keeps an unrecognized expression visible with the special billing message', () => {
+  it('keeps an expression that depends on the request visible with the special billing message', () => {
     const expression =
-      'u("seconds") > 30 ? tier("long", u("seconds") * 0.3) : tier("short", u("seconds") * 0.4)'
+      'param("fast") == true ? tier("long", u("seconds") * 0.3) : tier("short", u("seconds") * 0.4)'
     render(
       <ModelCard
         model={pricingModel({
