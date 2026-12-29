@@ -3,6 +3,7 @@ package common
 import (
 	"strings"
 
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/match"
 )
 
@@ -54,4 +55,19 @@ func IsImageGenerationModel(modelName string) bool {
 		}
 	}
 	return false
+}
+
+// AudioEndpointType tells which audio endpoint a model name belongs to, and is
+// empty for a model that is not a dedicated audio model.
+func AudioEndpointType(modelName string) constant.EndpointType {
+	lower := strings.ToLower(modelName)
+	switch {
+	case strings.HasPrefix(lower, "whisper"), strings.HasPrefix(lower, "scribe"), strings.Contains(lower, "transcribe"):
+		return constant.EndpointTypeAudioTranscription
+	case lower == "eleven_v3", strings.HasPrefix(lower, "eleven_multilingual"), strings.HasPrefix(lower, "eleven_flash"),
+		strings.HasPrefix(lower, "eleven_turbo"), strings.HasPrefix(lower, "tts-"), strings.HasSuffix(lower, "-tts"),
+		strings.HasPrefix(lower, "speech-"):
+		return constant.EndpointTypeAudioSpeech
+	}
+	return ""
 }

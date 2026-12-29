@@ -196,6 +196,44 @@ func TestLogQuotaDataSplitsRowsByUseGroupTokenChannelAndNode(t *testing.T) {
 	require.Equal(t, 25, rows[1].Quota)
 }
 
+func TestTaskAdjustmentsCorrectTheHourOfTheCharge(t *testing.T) {
+	truncateTables(t)
+	CacheQuotaDataLock.Lock()
+	CacheQuotaData = make(map[string]*QuotaData)
+	CacheQuotaDataLock.Unlock()
+	previousLog, previousExport := common.LogConsumeEnabled, common.DataExportEnabled
+	common.LogConsumeEnabled, common.DataExportEnabled = true, true
+	t.Cleanup(func() { common.LogConsumeEnabled, common.DataExportEnabled = previousLog, previousExport })
+
+	charge := func(modelName string, quota int) {
+		LogQuotaData(QuotaDataLogParams{UserID: 1, ModelName: modelName, CreatedAt: 3700, UseGroup: "default", ChannelID: 1, NodeName: "node-a", Quota: quota})
+	}
+	adjust := func(modelName string, logType, quota int) {
+		RecordTaskBillingLog(RecordTaskBillingLogParams{UserId: 1, LogType: logType, ModelName: modelName, Quota: quota, Group: "default", ChannelId: 1, NodeName: "node-a", ChargedAt: 3661, Other: NewLogOther()})
+	}
+	charge("failed", 100)
+	charge("cheaper", 100)
+	charge("dearer", 100)
+	saveQuotaDataCache(t.Context())
+	adjust("failed", LogTypeRefund, 100)
+	adjust("cheaper", LogTypeRefund, 30)
+	adjust("dearer", LogTypeConsume, 20)
+	saveQuotaDataCache(t.Context())
+
+	var rows []QuotaData
+	require.NoError(t, DB.Order("model_name").Find(&rows).Error)
+	require.Len(t, rows, 3)
+	for i, want := range []struct {
+		model string
+		quota int
+	}{{"cheaper", 70}, {"dearer", 120}, {"failed", 0}} {
+		require.Equal(t, want.model, rows[i].ModelName)
+		require.Equal(t, want.quota, rows[i].Quota, want.model)
+		require.Equal(t, 1, rows[i].Count, "%s: a correction is not another request", want.model)
+		require.Equal(t, int64(3600), rows[i].CreatedAt, want.model)
+	}
+}
+
 func TestDashboardShutdownDuringPeriodicSave(t *testing.T) {
 	truncateTables(t)
 	enabled, interval := common.DataExportEnabled, common.DataExportInterval

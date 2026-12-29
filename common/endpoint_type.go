@@ -1,6 +1,10 @@
 package common
 
-import "github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+import (
+	"strings"
+
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
+)
 
 // GetEndpointTypesByChannelType 获取渠道最优先端点类型（所有的渠道都支持 OpenAI 端点）
 func GetEndpointTypesByChannelType(channelType int, modelName string) []constant.EndpointType {
@@ -10,6 +14,17 @@ func GetEndpointTypesByChannelType(channelType int, modelName string) []constant
 		return []constant.EndpointType{constant.EndpointTypeDeepSeekToolsSearch}
 	case constant.DeepSeekFetchModel:
 		return []constant.EndpointType{constant.EndpointTypeDeepSeekToolsFetch}
+	}
+	// Dedicated audio and embedding models answer only their own endpoint on
+	// channels that forward the OpenAI paths.
+	switch channelType {
+	case constant.ChannelTypeOpenAI, constant.ChannelTypeAzure, constant.ChannelTypeNewAPI, constant.ChannelTypeSub2API:
+		if audio := AudioEndpointType(modelName); audio != "" {
+			return []constant.EndpointType{audio}
+		}
+		if strings.Contains(strings.ToLower(modelName), "embedding") {
+			return []constant.EndpointType{constant.EndpointTypeEmbeddings}
+		}
 	}
 	var endpointTypes []constant.EndpointType
 	switch channelType {

@@ -45,13 +45,10 @@ var transcriptionLanguages = []string{"zh", "en", "ja", "ko", "fr", "de", "es", 
 
 // playgroundAudioTask tells which audio endpoint a model name belongs to.
 func playgroundAudioTask(name string) string {
-	lower := strings.ToLower(name)
-	switch {
-	case strings.HasPrefix(lower, "whisper"), strings.HasPrefix(lower, "scribe"), strings.Contains(lower, "transcribe"):
+	switch common.AudioEndpointType(name) {
+	case constant.EndpointTypeAudioTranscription:
 		return playgroundTaskTranscription
-	case lower == "eleven_v3", strings.HasPrefix(lower, "eleven_multilingual"), strings.HasPrefix(lower, "eleven_flash"),
-		strings.HasPrefix(lower, "eleven_turbo"), strings.HasPrefix(lower, "tts-"), strings.HasSuffix(lower, "-tts"),
-		strings.HasPrefix(lower, "speech-"):
+	case constant.EndpointTypeAudioSpeech:
 		return playgroundTaskSpeech
 	}
 	return ""

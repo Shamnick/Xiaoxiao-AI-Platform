@@ -159,6 +159,60 @@ func getPricingEndpointTypesForAbility(ability AbilityWithChannel, advancedCusto
 	return common.GetEndpointTypesByChannelType(ability.ChannelType, ability.Model)
 }
 
+// readTaskBindings returns the channel setting that names the task plugins an
+// ability's channel binds, parsed once per channel. ok is false when the stored
+// setting is damaged.
+func readTaskBindings(bindings map[int]dto.ChannelSettings, ability AbilityWithChannel) (setting dto.ChannelSettings, ok bool) {
+	setting, loaded := bindings[ability.ChannelId]
+	if loaded || ability.TaskSetting == nil || *ability.TaskSetting == "" {
+		return setting, true
+	}
+	if err := common.UnmarshalJsonStr(*ability.TaskSetting, &setting); err != nil {
+		common.SysLog(common.LogText("failed to unmarshal setting: channel_id=%d, error=%v", ability.ChannelId, err))
+		return setting, false
+	}
+	bindings[ability.ChannelId] = setting
+	return setting, true
+}
+
+// taskProtocolEndpointTypes returns the endpoints on which the ability's task
+// plugins serve its model. It is empty when no plugin of the channel claims a
+// client protocol for the model, or when one also relays it as a chat model.
+func taskProtocolEndpointTypes(ability AbilityWithChannel, generation *jsplugin.RoutingGeneration, bindings map[int]dto.ChannelSettings) []constant.EndpointType {
+	var endpoints []constant.EndpointType
+	for _, plugin := range generation.PluginsByModel(ability.Model) {
+		serves := slices.Contains(plugin.Meta.ChannelTypes, ability.ChannelType)
+		if ability.ChannelType == constant.ChannelTypeTaskPlugin || ability.ChannelType == constant.ChannelTypeNewAPI {
+			setting, _ := readTaskBindings(bindings, ability)
+			serves = setting.BindsTaskPlugin(plugin.Meta.Key)
+		}
+		if !serves {
+			continue
+		}
+		if plugin.Meta.RelaysModel(ability.Model) {
+			return nil
+		}
+		for _, claim := range plugin.Meta.Protocols {
+			if len(claim.Models) > 0 && !slices.Contains(claim.Models, ability.Model) {
+				continue
+			}
+			var endpoint constant.EndpointType
+			switch claim.Name {
+			case jsplugin.ProtocolOpenAIImage:
+				endpoint = constant.EndpointTypeImageGeneration
+			case "openai_video":
+				endpoint = constant.EndpointTypeOpenAIVideo
+			case "openai_responses":
+				endpoint = constant.EndpointTypeOpenAIResponse
+			}
+			if endpoint != "" && !slices.Contains(endpoints, endpoint) {
+				endpoints = append(endpoints, endpoint)
+			}
+		}
+	}
+	return endpoints
+}
+
 // pricingUsesRelayRoutes reports a channel type whose endpoints come from its
 // relay routes: Advanced Custom settings, or a task plugin's meta.relay.
 func pricingUsesRelayRoutes(channelType int) bool {
@@ -294,13 +348,9 @@ func updatePricing() {
 				byProvider = make(map[string][]string)
 				sharedGroups[ability.Model] = byProvider
 			}
-			setting, loaded := bindings[ability.ChannelId]
-			if !loaded && ability.TaskSetting != nil && *ability.TaskSetting != "" {
-				if err := common.UnmarshalJsonStr(*ability.TaskSetting, &setting); err != nil {
-					common.SysLog(common.LogText("failed to unmarshal setting: channel_id=%d, error=%v", ability.ChannelId, err))
-					continue
-				}
-				bindings[ability.ChannelId] = setting
+			setting, readable := readTaskBindings(bindings, ability)
+			if !readable {
+				continue
 			}
 			claimed, relays := false, false
 			for _, provider := range pluginGeneration.PluginsByModel(ability.Model) {
@@ -344,7 +394,10 @@ func updatePricing() {
 	// 先根据已有能力填充原生端点
 	for _, ability := range enableAbilities {
 		endpoints := modelSupportEndpointsStr[ability.Model]
-		channelTypes := getPricingEndpointTypesForAbility(ability, advancedCustomConfigs)
+		channelTypes := taskProtocolEndpointTypes(ability, pluginGeneration, bindings)
+		if len(channelTypes) == 0 {
+			channelTypes = getPricingEndpointTypesForAbility(ability, advancedCustomConfigs)
+		}
 		for _, channelType := range channelTypes {
 			if !common.StringsContains(endpoints, string(channelType)) {
 				endpoints = append(endpoints, string(channelType))

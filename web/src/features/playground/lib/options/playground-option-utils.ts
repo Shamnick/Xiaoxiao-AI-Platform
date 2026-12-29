@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { getModelKind } from '@/lib/model-kind'
+
 import type { GroupOption, ModelOption } from '../../types'
 
 export function getModelFallback(
@@ -28,7 +30,9 @@ export function getModelFallback(
     return null
   }
 
-  return models[0].value
+  // A picture or video model cannot answer in the chat.
+  const chatModel = models.find((model) => getModelKind(model.value) === 'chat')
+  return (chatModel ?? models[0]).value
 }
 
 export function shouldClearModelForGroup(
