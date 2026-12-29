@@ -24,9 +24,11 @@ const NAMESPACE = 'translation'
 async function startWith(language: string) {
   vi.resetModules()
   localStorage.setItem('i18nextLng', language)
-  // The shared test setup fixes the language; a browser detects it.
+  // The shared test setup fixes the language and bundles empty resources; a
+  // browser detects the language and fetches its text.
   const { default: i18next } = await import('i18next')
   i18next.options.lng = undefined
+  i18next.options.resources = undefined
   const config = await import('../config')
   await config.i18nReady
   return config.default
@@ -43,6 +45,14 @@ describe('interface languages', () => {
 
     expect(i18n.t('Language Preferences')).toBe('语言偏好')
     expect(i18n.hasResourceBundle('ja', NAMESPACE)).toBe(false)
+    expect(i18n.hasResourceBundle('en', NAMESPACE)).toBe(false)
+  })
+
+  test('use English when the browser language is not supported', async () => {
+    const i18n = await startWith('de')
+
+    expect(i18n.resolvedLanguage).toBe('en')
+    expect(i18n.t('footer.columns.docs.title')).toBe('Documentation')
   })
 
   test.each([
@@ -66,7 +76,7 @@ describe('interface languages', () => {
     const i18n = await startWith('fr')
 
     expect(i18n.language).toBe('fr')
-    // A key that differs from its text proves the bundled English is used.
+    // A key that differs from its text proves the English file is used.
     expect(i18n.t('footer.columns.docs.title')).toBe('Documentation')
   })
 })

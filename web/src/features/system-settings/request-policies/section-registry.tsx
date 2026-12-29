@@ -16,10 +16,23 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { lazy } from 'react'
+
 import { createSectionRegistry } from '../utils/section-registry'
-import { ChannelHealthSection } from './channel-health-section'
 import type { RequestPolicySettings } from './defaults'
-import { RoutingPolicySection } from './routing-section'
+
+// Each section loads when it is opened: the sidebar and the route guards import
+// this registry on every page.
+const ChannelHealthSection = lazy(() =>
+  import('./channel-health-section').then((module) => ({
+    default: module.ChannelHealthSection,
+  }))
+)
+const RoutingPolicySection = lazy(() =>
+  import('./routing-section').then((module) => ({
+    default: module.RoutingPolicySection,
+  }))
+)
 
 const POLICY_SECTIONS = [
   {

@@ -24,16 +24,16 @@ import {
   convertDetectedLanguage,
   type InterfaceLanguageCode,
 } from './languages'
-import en from './locales/en.json'
 
 type LocaleFile = { translation: Record<string, string> }
 
 // Every locale is about 1 MB of text, so each one is its own chunk, fetched
 // when its language is selected.
 const localeLoaders: Record<
-  Exclude<InterfaceLanguageCode, 'en'>,
+  InterfaceLanguageCode,
   () => Promise<{ default: LocaleFile }>
 > = {
+  en: () => import('./locales/en.json'),
   zhCN: () => import('./locales/zh.json'),
   fr: () => import('./locales/fr.json'),
   ru: () => import('./locales/ru.json'),
@@ -49,9 +49,13 @@ const localeBackend: BackendModule = {
     let locale: { default: LocaleFile }
     try {
       locale = await localeLoaders[language as keyof typeof localeLoaders]()
-    } catch (error) {
-      callback(error as Error, null)
-      return
+    } catch {
+      try {
+        locale = await localeLoaders.en()
+      } catch (error) {
+        callback(error as Error, null)
+        return
+      }
     }
     callback(null, locale.default.translation)
   },
@@ -59,17 +63,17 @@ const localeBackend: BackendModule = {
 
 /**
  * Resolves once the detected language can be displayed. It also resolves when
- * that language fails to load: the interface then stays in English, which is
- * bundled because it backs every other language.
+ * that language fails to load: the interface then shows English.
  */
 export const i18nReady = i18n
   .use(localeBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en },
-    partialBundledLanguages: true, // the other languages come from the backend
-    fallbackLng: 'en',
+    // English is the choice for a browser in an unsupported language. It does
+    // not back the other languages, which would download it for everyone: they
+    // hold every key, and a key is itself the English text.
+    fallbackLng: (code?: string) => (code ? [] : ['en']),
     supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
     load: 'currentOnly',
     nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)

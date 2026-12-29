@@ -26,6 +26,8 @@ describe('common usage log table headers', () => {
     '$code gives the Time and Timing columns different headers',
     async ({ code }) => {
       await i18nReady
+      // The shared test setup bundles empty resources, which stops the loader.
+      i18n.options.resources = undefined
       await i18n.changeLanguage(code)
       expect(i18n.hasResourceBundle(code, 'translation')).toBe(true)
       expect(i18n.t('Timing')).not.toBe(i18n.t('Time'))

@@ -16,11 +16,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { RateLimitSection } from '../request-limits/rate-limit-section'
-import { SSRFSection } from '../request-limits/ssrf-section'
-import { TokenLimitSection } from '../request-limits/token-limit-section'
+import { lazy } from 'react'
+
 import type { SecuritySettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
+
+// Each section loads when it is opened: the sidebar and the route guards import
+// this registry on every page.
+const RateLimitSection = lazy(() =>
+  import('../request-limits/rate-limit-section').then((module) => ({
+    default: module.RateLimitSection,
+  }))
+)
+const SSRFSection = lazy(() =>
+  import('../request-limits/ssrf-section').then((module) => ({
+    default: module.SSRFSection,
+  }))
+)
+const TokenLimitSection = lazy(() =>
+  import('../request-limits/token-limit-section').then((module) => ({
+    default: module.TokenLimitSection,
+  }))
+)
 
 const SECURITY_SECTIONS = [
   {
