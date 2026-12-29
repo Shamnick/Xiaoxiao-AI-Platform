@@ -157,18 +157,24 @@ For commercial licensing, please contact support@quantumnous.com
 .dark {
   color-scheme: dark;
 
-  --background: #060b14;
+  /* 霓虹三色：青 → 电光蓝 → 紫。实色按钮只用后两色，白字对比度才够。 */
+  --neon-cyan: #22d3ee;
+  --neon-blue: #1f5bff;
+  --neon-violet: #7c3aed;
+  --neon-magenta: #ff4df6;
+
+  --background: #04070f;
   --foreground: #e6f1ff;
-  --card: #0d1829;
+  --card: #0b1222;
   --card-foreground: #e6f1ff;
-  --popover: #101d31;
+  --popover: #0d1628;
   --popover-foreground: #e6f1ff;
   --primary: #22d3ee;
-  --primary-foreground: #04121c;
-  --secondary: #101d31;
+  --primary-foreground: #03101a;
+  --secondary: #131f38;
   --secondary-foreground: #a8ecff;
-  --muted: #0f1b2d;
-  --muted-foreground: #9fb3cd;
+  --muted: #101a30;
+  --muted-foreground: #a3b4d1;
   --accent: color-mix(in oklch, var(--primary) 16%, var(--background));
   --accent-foreground: #a8ecff;
   --destructive: #ef4444;
@@ -181,29 +187,29 @@ For commercial licensing, please contact support@quantumnous.com
   --info-foreground: #04121c;
   --neutral: #6d829c;
   --neutral-foreground: #04121c;
-  --border: rgba(90, 140, 200, 0.18);
-  --input: rgba(90, 140, 200, 0.24);
+  --border: rgba(126, 160, 255, 0.16);
+  --input: rgba(126, 160, 255, 0.24);
   --ring: #22d3ee;
   --chart-1: #22d3ee;
-  --chart-2: #0066ff;
+  --chart-2: #4f7dff;
   --chart-3: #ff4df6;
   --chart-4: #22c55e;
   --chart-5: #f59e0b;
   --overview-accent-1: #22d3ee;
-  --overview-accent-2: #0066ff;
+  --overview-accent-2: #6b8cff;
   --overview-accent-3: #ff4df6;
-  --sidebar: #0a1220;
+  --sidebar: #070c18;
   --sidebar-foreground: #e6f1ff;
   --sidebar-primary: #22d3ee;
   --sidebar-primary-foreground: #04121c;
   --sidebar-accent: color-mix(in oklch, var(--primary) 16%, var(--background));
   --sidebar-accent-foreground: #a8ecff;
-  --sidebar-border: rgba(90, 140, 200, 0.18);
+  --sidebar-border: rgba(126, 160, 255, 0.14);
   --sidebar-ring: #22d3ee;
   --skeleton-base: #101d31;
   --skeleton-highlight: #16263d;
   --table-row: var(--background);
-  --table-header: #0b1424;
+  --table-header: #0c1426;
   --table-header-hover: #101d31;
   --table-disabled: #0a1220;
   --table-disabled-hover: #0d1829;

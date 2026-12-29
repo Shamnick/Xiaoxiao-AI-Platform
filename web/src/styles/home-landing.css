@@ -15,6 +15,12 @@
   rotate: -17deg;
 }
 
+/* 极光画布已经画出夜空时，不再叠一层静态星云 */
+.xx-aurora:has(canvas[data-ready]) + .home-nebula::before,
+.xx-aurora:has(canvas[data-ready]) + .home-nebula::after {
+  display: none;
+}
+
 .home-nebula::before {
   background:
     radial-gradient(ellipse 50% 13% at 27% 31%, #16bfd673, transparent),
@@ -64,8 +70,6 @@
   align-items: center;
   min-height: 100svh;
   padding: clamp(6rem, 11vh, 9.375rem) 6vw clamp(3rem, 8vh, 5.625rem);
-  background: radial-gradient(ellipse at 12% 18%, #22d3ee19, transparent 55%),
-    radial-gradient(ellipse at 88% 82%, #d946ef14, transparent 62%);
 }
 
 .home-stage-grid {
@@ -74,6 +78,15 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 3.5rem;
+}
+
+/* 标题背后压暗一层，极光再亮也看得清字 */
+.home-stage-grid::before {
+  content: '';
+  position: absolute;
+  inset: -12% 38% -12% -14%;
+  background: radial-gradient(closest-side, rgb(4 7 15 / 0.62), transparent);
+  pointer-events: none;
 }
 
 .home-stage-outline {
@@ -96,8 +109,16 @@
 }
 
 .dark .home-stage-brand {
-  background-image: linear-gradient(110deg, #fff, #22d3ee, #a5f3fc, #e879f9, #fff);
-  filter: drop-shadow(0 0 24px #22d3ee40);
+  background-image: linear-gradient(
+    105deg,
+    #ffffff 8%,
+    #8ff3ff 26%,
+    #6fa0ff 44%,
+    #c39bff 58%,
+    #ff9df5 70%,
+    #ffffff 86%
+  );
+  filter: drop-shadow(0 0 34px rgb(72 140 255 / 0.55));
 }
 
 @media (min-width: 60rem) {

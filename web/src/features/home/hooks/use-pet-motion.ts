@@ -116,7 +116,10 @@ export function usePetMotion(props: {
           }
         } else {
           if (now >= body.nextWander) {
-            body.target = constrainPet({ x: 100 + Math.random() * Math.max(0, window.innerWidth - 200), y: 160 + Math.random() * Math.max(0, window.innerHeight - 320) })
+            // They stroll along the bottom edge, clear of the text above it and,
+            // in the two-column layout, of the terminal on the right.
+            const reach = window.innerWidth >= 960 ? window.innerWidth * 0.5 : window.innerWidth - 100
+            body.target = constrainPet({ x: 100 + Math.random() * Math.max(0, reach - 100), y: window.innerHeight - 72 - Math.random() * 60 })
             body.nextWander = now + 2000
           }
           const ease = 1 - Math.pow(0.972, delta)

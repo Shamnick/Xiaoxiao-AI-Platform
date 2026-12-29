@@ -1,10 +1,8 @@
 .xx-protocol {
   --signal: #70e5b8;
-  --panel: #101923;
+  --panel: #080e1c;
   container-type: inline-size;
-  background: var(--panel);
-  border: 1px solid #405064;
-  border-top: 3px solid var(--signal);
+  --orbit-surface: var(--panel);
 }
 
 .xx-protocol[data-protocol='Responses'] {

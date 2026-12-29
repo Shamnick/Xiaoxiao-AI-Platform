@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AuroraBackdrop } from '@/components/effects/aurora-backdrop'
 import { PublicLayout } from '@/components/layout'
 import { Footer } from '@/components/layout/components/footer'
 import { RichContent } from '@/components/rich-content'
@@ -125,6 +126,7 @@ export function Home() {
 
   return (
     <PublicLayout showMainContainer={false}>
+      <AuroraBackdrop floor className='fixed z-0' />
       <NeuralNetworkCanvas />
       <HomeScrollProgress />
       <Hero isAuthenticated={isAuthenticated} />

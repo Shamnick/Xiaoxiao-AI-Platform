@@ -1,37 +1,19 @@
 [data-gateway] {
-  --gateway-grid: color-mix(in srgb, #0891b2 9%, transparent);
-  --gateway-line: color-mix(in srgb, #0891b2 34%, var(--border));
-  background-color: var(--background);
-  background-image:
-    radial-gradient(ellipse at 12% 0%, #06b6d41c, transparent 64%),
-    linear-gradient(to right, var(--gateway-grid) 1px, transparent 1px),
-    linear-gradient(var(--gateway-grid) 1px, transparent 1px);
-  background-size:
-    100% 24rem,
-    2.5rem 17rem,
-    100% 2.5rem;
-  background-repeat: no-repeat, repeat-x, repeat;
-}
-
-[data-gateway='public'] {
-  background-image:
-    radial-gradient(ellipse at 15% 0%, #06b6d422, transparent 68%),
-    radial-gradient(ellipse at 100% 0%, #3b82f616, transparent 64%);
-  background-size: 100% 24rem;
-  background-repeat: no-repeat;
+  --gateway-line: color-mix(in srgb, #4f8dff 34%, var(--border));
+  /* 露出 body 上的夜空 */
+  background-color: transparent;
 }
 
 [data-gateway='public'] > header {
-  background-color: var(--background);
-  box-shadow: inset 0 -1px rgb(8 145 178 / 0.34);
+  background-color: color-mix(in srgb, var(--background) 60%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 -1px rgb(99 150 255 / 0.3);
 }
 
 .gateway-auth-card {
-  border: 1px solid var(--gateway-line);
-  background: linear-gradient(90deg, #0891b2, #38bdf8, #2563eb) top center / 84%
-    3px no-repeat var(--card);
+  --orbit-surface: #080e1c;
   color: var(--card-foreground);
-  box-shadow: 0 20px 60px -24px #07598555;
+  box-shadow: 0 30px 90px -20px rgba(31, 91, 255, 0.5);
 }
 
 @media (max-width: 40rem) {

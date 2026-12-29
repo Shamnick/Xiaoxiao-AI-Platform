@@ -20,6 +20,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { Tilt } from '@/components/effects/tilt'
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 
@@ -66,22 +67,6 @@ export function Hero(props: HeroProps) {
 
   return (
     <section id='home' aria-labelledby='home-brand' data-home-pet-section className='xx-hero home-stage relative z-10 overflow-hidden'>
-      {/* Radial glow behind the copy */}
-      <div
-        aria-hidden
-        className='xx-hero-glow pointer-events-none absolute inset-0 -z-10 opacity-25'
-        style={{
-          background: [
-            'radial-gradient(ellipse 60% 50% at 20% 20%, color-mix(in oklch, var(--primary) 55%, transparent) 0%, transparent 70%)',
-            'radial-gradient(ellipse 50% 40% at 80% 15%, rgba(0, 102, 255, 0.45) 0%, transparent 70%)',
-          ].join(', '),
-        }}
-      />
-
-      <div aria-hidden className='xx-hero-orbit xx-hero-orbit-one' />
-      <div aria-hidden className='xx-hero-orbit xx-hero-orbit-two' />
-      <div aria-hidden className='xx-hero-scanline' />
-
       <div className='home-stage-grid'>
         <div className='relative flex min-w-0 flex-col items-start text-left'>
           <span aria-hidden className='home-stage-outline'>XIAOXIAO</span>
@@ -106,7 +91,7 @@ export function Hero(props: HeroProps) {
             </span>
           </p>
           <p
-            className='landing-animate-fade-up text-muted-foreground/80 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
+            className='landing-animate-fade-up text-foreground/85 mt-5 max-w-xl text-base leading-relaxed opacity-0 md:text-[15px]'
             style={{ animationDelay: '120ms' }}
           >
             {t(
@@ -154,10 +139,12 @@ export function Hero(props: HeroProps) {
 
         {/* Right Column: Hero Terminal API Demo */}
         <div
-          className='xx-hero-terminal landing-animate-fade-up flex min-w-0 justify-center opacity-0'
+          className='landing-animate-fade-up flex min-w-0 justify-center opacity-0'
           style={{ animationDelay: '320ms' }}
         >
-          <HeroTerminalDemo />
+          <Tilt className='w-full max-w-2xl'>
+            <HeroTerminalDemo className='xx-orbit-border' />
+          </Tilt>
         </div>
       </div>
     </section>

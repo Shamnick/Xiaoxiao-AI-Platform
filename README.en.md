@@ -94,7 +94,7 @@ Typical uses:
 | Check usage and balance | Dashboard `/dashboard`, usage logs `/usage-logs`, wallet `/wallet` |
 | Administer the gateway (requires the relevant permissions) | Channels `/channels`, users `/users`, task plugins `/task-plugins`, system settings `/system-settings` |
 
-The whole site uses the **xx-tech dark theme**, which highlights panels with cyan glows and luminous borders against a dark background. There is no light theme at present.
+The whole site uses the **xx-tech dark theme**, an aurora night sky behind glass panels, with neon gradients and a light that follows the mouse. There is no light theme at present, and the animations stop when the system asks for reduced motion.
 
 ## Architecture
 

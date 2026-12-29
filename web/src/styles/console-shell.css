@@ -1,36 +1,43 @@
+/* 控制台：夜空背景上悬浮着一块玻璃舱面板，侧栏和顶栏直接落在夜空里 */
 .console-shell {
   --table-header: #e9f3f6;
   --table-header-hover: #daecf1;
   --console-line: #b9d8df;
-  --console-cyan: #0891b227;
-  --console-violet: #7555cf24;
-  --console-grid: #336a9117;
 }
 
 .dark .console-shell {
-  --background: #091525;
-  --sidebar: #0d1c30;
-  --table-row: var(--background);
-  --table-header: #132e43;
-  --table-header-hover: #193b51;
-  --console-line: #275064;
-  --console-cyan: #148da245;
-  --console-violet: #7451c54d;
-  --console-grid: #88c6f21c;
-  background-color: var(--background);
+  --sidebar: transparent;
+  --table-row: #0a1120;
+  --table-header: #0f1a33;
+  --table-header-hover: #162445;
+  --console-line: rgba(126, 160, 255, 0.2);
+  background: none;
 }
 
 .console-shell .xx-shell-header {
-  border-bottom-color: var(--console-line);
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, #06b6d4 10%, var(--background)),
-    var(--background) 52%
-  );
+  position: sticky;
+  border-bottom: 0;
+  background: transparent;
+  backdrop-filter: none;
 }
 
-.dark .console-shell .xx-shell-header {
-  background: linear-gradient(110deg, #103044, #0d1c30 52%);
+/* 顶栏下沿的一束光，慢慢来回扫 */
+.dark .console-shell .xx-shell-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background:
+    linear-gradient(90deg, transparent, #67e8f9, #7aa2ff, transparent) 0 0 / 34% 100%
+      no-repeat,
+    rgba(126, 160, 255, 0.14);
+  animation: console-beam 9s ease-in-out infinite alternate;
+}
+
+.dark .console-shell .xx-shell-sidebar {
+  background: transparent;
+  border-right-color: transparent;
+  backdrop-filter: none;
 }
 
 .console-shell :is(.xx-table-shell, .xx-toolbar) {
@@ -41,46 +48,81 @@
 
 .console-shell [data-slot='sidebar-inset'] {
   min-width: 0;
+}
+
+.dark .console-shell [data-slot='sidebar-inset'] {
   background:
-    radial-gradient(ellipse 72% 27rem at 0% 0%, var(--console-cyan), transparent),
-    radial-gradient(ellipse 60% 32rem at 100% 18%, var(--console-violet), transparent),
-    var(--background);
+    radial-gradient(46rem 20rem at 82% -6rem, rgba(31, 91, 255, 0.24), transparent 70%),
+    radial-gradient(34rem 16rem at 4% -5rem, rgba(34, 211, 238, 0.14), transparent 70%),
+    rgba(7, 12, 24, 0.86);
+  box-shadow:
+    0 0 0 1px rgba(126, 160, 255, 0.18),
+    inset 0 1px 0 rgba(190, 220, 255, 0.16),
+    0 0 60px -18px rgba(31, 91, 255, 0.55);
 }
 
 .console-shell [data-slot='table-header'] [data-slot='table-head'] {
   box-shadow: inset 0 -1px var(--console-line);
 }
 
-.console-shell [data-slot='sidebar-content'],
-[data-mobile='true']:has(.console-navigation) {
-  --sidebar-accent: #def1f4;
-  --sidebar-accent-foreground: #13596a;
+/* 手机上侧栏是抽屉，需要自己的底色 */
+.dark [data-mobile='true']:has(.console-navigation) {
+  --sidebar: #070c18;
 }
 
 .dark .console-shell [data-slot='sidebar-content'],
 .dark [data-mobile='true']:has(.console-navigation) {
-  --sidebar: #0d1c30;
-  --sidebar-accent: #15394a;
-  --sidebar-accent-foreground: #8de9f1;
+  --sidebar-accent: rgba(72, 130, 255, 0.16);
+  --sidebar-accent-foreground: #ffffff;
 }
 
 .console-navigation [data-active] {
-  border-inline-start: 3px solid #0891b2;
-  background-color: var(--sidebar-accent);
   color: var(--sidebar-accent-foreground);
 }
 
-.console-shell [data-scene] {
-  --section-ink: #0891b2;
-  --section-gutter: clamp(0.75rem, 2cqi, 2rem);
-  background-color: color-mix(in srgb, var(--section-ink) 4%, transparent);
+.dark .console-navigation .xx-nav-item[data-active] {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, 0.24),
+    rgba(31, 91, 255, 0.14) 55%,
+    transparent
+  );
+  box-shadow: inset 2px 0 0 var(--neon-cyan);
+}
+.dark .console-navigation .xx-nav-item[data-active] > svg:first-child {
+  color: #67e8f9;
+  filter: drop-shadow(0 0 7px rgba(34, 211, 238, 0.85));
 }
 
-.console-shell [data-scene='directory'] { --section-ink: #2563eb; }
-.console-shell [data-scene='settings'] { --section-ink: #64748b; }
-.console-shell [data-scene='catalog'] { --section-ink: #805ad5; }
-.console-shell [data-scene='ledger'] { --section-ink: #168269; }
-.console-shell [data-scene='logs'] { --section-ink: #b78132; }
+@keyframes console-beam {
+  from {
+    background-position:
+      -20% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      120% 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark .console-shell .xx-shell-header::after {
+    animation: none;
+  }
+}
+
+.console-shell [data-scene] {
+  --section-ink: #22d3ee;
+  --section-gutter: clamp(0.75rem, 2cqi, 2rem);
+}
+
+.console-shell [data-scene='directory'] { --section-ink: #5b8cff; }
+.console-shell [data-scene='settings'] { --section-ink: #94a3c4; }
+.console-shell [data-scene='catalog'] { --section-ink: #a78bfa; }
+.console-shell [data-scene='ledger'] { --section-ink: #34d399; }
+.console-shell [data-scene='logs'] { --section-ink: #fbbf24; }
 
 .console-shell [data-scene] > :is(.xx-page-header, [data-slot='section-content'], :last-child) {
   min-width: 0;
@@ -88,9 +130,6 @@
 }
 
 .console-shell .xx-page-header {
-  background:
-    repeating-linear-gradient(90deg, var(--console-grid) 0 1px, transparent 1px 24px) right / 32% 100% no-repeat,
-    repeating-linear-gradient(var(--console-grid) 0 1px, transparent 1px 24px) right / 32% 100% no-repeat;
   border-color: var(--console-line);
 }
 
@@ -100,13 +139,22 @@
 
 .console-shell [data-scene] .console-heading-row {
   align-items: center;
-  border-inline-start: 3px solid var(--section-ink);
-  padding-inline-start: 0.8rem;
+  position: relative;
+  padding-inline-start: 0.9rem;
+}
+
+.console-shell [data-scene] .console-heading-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.15rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--section-ink);
+  box-shadow: 0 0 14px var(--section-ink);
 }
 
 .console-shell [data-scene] .xx-page-title {
-  background: none;
-  color: var(--foreground);
   font-size: clamp(1.125rem, 2cqi, 1.55rem);
   line-height: 1.25;
   white-space: normal;

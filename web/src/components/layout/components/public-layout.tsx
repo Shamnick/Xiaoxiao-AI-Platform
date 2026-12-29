@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useRouterState } from '@tanstack/react-router'
 
+import { AuroraBackdrop } from '@/components/effects/aurora-backdrop'
 import { cn } from '@/lib/utils'
 
 import type { TopNavLink } from '../types'
@@ -44,10 +45,11 @@ export function PublicLayout(props: PublicLayoutProps) {
     <div
       data-gateway={isInnerPage ? 'public' : undefined}
       className={cn(
-        'bg-background text-foreground relative min-h-svh overflow-x-clip',
-        props.surface === 'ambient' && 'ambient-public-layout'
+        'text-foreground relative min-h-svh overflow-x-clip',
+        !isInnerPage && 'bg-background'
       )}
     >
+      {isInnerPage && <AuroraBackdrop className='xx-aurora-banner' />}
       <PublicHeader
         navContent={props.navContent}
         navLinks={props.navLinks}

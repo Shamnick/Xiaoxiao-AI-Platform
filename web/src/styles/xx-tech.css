@@ -1,7 +1,7 @@
 /*
  * 小小科技 xx-tech 视觉层
  *
- * 星云径向光 + 青色网格背景、玻璃面板、霓虹描边、渐变字、终端面板、KPI 卡。
+ * 极光夜空背景、跟随指针的光斑、霓虹描边、玻璃面板、渐变字、终端面板、KPI 卡。
  *
  * 约定：
  * - 基础令牌（颜色/圆角/字体）在 theme.css 的 :root 与 .dark 中定义；
@@ -10,31 +10,16 @@
  */
 
 @layer base {
-  /* 深色：星云径向光 + 青色网格，固定在视口，不参与滚动 */
+  /* 夜空：四角的霓虹余光 + 稀疏星点，固定在视口，不参与滚动 */
   html.dark body {
     background-color: var(--background);
     background-image:
-      radial-gradient(
-        1100px 620px at 78% -10%,
-        rgba(34, 211, 238, 0.13),
-        transparent 60%
-      ),
-      radial-gradient(
-        900px 560px at 6% 8%,
-        rgba(255, 77, 246, 0.08),
-        transparent 62%
-      ),
-      linear-gradient(180deg, #060b14, #04070e 60%, #03060c),
-      linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
-    background-size:
-      auto,
-      auto,
-      auto,
-      48px 48px,
-      48px 48px;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'%3E%3Ccircle cx='930' cy='890' r='1.1' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='1044' cy='879' r='1.1' fill='%239ff0ff' opacity='.5'/%3E%3Ccircle cx='1052' cy='491' r='1.1' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='918' cy='314' r='0.6' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='815' cy='467' r='1.1' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='1086' cy='68' r='0.5' fill='%23cfe9ff' opacity='.5'/%3E%3Ccircle cx='499' cy='618' r='0.5' fill='%23ffffff' opacity='.7'/%3E%3Ccircle cx='906' cy='609' r='0.6' fill='%239ff0ff' opacity='.7'/%3E%3Ccircle cx='1027' cy='8' r='0.5' fill='%23ffffff' opacity='.7'/%3E%3Ccircle cx='837' cy='568' r='0.5' fill='%23b9a8ff' opacity='.7'/%3E%3Ccircle cx='474' cy='529' r='0.6' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='1157' cy='788' r='0.5' fill='%23ffffff' opacity='.35'/%3E%3Ccircle cx='599' cy='399' r='0.5' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='441' cy='218' r='0.5' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='817' cy='433' r='0.5' fill='%239ff0ff' opacity='.7'/%3E%3Ccircle cx='693' cy='93' r='0.6' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='843' cy='780' r='0.5' fill='%239ff0ff' opacity='.5'/%3E%3Ccircle cx='210' cy='15' r='0.5' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='367' cy='702' r='1.1' fill='%239ff0ff' opacity='.9'/%3E%3Ccircle cx='1046' cy='199' r='0.6' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='242' cy='408' r='0.8' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='556' cy='889' r='1.1' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='435' cy='195' r='0.8' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='303' cy='222' r='0.8' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='677' cy='854' r='0.6' fill='%23ffffff' opacity='.35'/%3E%3Ccircle cx='156' cy='96' r='0.6' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='759' cy='384' r='1.1' fill='%23ffffff' opacity='.5'/%3E%3Ccircle cx='994' cy='856' r='1.1' fill='%239ff0ff' opacity='.9'/%3E%3Ccircle cx='378' cy='646' r='0.6' fill='%23b9a8ff' opacity='.5'/%3E%3Ccircle cx='514' cy='746' r='0.6' fill='%239ff0ff' opacity='.5'/%3E%3Ccircle cx='799' cy='498' r='1.1' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='101' cy='110' r='0.5' fill='%23cfe9ff' opacity='.7'/%3E%3Ccircle cx='492' cy='761' r='0.8' fill='%23b9a8ff' opacity='.9'/%3E%3Ccircle cx='1009' cy='304' r='1.1' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='262' cy='237' r='0.8' fill='%23cfe9ff' opacity='.7'/%3E%3Ccircle cx='438' cy='212' r='0.5' fill='%23cfe9ff' opacity='.7'/%3E%3Ccircle cx='846' cy='460' r='0.6' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='364' cy='292' r='0.6' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='745' cy='145' r='0.8' fill='%23b9a8ff' opacity='.5'/%3E%3Ccircle cx='75' cy='22' r='0.8' fill='%23b9a8ff' opacity='.7'/%3E%3Ccircle cx='72' cy='25' r='1.1' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='141' cy='752' r='0.6' fill='%23b9a8ff' opacity='.5'/%3E%3Ccircle cx='152' cy='81' r='0.8' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='269' cy='816' r='0.6' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='973' cy='83' r='0.8' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='1177' cy='18' r='1.1' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='29' cy='627' r='0.5' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='240' cy='267' r='0.8' fill='%23b9a8ff' opacity='.9'/%3E%3Ccircle cx='1193' cy='472' r='0.8' fill='%23ffffff' opacity='.35'/%3E%3Ccircle cx='1066' cy='772' r='1.1' fill='%23cfe9ff' opacity='.7'/%3E%3Ccircle cx='183' cy='496' r='0.5' fill='%239ff0ff' opacity='.35'/%3E%3Ccircle cx='1022' cy='802' r='1.1' fill='%23ffffff' opacity='.7'/%3E%3Ccircle cx='27' cy='380' r='0.6' fill='%239ff0ff' opacity='.5'/%3E%3Ccircle cx='1065' cy='177' r='0.6' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='498' cy='338' r='0.8' fill='%23b9a8ff' opacity='.5'/%3E%3Ccircle cx='886' cy='827' r='0.6' fill='%239ff0ff' opacity='.9'/%3E%3Ccircle cx='453' cy='601' r='0.6' fill='%239ff0ff' opacity='.5'/%3E%3Ccircle cx='279' cy='512' r='0.6' fill='%23cfe9ff' opacity='.35'/%3E%3Ccircle cx='570' cy='845' r='0.6' fill='%23cfe9ff' opacity='.9'/%3E%3Ccircle cx='969' cy='285' r='0.6' fill='%23ffffff' opacity='.9'/%3E%3Ccircle cx='1068' cy='509' r='0.6' fill='%23ffffff' opacity='.7'/%3E%3Ccircle cx='156' cy='852' r='0.5' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='579' cy='588' r='0.6' fill='%23b9a8ff' opacity='.35'/%3E%3Ccircle cx='282' cy='418' r='0.8' fill='%239ff0ff' opacity='.35'/%3E%3C/svg%3E"),
+      radial-gradient(64rem 36rem at 88% -12%, rgba(31, 91, 255, 0.34), transparent 65%),
+      radial-gradient(48rem 32rem at -8% 4%, rgba(34, 211, 238, 0.2), transparent 65%),
+      radial-gradient(56rem 34rem at 60% 116%, rgba(124, 58, 237, 0.32), transparent 65%);
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
     background-attachment: fixed;
-    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   }
 
   /* 深色细滚动条 */
@@ -54,60 +39,6 @@
 @layer components {
   .xx-hero {
     isolation: isolate;
-  }
-
-  .xx-hero-glow {
-    animation: xx-hero-glow 12s ease-in-out infinite alternate;
-  }
-
-  .xx-hero-orbit {
-    position: absolute;
-    z-index: -1;
-    width: min(42vw, 34rem);
-    aspect-ratio: 1;
-    border: 1px solid color-mix(in oklch, var(--primary) 16%, transparent);
-    border-radius: 50%;
-    pointer-events: none;
-    transform: rotate(-18deg) scaleY(0.34);
-    filter: blur(0.2px);
-  }
-
-  .xx-hero-orbit::after {
-    position: absolute;
-    inset: 8%;
-    border: 1px solid color-mix(in oklch, #0066ff 18%, transparent);
-    border-radius: inherit;
-    content: '';
-  }
-
-  .xx-hero-orbit-one {
-    top: 16%;
-    right: -7%;
-    animation: xx-orbit-drift 16s ease-in-out infinite;
-  }
-
-  .xx-hero-orbit-two {
-    bottom: 9%;
-    left: -15%;
-    opacity: 0.65;
-    transform: rotate(22deg) scaleY(0.28);
-    animation: xx-orbit-drift-reverse 20s ease-in-out infinite;
-  }
-
-  .xx-hero-scanline {
-    position: absolute;
-    z-index: -1;
-    inset-inline: 0;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--primary) 42%, transparent), transparent);
-    box-shadow: 0 0 18px color-mix(in oklch, var(--primary) 30%, transparent);
-    pointer-events: none;
-    animation: xx-scanline 8s linear infinite;
-  }
-
-  .xx-hero-terminal {
-    animation: xx-terminal-float 7s ease-in-out 1.2s infinite;
   }
 
   /* ── 通用 class ─────────────────────────────────────────────────────── */
@@ -143,32 +74,26 @@
   /* 渐变标题字（青 → 蓝 → 粉，带流光） */
   .xx-gradient-text {
     background: linear-gradient(
-      112deg,
-      #ffffff 6%,
-      var(--primary) 40%,
-      #a5f3fc 56%,
-      #ff4df6 96%
+      100deg,
+      #ffffff 0%,
+      #67e8f9 22%,
+      #7aa2ff 45%,
+      #c084fc 66%,
+      #ff8af9 82%,
+      #ffffff 100%
     );
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: xx-shine 7s linear infinite;
+    animation: xx-shine 9s linear infinite;
   }
 
   /* 主按钮：蓝青渐变 + 光晕 */
   .xx-btn-primary {
-    background: linear-gradient(135deg, #0066ff, #0088cc);
+    background: linear-gradient(120deg, var(--neon-blue), var(--neon-violet));
     color: #ffffff;
     border: 1px solid transparent;
-    box-shadow: 0 4px 24px rgba(0, 102, 255, 0.35);
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease;
-  }
-  .xx-btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 32px rgba(0, 102, 255, 0.5);
   }
 
   /* 胶囊徽标 + 脉冲点 */
@@ -227,10 +152,10 @@
     padding: 1rem 1.25rem;
   }
   .xx-kpi-value {
-    font-size: 1.75rem;
+    font-size: 2rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    background: linear-gradient(135deg, var(--primary), #0066ff);
+    background: linear-gradient(120deg, #ffffff 10%, #67e8f9 55%, #7aa2ff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -251,22 +176,74 @@
 
   /* 卡片：玻璃 + 深投影，悬停描边泛青 */
   html.dark [data-slot='card'] {
-    background: color-mix(in oklch, var(--card) 88%, transparent);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    box-shadow: 0 18px 50px rgba(2, 8, 18, 0.35);
+    background-color: color-mix(in oklch, var(--card) 82%, transparent);
+    box-shadow:
+      0 0 0 1px var(--border),
+      inset 0 1px 0 rgba(190, 215, 255, 0.09),
+      0 18px 50px rgba(0, 3, 14, 0.4);
   }
   html.dark [data-slot='card']:hover {
-    border-color: color-mix(in oklch, var(--primary) 32%, var(--border));
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 42%, transparent),
+      inset 0 1px 0 rgba(190, 215, 255, 0.14),
+      0 18px 50px rgba(0, 3, 14, 0.5),
+      0 0 34px -8px rgba(34, 211, 238, 0.28);
   }
 
-  /* 主按钮：蓝青渐变 + 光晕 */
-  html.dark [data-slot='button'][class*='bg-primary'] {
-    background-image: linear-gradient(135deg, #0066ff, #0ea5c4);
-    box-shadow: 0 4px 24px rgba(0, 102, 255, 0.28);
+  /* 光斑跟着鼠标走，坐标由 PointerSpotlight 写入 */
+  @media (hover: hover) and (pointer: fine) {
+    html.dark
+      :is(
+        [data-slot='card'],
+        .xx-card,
+        .xx-panel,
+        .xx-stat-tile,
+        .xx-plan-card,
+        .xx-kpi
+      ):hover {
+      background-image: radial-gradient(
+        22rem circle at var(--spot-x, 50%) var(--spot-y, 0%),
+        rgba(72, 160, 255, 0.17),
+        rgba(124, 58, 237, 0.07) 45%,
+        transparent 72%
+      );
+    }
   }
-  html.dark [data-slot='button'][class*='bg-primary']:hover {
-    filter: brightness(1.08);
+
+  /* 主按钮：电光蓝 → 紫，悬停时一道光扫过 */
+  html.dark [data-slot='button'].bg-primary {
+    --primary-foreground: #ffffff;
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 62%
+      ),
+      linear-gradient(120deg, var(--neon-blue), var(--neon-violet));
+    background-size:
+      260% 100%,
+      100% 100%;
+    background-position:
+      130% 0,
+      0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 0 0 1px rgba(122, 162, 255, 0.35),
+      0 6px 26px -6px rgba(62, 92, 255, 0.75);
+    transition:
+      background-position 0.6s ease,
+      box-shadow 0.2s ease,
+      transform 0.15s ease;
+  }
+  html.dark [data-slot='button'].bg-primary:hover {
+    background-position:
+      -60% 0,
+      0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 0 0 1px rgba(103, 232, 249, 0.6),
+      0 8px 34px -4px rgba(62, 92, 255, 0.95);
   }
 
   /* 输入类：半透明底 + 聚焦霓虹环 */
@@ -315,6 +292,75 @@
   html.dark [data-slot='sidebar'] [data-active] {
     box-shadow: inset 2px 0 0 var(--primary);
   }
+
+  /* 极光画布：没有 WebGL 时就停在这层渐变上 */
+  .xx-aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 30% at 28% 42%, rgba(34, 211, 238, 0.32), transparent),
+      radial-gradient(60% 34% at 76% 34%, rgba(124, 58, 237, 0.42), transparent),
+      var(--background);
+  }
+  .xx-aurora canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .xx-aurora canvas[data-ready] {
+    opacity: 1;
+  }
+
+  /* 公开内页：极光只在页首，向下融进夜空 */
+  .xx-aurora-banner {
+    inset-block-end: auto;
+    height: 34rem;
+    opacity: 0.62;
+    mask-image: linear-gradient(#000 35%, transparent);
+  }
+
+  /* 立体倾斜：角度由 Tilt 写入 */
+  .xx-tilt {
+    perspective: 1100px;
+  }
+  .xx-tilt-body {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 流光描边：一圈光沿着边框绕行 */
+  .xx-orbit-border {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--orbit-surface, #080e1c), var(--orbit-surface, #080e1c)) padding-box,
+      conic-gradient(
+          from var(--xx-angle),
+          rgba(126, 160, 255, 0.22) 0 52%,
+          var(--neon-cyan) 66%,
+          #6b8cff 76%,
+          var(--neon-magenta) 86%,
+          rgba(126, 160, 255, 0.22) 97%
+        )
+        border-box;
+    animation: xx-orbit-border 7s linear infinite;
+  }
+}
+
+@property --xx-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes xx-orbit-border {
+  to {
+    --xx-angle: 360deg;
+  }
 }
 
 @keyframes xx-pulse {
@@ -338,50 +384,16 @@
   }
 }
 
-@keyframes xx-hero-glow {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(0.98);
-    opacity: 0.6;
-  }
-  to {
-    transform: translate3d(3%, 2%, 0) scale(1.05);
-    opacity: 1;
-  }
-}
-
-@keyframes xx-orbit-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-18deg) scaleY(0.34); }
-  50% { transform: translate3d(-3%, 5%, 0) rotate(-8deg) scaleY(0.34); }
-}
-
-@keyframes xx-orbit-drift-reverse {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(22deg) scaleY(0.28); }
-  50% { transform: translate3d(4%, -4%, 0) rotate(32deg) scaleY(0.28); }
-}
-
-@keyframes xx-scanline {
-  from { transform: translateY(0); opacity: 0; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  to { transform: translateY(42rem); opacity: 0; }
-}
-
-@keyframes xx-terminal-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -8px, 0) rotate(0.35deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .xx-tilt-body {
+    transform: none;
+  }
+  .xx-orbit-border,
   .xx-gradient-text,
-  .xx-badge-dot,
-  .xx-hero-glow,
-  .xx-hero-orbit,
-  .xx-hero-scanline,
-  .xx-hero-terminal {
+  .xx-badge-dot {
     animation: none;
   }
-  .xx-hover:hover,
-  .xx-btn-primary:hover {
+  .xx-hover:hover {
     transform: none;
   }
 }
@@ -456,7 +468,7 @@ html.dark .xx-icon-gradient {
 
 /* 渐变状态码（错误页大数字） */
 .xx-status-code {
-  background: linear-gradient(135deg, var(--primary), #0066ff 62%, #ff4df6);
+  background: linear-gradient(135deg, #67e8f9, #6b8cff 50%, #ff4df6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -482,7 +494,7 @@ html.dark .xx-icon-gradient {
 .xx-progress-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--primary), #0066ff);
+  background: linear-gradient(90deg, var(--neon-cyan), #4f7dff, #a855f7);
   transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 html.dark .xx-progress-bar {
@@ -520,7 +532,7 @@ html.dark .xx-chip-active {
 }
 .xx-rank-top {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--primary), #0066ff);
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-violet));
   color: #ffffff;
 }
 html.dark .xx-rank-top {
@@ -567,23 +579,9 @@ html.dark .xx-chat-panel {
 
 /* 步骤序号：渐变圆点 */
 .xx-step-index {
-  background: linear-gradient(135deg, var(--primary), #0066ff);
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-violet));
   color: #ffffff;
   box-shadow: 0 6px 20px rgba(0, 102, 255, 0.28);
-}
-
-/* 主按钮叠加：Button 组件自带 bg-primary 工具类，需要更高优先级才能套上渐变 */
-[data-slot='button'].xx-btn-primary {
-  background-color: transparent;
-  background-image: linear-gradient(135deg, #0066ff, #0088cc);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 4px 24px rgba(0, 102, 255, 0.35);
-}
-[data-slot='button'].xx-btn-primary:hover {
-  background-image: linear-gradient(135deg, #1a78ff, #0ea5c4);
-  color: #ffffff;
-  box-shadow: 0 8px 32px rgba(0, 102, 255, 0.5);
 }
 
 /* 取消卡片外观：xx-card 内嵌到抽屉等容器时使用（须声明在 xx-card 之后） */
@@ -614,9 +612,6 @@ html.dark .xx-chat-panel {
     transition: none;
   }
   .xx-card:hover {
-    transform: none;
-  }
-  [data-slot='button'].xx-btn-primary:hover {
     transform: none;
   }
 }
@@ -701,7 +696,7 @@ html.dark .xx-nav-item[data-active]:hover {
   letter-spacing: -0.01em;
 }
 html.dark .xx-page-title {
-  background: linear-gradient(135deg, #ffffff 12%, var(--primary) 100%);
+  background: linear-gradient(100deg, #ffffff 20%, #9fdcff 70%, #a9b8ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -751,7 +746,7 @@ html.dark .xx-toolbar {
 /* 渐变读数：仅叠加渐变与等宽数字，不改字号（与既有字号工具类组合使用） */
 .xx-value-gradient {
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(135deg, var(--primary), #0066ff);
+  background: linear-gradient(120deg, #ffffff 15%, #67e8f9 60%, #7aa2ff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

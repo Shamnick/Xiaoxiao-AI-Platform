@@ -82,6 +82,14 @@ describe('首页宠物交互', () => {
     expect(frame).toBeUndefined()
   })
 
+  it('桌面宽度下自动巡航时沿页面底边、在左半边活动，不挡文字和右侧终端', () => {
+    render(<HomePets />)
+    const pet = screen.getByRole('button', { name: /🦀/ })
+    for (let count = 0; count < 200; count += 1) advanceFrame()
+    expect(Number.parseFloat(pet.style.top)).toBeGreaterThan(window.innerHeight - 150)
+    expect(Number.parseFloat(pet.style.left)).toBeLessThan(window.innerWidth / 2)
+  })
+
   it('选择机器人后气泡换成它自己的台词', () => {
     render(<HomePets />)
     const crab = screen.getByRole('button', { name: /🦀/ })
