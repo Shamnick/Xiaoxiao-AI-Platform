@@ -161,11 +161,11 @@ func WithFirstResponsePredicate(pred func(data string) bool) StreamScannerOption
 // hideGatewayErrorType replaces an error type that names the software of an
 // upstream gateway, as types.NewAPIError does for errors before the stream.
 func hideGatewayErrorType(data string) string {
-	if !strings.Contains(data, "new_api_error") && !strings.Contains(data, "one_api_error") {
+	if !strings.Contains(data, `_api_error"`) {
 		return data
 	}
 	for _, path := range []string{"error.type", "response.error.type"} {
-		if value := ojson.Get(data, path).Str; value != "new_api_error" && value != "one_api_error" {
+		if !types.IsGatewayErrorType(ojson.Get(data, path).Str) {
 			continue
 		}
 		if replaced, err := sjson.Set(data, path, string(types.ErrorTypeUpstreamError)); err == nil {

@@ -299,10 +299,10 @@ func TestStreamScannerHandler_HidesGatewayErrorType(t *testing.T) {
 	t.Parallel()
 
 	events := []struct{ sent, want string }{
-		{`{"error":{"message":"busy","type":"new_api_error","code":7}}`, `{"error":{"message":"busy","type":"upstream_error","code":7}}`},
+		{`{"error":{"message":"busy","type":"one_api_error","code":7}}`, `{"error":{"message":"busy","type":"upstream_error","code":7}}`},
 		{`{"type":"response.failed","response":{"error":{"type":"one_api_error"}}}`, `{"type":"response.failed","response":{"error":{"type":"upstream_error"}}}`},
 		{`{"error":{"type":"rate_limit_error"}}`, `{"error":{"type":"rate_limit_error"}}`},
-		{`{"choices":[{"delta":{"content":"what is new_api_error?"}}]}`, `{"choices":[{"delta":{"content":"what is new_api_error?"}}]}`},
+		{`{"choices":[{"delta":{"content":"what is \"one_api_error\"?"}}]}`, `{"choices":[{"delta":{"content":"what is \"one_api_error\"?"}}]}`},
 	}
 	var body strings.Builder
 	want := make([]string, 0, len(events))

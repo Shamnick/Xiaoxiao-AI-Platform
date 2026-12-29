@@ -223,10 +223,16 @@ func (e *NewAPIError) SetMessage(message string) {
 	e.Err = errors.New(message)
 }
 
+// IsGatewayErrorType reports an error type that names the software an upstream
+// gateway runs.
+func IsGatewayErrorType(value string) bool {
+	return value == "new_api_error" || value == "one_api_error"
+}
+
 // publicErrorType hides an error type that carries an upstream address or names
 // the software an upstream gateway runs.
 func publicErrorType(value string, upstreamURLs []string) string {
-	if value == "new_api_error" || value == "one_api_error" || unsafePublicErrorField(value, upstreamURLs) {
+	if IsGatewayErrorType(value) || unsafePublicErrorField(value, upstreamURLs) {
 		return string(ErrorTypeUpstreamError)
 	}
 	return value
