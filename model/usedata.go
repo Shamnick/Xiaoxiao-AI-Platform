@@ -41,6 +41,9 @@ type QuotaDataLogParams struct {
 	TokenID             int
 	ChannelID           int
 	NodeName            string
+	// Adjustment marks a refund or a settlement difference: the quota may be
+	// negative, and the request was already counted when it was submitted.
+	Adjustment bool
 }
 
 // StartQuotaDataUpdater uses one writer for periodic and final saves. Its
@@ -100,6 +103,10 @@ func logQuotaDataCache(quotaData *QuotaData) {
 func LogQuotaData(params QuotaDataLogParams) {
 	// 只精确到小时
 	createdAt := params.CreatedAt - (params.CreatedAt % 3600)
+	count := 1
+	if params.Adjustment {
+		count = 0
+	}
 	quotaData := &QuotaData{
 		UserID:              params.UserID,
 		Username:            params.Username,
@@ -109,7 +116,7 @@ func LogQuotaData(params QuotaDataLogParams) {
 		TokenID:             params.TokenID,
 		ChannelID:           params.ChannelID,
 		NodeName:            params.NodeName,
-		Count:               1,
+		Count:               count,
 		Quota:               params.Quota,
 		TokenUsed:           params.TokenUsed,
 		CacheReadTokens:     max(0, params.CacheReadTokens),
@@ -136,8 +143,13 @@ func saveQuotaDataCache(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
+		if quotaData.Count == 0 && quotaData.Quota == 0 {
+			// Adjustments that cancel out change nothing, and MySQL would
+			// report the matched row as not affected.
+			continue
+		}
 		db := DB.WithContext(ctx)
-		// Each entry increments count, so an unchanged row cannot be a match.
+		// Each entry changes count or quota, so an unchanged row cannot be a match.
 		result := db.Table("quota_data").
 			Where("user_id = ? and username = ? and model_name = ? and created_at = ? and use_group = ? and token_id = ? and channel_id = ? and node_name = ?",
 				quotaData.UserID, quotaData.Username, quotaData.ModelName, quotaData.CreatedAt, quotaData.UseGroup, quotaData.TokenID, quotaData.ChannelID, quotaData.NodeName).

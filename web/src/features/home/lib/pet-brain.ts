@@ -19,10 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import type { SortOption } from '@/features/pricing/constants'
 import { sortModels } from '@/features/pricing/lib/filters'
 import type { ModelOrder, PricingModel } from '@/features/pricing/types'
+import { getModelKind, type ModelKind } from '@/lib/model-kind'
 
 import type { PetKind } from '../hooks/use-pet-motion'
-
-export type ModelKind = 'image' | 'video' | 'audio' | 'embedding' | 'chat'
 
 /** What the pets can answer by themselves, without asking a model. */
 export type PetAnswer =
@@ -34,16 +33,6 @@ type ModelCatalog = { models: PricingModel[]; order?: ModelOrder }
 /** Longer texts are real requests, even when they mention a known topic. */
 const MAX_KNOWN_QUESTION_LENGTH = 60
 
-// Checked in this order: "pixverse-v6-720p-audio" makes videos, for example.
-const KIND_BY_NAME: [ModelKind, RegExp][] = [
-  ['embedding', /embedding|rerank|moderation/i],
-  [
-    'video',
-    /video|seedance|kling|happywan|pixverse|omni_|sora|veo|hailuo|vidu|minimax-h\d/i,
-  ],
-  ['image', /image|seedream|banana|flux|dall-?e|midjourney|imagen/i],
-  ['audio', /audio|eleven|scribe|speech|tts|whisper|lyria|suno|realtime/i],
-]
 const KIND_BY_QUESTION: [ModelKind, RegExp][] = [
   ['video', /视频|影片|視頻|video/i],
   ['image', /图片|图像|画图|绘图|生图|圖片|圖像|image|picture|drawing/i],
@@ -73,10 +62,6 @@ const GREETS =
 
 function compact(text: string): string {
   return text.toLowerCase().replaceAll(/[\s._-]+/g, '')
-}
-
-export function getModelKind(name: string): ModelKind {
-  return KIND_BY_NAME.find(([, pattern]) => pattern.test(name))?.[0] ?? 'chat'
 }
 
 /** "claude-opus-5" and "claude" are the claude family. */

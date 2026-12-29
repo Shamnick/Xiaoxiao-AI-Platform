@@ -332,3 +332,51 @@ func TestDefaultVendorMappingRecognizesModelNames(t *testing.T) {
 		}
 	}
 }
+
+const mediaPluginSource = `
+export const meta = {apiVersion: 1, key: "%KEY%", name: "Media", version: "1.0.0", author: {name: "Test"},
+  models: ["some-video", "some-image"], fetchMode: "per_task",
+  protocols: [{name: "openai_video", models: ["some-video"]}, {name: "openai_image", models: ["some-image"]}]};
+export const protocols = {
+  openai_video: {decodeRequest() { return {}; }, render() { return {}; }},
+  openai_image: {decodeRequest() { return {}; }, render() { return {}; }}
+};
+export function listArtifacts() { return []; }
+export function buildContentRequest(ctx) { return {url: ctx.baseUrl + "/content"}; }
+export function buildSubmitRequest(ctx) { return {url: ctx.baseUrl + "/submit"}; }
+export function parseSubmitResponse() { return {taskId: "id"}; }
+export function buildQueryRequest(ctx) { return {url: ctx.baseUrl + "/query"}; }
+export function parseTaskResult() { return {status: "SUCCESS"}; }
+`
+
+// A channel that extends a chat gateway with a media plugin serves the plugin's
+// models on the protocols the plugin claims, not on the chat endpoints.
+func TestPricingShowsTheEndpointEachMediaModelAnswers(t *testing.T) {
+	resetPricingEndpointTestTables(t)
+	registerModelTestPlugin(t, mediaPluginSource, "pricing-media")
+	bound := `{"task_extend_plugin_keys":["pricing-media"]}`
+	require.NoError(t, DB.Create(&Channel{Id: 971001, Type: constant.ChannelTypeNewAPI, Key: "k", Status: common.ChannelStatusEnabled, Name: "bound", Setting: &bound}).Error)
+	insertPricingEndpointChannel(t, 971002, constant.ChannelTypeNewAPI, dto.ChannelOtherSettings{})
+	for _, name := range []string{"some-video", "some-image", "eleven_v3", "scribe_v2", "text-embedding-3-large", "gpt-4o"} {
+		insertPricingEndpointAbility(t, 971001, name)
+	}
+
+	byModel := pricingEndpointTypesByModel(t)
+	for name, want := range map[string]constant.EndpointType{
+		"some-video":             constant.EndpointTypeOpenAIVideo,
+		"some-image":             constant.EndpointTypeImageGeneration,
+		"eleven_v3":              constant.EndpointTypeAudioSpeech,
+		"scribe_v2":              constant.EndpointTypeAudioTranscription,
+		"text-embedding-3-large": constant.EndpointTypeEmbeddings,
+	} {
+		assert.Equal(t, []constant.EndpointType{want}, byModel[name], name)
+		assert.Contains(t, GetSupportedEndpointMap(), string(want), "%s needs a path to show", name)
+	}
+	chat := common.GetEndpointTypesByChannelType(constant.ChannelTypeNewAPI, "gpt-4o")
+	assert.Equal(t, chat, byModel["gpt-4o"])
+
+	// A channel that does not bind the plugin keeps what its own type serves.
+	insertPricingEndpointAbility(t, 971002, "some-video")
+	InvalidatePricingCache()
+	assert.Equal(t, append([]constant.EndpointType{constant.EndpointTypeOpenAIVideo}, chat...), pricingEndpointTypesByModel(t)["some-video"])
+}

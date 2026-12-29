@@ -36,6 +36,7 @@ import { OverviewDashboard } from '../overview-dashboard'
 const storageKey = 'dashboard_overview_setup_guide_expanded'
 let client: QueryClient
 let keyLookupError: Error | null
+let userModels: string[]
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -52,6 +53,7 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false } },
   })
   keyLookupError = null
+  userModels = ['gpt-4o-mini']
   vi.spyOn(api, 'get').mockImplementation(async (url) => {
     switch (url) {
       case '/api/token/?p=1&size=10':
@@ -76,7 +78,7 @@ beforeEach(() => {
           },
         }
       case '/api/user/models':
-        return { data: { success: true, data: ['gpt-4o-mini'] } }
+        return { data: { success: true, data: userModels } }
       case '/api/data/self':
         return { data: { success: true, data: [] } }
       default:
@@ -240,5 +242,21 @@ describe('overview setup guide', () => {
     expect(
       screen.queryByRole('button', { name: 'Setup guide' })
     ).not.toBeInTheDocument()
+  })
+
+  it('shows the example request with a model that can chat', async () => {
+    userModels = ['MiniMax-H3', 'gpt-image-2', 'gpt-5']
+    useAuthStore.getState().auth.setUser({
+      id: 1,
+      username: 'new-user',
+      role: 1,
+      quota: 0,
+      used_quota: 0,
+      request_count: 0,
+    })
+    const { container } = await renderOverview()
+
+    await waitFor(() => expect(container).toHaveTextContent('"model":"gpt-5"'))
+    expect(container).not.toHaveTextContent('MiniMax-H3')
   })
 })
