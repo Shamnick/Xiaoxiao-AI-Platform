@@ -1,6 +1,34 @@
 {
   "indexVersion": 1,
   "name": "Xiaoxiao AI Platform",
-  "plugins": [],
+  "plugins": [
+    {
+      "key": "duoyuan",
+      "name": "多元 AI",
+      "author": {
+        "login": "Shamnick"
+      },
+      "description": {
+        "en": "Image and video models of many vendors through Duoyuan AI",
+        "zh": "通过多元 AI 使用多家厂商的图片与视频模型"
+      },
+      "task": true,
+      "protocols": [
+        "openai_video",
+        "openai_image"
+      ],
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "market/duoyuan/plugin.js",
+          "sha256": "25d4ca5cdaab144491ec601e6c5e0d62f93f0b63bb8b8d71333fe75a8ca9beed",
+          "minApiVersion": 1,
+          "kind": "task",
+          "baseUrl": "https://zx1.deepwl.net"
+        }
+      ]
+    }
+  ],
   "revoked": []
 }

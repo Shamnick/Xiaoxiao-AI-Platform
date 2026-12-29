@@ -105,8 +105,12 @@ func channelMatchesFilter(ch *Channel, modelName string, filter dto.ChannelFilte
 		config := ch.GetOtherSettings().AdvancedCustom
 		return config != nil && config.SupportsPathForModel(filter.RequestPath, modelName)
 	case dto.FilterTaskPluginIdentity:
-		if modelName == CustomSeedanceModel && filter.RequestPath == "/v1/videos" {
-			return ch.ServesCustomSora(filter.RequestPath, modelName) && filter.TaskPluginKey == "sora"
+		// The sora plugin does not declare this model: only an Advanced Custom
+		// route or a channel bound to a plugin that does declare it serves it.
+		if modelName == CustomSeedanceModel && filter.RequestPath == "/v1/videos" &&
+			ch.Type != constant.ChannelTypeTaskPlugin && ch.Type != constant.ChannelTypeNewAPI {
+			return ch.ServesCustomSora(filter.RequestPath, modelName) &&
+				(filter.TaskPluginKey == "sora" || slices.Contains(filter.TaskPluginKeys, "sora"))
 		}
 		if filter.TaskPluginKey == "" {
 			return ch.Type != constant.ChannelTypeTaskPlugin || providerChannelServes(ch, filter.RequestPath, modelName)

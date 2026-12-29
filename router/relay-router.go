@@ -72,6 +72,11 @@ func SetRelayRouter(router *gin.Engine) {
 		media := playgroundRouter.Group("", middleware.PlaygroundMediaContext(), middleware.ModelRequestRateLimit(), controller.ValidatePlaygroundMedia)
 		media.POST("/images/generations", middleware.RouteTaskPluginEndpoint(), middleware.PrepareTaskPluginEndpoint(), middleware.Distribute(), relayImageGeneration)
 		media.POST("/videos", middleware.RouteTaskPluginEndpoint(), middleware.PrepareTaskPluginEndpoint(), middleware.Distribute(), relayVideoGeneration)
+		audio := playgroundRouter.Group("/audio", middleware.PlaygroundMediaContext(), middleware.ModelRequestRateLimit(), controller.ValidatePlaygroundAudio, middleware.Distribute())
+		relayAudio := func(c *gin.Context) { controller.Relay(c, types.RelayFormatOpenAIAudio) }
+		audio.POST("/speech", relayAudio)
+		audio.POST("/transcriptions", relayAudio)
+		playgroundRouter.POST("/media/uploads", middleware.StudioUploadRateLimit(), controller.PlaygroundMediaUpload)
 	}
 	relayV1Router := router.Group("/v1")
 	relayV1Router.Use(middleware.RouteTag("relay"))

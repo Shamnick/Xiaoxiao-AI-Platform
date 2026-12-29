@@ -616,7 +616,9 @@ func lookupTaskPluginEndpoint(generation *pluginruntime.RoutingGeneration, metho
 	}
 	candidates := generation.LookupEndpointCandidates(method, path, lookupModel)
 	if method == http.MethodPost && path == "/v1/videos" && modelName == model.CustomSeedanceModel {
-		candidates = nil
+		// Advanced Custom channels serve this model through the sora plugin,
+		// next to the plugins that declare it.
+		candidates = slices.Clone(candidates)
 		for _, binding := range generation.LookupEndpointCandidates(method, path, "sora-2") {
 			if binding.Plugin.Meta.Key == "sora" {
 				candidates = append(candidates, binding)

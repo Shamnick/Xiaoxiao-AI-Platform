@@ -13,6 +13,7 @@ import (
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/dto"
+	"github.com/Shamnick/Xiaoxiao-AI-Platform/logger"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/model"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/pkg/jsplugin"
 	relaydto "github.com/Shamnick/Xiaoxiao-AI-Platform/relaykit/dto"
@@ -37,7 +38,7 @@ func PlaygroundMediaModels(c *gin.Context) {
 		c.JSON(200, gin.H{"data": result})
 		return
 	}
-	names := map[string][]string{"image": {}, "video": {}}
+	names := map[string][]string{"image": {}, "video": {}, "audio": {}}
 	for medium, items := range result {
 		for _, item := range items {
 			names[medium] = append(names[medium], item.Name)
@@ -62,9 +63,12 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 	if err := query.Scan(&rows).Error; err != nil {
 		return nil, err
 	}
-	result := map[string][]playgroundMediaModel{"image": {}, "video": {}}
+	result := map[string][]playgroundMediaModel{"image": {}, "video": {}, "audio": {}}
 	generation := jsplugin.DefaultRegistry.Generation()
 	for _, row := range rows {
+		if item, ok := playgroundAudioModel(&row.Channel, row.Model); ok {
+			result["audio"] = append(result["audio"], item)
+		}
 		for medium, path := range map[string]string{"image": "/v1/images/generations", "video": "/v1/videos"} {
 			if row.Model != "" && playgroundChannelServes(&row.Channel, row.Model, path, generation) {
 				item := playgroundMediaModel{Name: row.Model}
@@ -110,7 +114,21 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 				if row.Type != constant.ChannelTypeAdvancedCustom {
 					item.AllowCustomParams = item.AllowCustomParams || len(item.Parameters) == 0 || (medium == "image" && len(item.Parameters) == 1 && item.Parameters[0].Name == "n")
 				}
-				if mappedModel != "" && pluginKey != "" {
+				var controls *jsplugin.MediaControls
+				if plugin, ok := generation.Get(pluginKey); ok && pluginKey != "" {
+					var controlsErr error
+					if controls, controlsErr = plugin.CallMediaControls(c.Request.Context(), medium, lookupModel); controlsErr != nil {
+						logger.LogWarn(c, fmt.Sprintf("studio controls of model %s: %v", lookupModel, controlsErr))
+					}
+				}
+				if controls != nil {
+					item.Parameters = make([]playgroundMediaParameter, 0, len(controls.Parameters))
+					for _, parameter := range controls.Parameters {
+						item.Parameters = append(item.Parameters, playgroundMediaParameter{Name: parameter.Name, Type: parameter.Type,
+							Minimum: parameter.Minimum, Maximum: parameter.Maximum, Values: parameter.Values, Default: parameter.Default})
+					}
+					item.Modes, item.Upload, item.AllowCustomParams = controls.Modes, controls.Upload, false
+				} else if mappedModel != "" && pluginKey != "" {
 					item.Provider = ""
 					item.Protocol = ""
 					item.Parameters = nil
@@ -166,6 +184,9 @@ func playgroundCatalog(c *gin.Context, group, filter string) (map[string][]playg
 			if !reflect.DeepEqual(unique[last].Reference, item.Reference) {
 				unique[last].Reference = nil
 			}
+			if !reflect.DeepEqual(unique[last].Modes, item.Modes) || unique[last].Provider == "" {
+				unique[last].Modes, unique[last].Upload = nil, false
+			}
 			if unique[last].Provider == "" {
 				unique[last].Parameters = nil
 				unique[last].Reference = nil
@@ -183,6 +204,12 @@ type playgroundMediaModel struct {
 	AllowCustomParams bool                       `json:"allow_custom_params,omitempty"`
 	Parameters        []playgroundMediaParameter `json:"parameters,omitempty"`
 	Reference         *playgroundMediaReference  `json:"reference,omitempty"`
+	// Modes are the ways to start a generation, declared by the plugin.
+	Modes []jsplugin.MediaMode `json:"modes,omitempty"`
+	// Upload says references must be links and local files can be stored first.
+	Upload bool `json:"upload,omitempty"`
+	// Task tells speech synthesis from transcription on audio models.
+	Task string `json:"task,omitempty"`
 }
 
 func playgroundPluginClaimsMediaProtocol(plugin *jsplugin.LoadedPlugin, medium, modelName string) bool {
@@ -212,6 +239,9 @@ type playgroundMediaParameter struct {
 	Values  []string `json:"values,omitempty"`
 	Default any      `json:"default,omitempty"`
 	Label   string   `json:"label,omitempty"`
+	// Labels name values that do not read well themselves, such as voice IDs.
+	Labels      map[string]string `json:"labels,omitempty"`
+	AllowCustom bool              `json:"allow_custom,omitempty"`
 }
 
 type playgroundMediaReference struct {
@@ -345,6 +375,8 @@ type playgroundCapability struct {
 	reference  *playgroundMediaReference
 }
 
+var videoRatios = []string{"16:9", "9:16", "1:1", "4:3", "3:4", "21:9"}
+
 // The video capabilities below repeat the limits each task plugin applies
 // (plugins/tasks/<provider>/plugin.js), so the studio never offers a value the
 // plugin refuses.
@@ -364,10 +396,11 @@ func doubaoVideoCapability(name string) *playgroundCapability {
 	} else if strings.Contains(name, "seedance-2-0") {
 		resolutions = []string{"480p", "720p", "1080p", "4k"}
 	}
-	return &playgroundCapability{
-		parameters: []playgroundMediaParameter{secondsRange(1, maxSeconds), choice("resolution", resolutions...)},
-		reference:  reference,
+	parameters := []playgroundMediaParameter{secondsRange(1, maxSeconds), choice("resolution", resolutions...), choice("ratio", videoRatios...)}
+	if strings.Contains(name, "seedance-1-5") || strings.Contains(name, "seedance-2") {
+		parameters = append(parameters, playgroundMediaParameter{Name: "generate_audio", Type: "boolean", Default: true})
 	}
+	return &playgroundCapability{parameters: parameters, reference: reference}
 }
 
 func alibabaVideoCapability(name string) *playgroundCapability {
@@ -402,6 +435,14 @@ func alibabaVideoCapability(name string) *playgroundCapability {
 		reference = nil
 	}
 	parameters := []playgroundMediaParameter{seconds, choice("resolution", resolutions...)}
+	switch {
+	case strings.HasPrefix(name, "wan3"), name == "happywan":
+		parameters = append(parameters, choice("ratio", append(slices.Clone(videoRatios), "adaptive")...))
+	case strings.HasPrefix(name, "wan2.7-t2v"):
+		parameters = append(parameters, choice("ratio", videoRatios[:5]...))
+	case strings.Contains(name, "t2v"):
+		parameters = append(parameters, choice("ratio", videoRatios[:3]...))
+	}
 	if name == "wan2.2-s2v" { // The output is as long as the audio track.
 		parameters = []playgroundMediaParameter{choice("resolution", "480P", "720P")}
 	}
@@ -413,9 +454,9 @@ func hailuoVideoCapability(name string) []playgroundMediaParameter {
 	resolution := []string{"720P"}
 	switch name {
 	case "MiniMax-H3":
-		return []playgroundMediaParameter{{Name: "duration", Type: "integer", Minimum: 4, Maximum: 15}, choice("resolution", "768P", "2K")}
+		return []playgroundMediaParameter{{Name: "duration", Type: "integer", Minimum: 4, Maximum: 15}, choice("resolution", "768P", "2K"), choice("ratio", videoRatios...)}
 	case "MiniMax-H3-Max":
-		return []playgroundMediaParameter{{Name: "duration", Type: "integer", Minimum: 5, Maximum: 15}, choice("resolution", "480P", "768P")}
+		return []playgroundMediaParameter{{Name: "duration", Type: "integer", Minimum: 5, Maximum: 15}, choice("resolution", "480P", "768P"), choice("ratio", videoRatios...)}
 	case "MiniMax-Hailuo-2.3", "MiniMax-Hailuo-2.3-Fast":
 		seconds, resolution = []string{"6", "10"}, []string{"768P", "1080P"}
 	case "MiniMax-Hailuo-02":
@@ -543,6 +584,36 @@ func ValidatePlaygroundMedia(c *gin.Context) {
 			delete(body, "duration")
 		}
 	}
+	if len(selected.Modes) > 0 {
+		// A value is fine when any mode offers it; the plugin's decoder then
+		// checks the combination this request really uses.
+		offered := make(map[string]bool)
+		accepted := make(map[string]bool)
+		groups := [][]jsplugin.MediaParameter{{}}
+		for _, p := range selected.Parameters {
+			groups[0] = append(groups[0], jsplugin.MediaParameter{Name: p.Name, Type: p.Type, Minimum: p.Minimum, Maximum: p.Maximum, Values: p.Values})
+		}
+		for _, mode := range selected.Modes {
+			groups = append(groups, mode.Parameters)
+		}
+		for _, group := range groups {
+			for _, p := range group {
+				if value, exists := body[p.Name]; exists {
+					offered[p.Name] = true
+					accepted[p.Name] = accepted[p.Name] || p.Accepts(value)
+				}
+			}
+		}
+		delete(body, "video_mode")
+		for field := range body {
+			if !offered[field] || !accepted[field] {
+				videoProxyError(c, 400, "invalid_request", fmt.Sprintf("Unsupported value or parameter: %s", field))
+				c.Abort()
+				return
+			}
+		}
+		return
+	}
 	for _, p := range selected.Parameters {
 		value, exists := body[p.Name]
 		if !exists {
@@ -622,7 +693,7 @@ func playgroundImageCapability(channel int, name, plugin string) ([]playgroundMe
 }
 
 func playgroundChannelServes(ch *model.Channel, name, path string, generation *jsplugin.RoutingGeneration) bool {
-	if name == model.CustomSeedanceModel {
+	if name == model.CustomSeedanceModel && ch.Type == constant.ChannelTypeAdvancedCustom {
 		if generation == nil || !ch.ServesCustomSora(path, name) {
 			return false
 		}

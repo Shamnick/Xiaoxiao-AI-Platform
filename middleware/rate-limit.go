@@ -229,6 +229,12 @@ func UploadRateLimit() func(c *gin.Context) {
 	return rateLimitFactory(common.UploadRateLimitNum, common.UploadRateLimitDuration, "UP")
 }
 
+// StudioUploadRateLimit bounds how many reference files one user stores at the
+// upstream: a few generations a minute with several references each.
+func StudioUploadRateLimit() func(c *gin.Context) {
+	return userRateLimitFactory(60, 60, "SU")
+}
+
 // userRateLimitFactory creates a rate limiter keyed by authenticated user ID
 // instead of client IP, making it resistant to proxy rotation attacks.
 // Must be used AFTER authentication middleware (UserAuth).

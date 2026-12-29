@@ -42,7 +42,10 @@ type (
 	LoginContext           = pluginkit.LoginContext
 	LoginField             = pluginkit.LoginField
 	LoginStep              = pluginkit.LoginStep
+	MediaControls          = pluginkit.MediaControls
 	MediaInfo              = pluginkit.MediaInfo
+	MediaMode              = pluginkit.MediaMode
+	MediaParameter         = pluginkit.MediaParameter
 	MediaReader            = pluginkit.MediaReader
 	MediaSource            = pluginkit.MediaSource
 	MediaText              = pluginkit.MediaText

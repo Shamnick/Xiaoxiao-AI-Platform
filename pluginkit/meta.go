@@ -662,6 +662,21 @@ func CompilePlugin(source string, options Options) (*LoadedPlugin, error) {
 	if artifactHooks["listArtifacts"] != artifactHooks["buildContentRequest"] {
 		return nil, fmt.Errorf("plugin %s must export listArtifacts and buildContentRequest together", meta.Key)
 	}
+	for _, hook := range []string{"mediaControls", "buildUploadRequest", "parseUploadResponse"} {
+		if !engine.HasExport(hook) {
+			continue
+		}
+		callable, callableErr := engine.HasCallablePath(context.Background(), hook)
+		if callableErr != nil {
+			return nil, callableErr
+		}
+		if !callable {
+			return nil, fmt.Errorf("plugin %s export %q is not a function", meta.Key, hook)
+		}
+	}
+	if engine.HasExport("buildUploadRequest") != engine.HasExport("parseUploadResponse") {
+		return nil, fmt.Errorf("plugin %s must export buildUploadRequest and parseUploadResponse together", meta.Key)
+	}
 	for _, route := range meta.Routes {
 		for kind, member := range map[string]string{"decode": route.Decode, "build": route.Build, "render": route.Render} {
 			if member == "" {

@@ -192,6 +192,29 @@ export declare function parseBatchResult(ctx: BatchQueryContext, body: unknown, 
 export declare function extractUsage(ctx: DriverContext & {usagePurpose?: "facts" | "billing_ratios"}): Readonly<Record<string, string | number | boolean>> | null;
 export declare function extractUsageOnSubmit(ctx: DriverContext, taskData: unknown): Readonly<Record<string, string | number | boolean>> | null;
 export declare function extractUsageOnComplete(task: TaskQueryContext, result: NormalizedTaskResult, data: unknown): Readonly<Record<string, string | number | boolean>> | null;
+/** One request field a media model takes. Without a default the field may be left out. */
+export interface MediaParameter {
+  name: string;
+  type: "enum" | "integer" | "boolean";
+  values?: readonly string[];
+  minimum?: number;
+  maximum?: number;
+  default?: string | number | boolean;
+}
+/** One way to start a generation; parameters replace those of the same name and omit removes them. */
+export interface MediaMode {
+  name: "text" | "first_frame" | "first_last_frame" | "reference_images" | "reference_video" | "edit_video";
+  min_images?: number;
+  max_images?: number;
+  max_video_seconds?: number;
+  parameters?: readonly MediaParameter[];
+  omit?: readonly string[];
+}
+/** Optional: what the web studio offers for one model. Return null for a model the plugin does not describe. */
+export declare function mediaControls(ctx: {medium: "image" | "video"; model: string}): {parameters: readonly MediaParameter[]; modes: readonly MediaMode[]; upload?: boolean} | null;
+/** Optional pair: store a local reference file at the upstream and return its link. */
+export declare function buildUploadRequest(ctx: DriverContext & {filename: string; mimeType: string; size: number}): RequestDescriptor;
+export declare function parseUploadResponse(ctx: DriverContext & {filename: string; mimeType: string; size: number}, resp: HookHTTPResponse): {method: "PUT" | "POST"; uploadUrl: string; headers?: Readonly<Record<string, string>>; url: string};
 export declare function listArtifacts(task: {taskId: string; status: string; action: string; data: unknown; producerVersion: string}): readonly TaskArtifact[];
 export declare function buildContentRequest(ctx: DriverContext & {artifactKey: string; data: unknown; state?: unknown; upstreamTaskId: string; clientRequest: {method: "GET" | "HEAD"; headers: Readonly<Record<string, string>>}}): RequestDescriptor;
 /** The channel's credential: credential is the wrapper's data, apiKey a static key line; the other one is null or empty. config is the channel config with its defaults; token is the exchangeKey token of a static key line, absent without one. */

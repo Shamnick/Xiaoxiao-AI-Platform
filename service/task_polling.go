@@ -609,6 +609,15 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 		taskResult.Url = t.GetResultURL()
 		taskResult.Progress = t.Progress
 		taskResult.Reason = t.FailReason
+		// A plugin written for such a gateway also reads the vendor's own usage
+		// from the reply, which the task has to be settled on.
+		if parsed, parseErr := adaptor.ParseTaskResult(task, resp, responseBody); parseErr == nil && parsed.Status == taskResult.Status {
+			taskResult.UsageFacts, taskResult.PluginState = parsed.UsageFacts, parsed.PluginState
+			taskResult.CompletionTokens, taskResult.TotalTokens = parsed.CompletionTokens, parsed.TotalTokens
+			if taskResult.Url == "" {
+				taskResult.Url = parsed.Url
+			}
+		}
 		task.Data = t.Data
 	} else if taskResult, err = adaptor.ParseTaskResult(task, resp, responseBody); err != nil {
 		return recordPollFailure(ctx, adaptor, task, snap.Status, pollClassHookError, resp.StatusCode, err.Error())
