@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/constant"
@@ -61,12 +60,15 @@ func TestPricingCarriesTaskUsageSchemaAndRefreshesWithPluginGeneration(t *testin
 }`)
 	_, err = jsplugin.DefaultRegistry.Register(updatedSource, jsplugin.Options{})
 	require.NoError(t, err)
-	lastGetPricingTime = time.Now().Add(-2 * time.Minute)
 
+	// The cached prices are seconds old, as when plugins load during startup.
 	refreshedPricing := pricingByModel(GetPricing())
 	require.Len(t, refreshedPricing["pricing-usage-model"].BillingUsageSchema, 2)
 	assert.Equal(t, "Measured duration.", refreshedPricing["pricing-usage-model"].BillingUsageSchema["seconds"].Description["en"])
 	assert.Equal(t, "count", refreshedPricing["pricing-usage-model"].BillingUsageSchema["clips"].Unit)
+
+	require.NoError(t, jsplugin.DefaultRegistry.Unregister(pluginKey))
+	assert.Nil(t, pricingByModel(GetPricing())["pricing-usage-model"].BillingUsageSchema)
 }
 
 func TestPricingAliasCarriesPluginUsageSchemaAndTailExpr(t *testing.T) {

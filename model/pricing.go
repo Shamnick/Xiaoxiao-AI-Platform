@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Shamnick/Xiaoxiao-AI-Platform/common"
@@ -76,6 +77,8 @@ var (
 	supportedEndpointMap map[string]common.EndpointInfo
 	lastGetPricingTime   time.Time
 	updatePricingLock    sync.Mutex
+	// pricingPluginGeneration is the plugin generation the cached prices show.
+	pricingPluginGeneration atomic.Uint64
 
 	// 缓存映射：模型名 -> 启用分组 / 计费类型
 	modelEnableGroups     = make(map[string][]string)
@@ -88,12 +91,21 @@ var (
 	modelSupportEndpointsLock = sync.RWMutex{}
 )
 
+// pricingCacheStale reports whether the cached prices are too old or were
+// computed with other plugins than the ones loaded now. Plugin prices and usage
+// schemas come from the loaded plugins, so a price computed before a plugin
+// loaded would show the default ratio.
+func pricingCacheStale() bool {
+	return time.Since(lastGetPricingTime) > time.Minute || len(pricingMap) == 0 ||
+		pricingPluginGeneration.Load() != jsplugin.DefaultRegistry.Generation().Number
+}
+
 func GetPricing() []Pricing {
-	if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
+	if pricingCacheStale() {
 		updatePricingLock.Lock()
 		defer updatePricingLock.Unlock()
 		// Double check after acquiring the lock
-		if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
+		if pricingCacheStale() {
 			modelSupportEndpointsLock.Lock()
 			defer modelSupportEndpointsLock.Unlock()
 			updatePricing()
@@ -113,7 +125,7 @@ func InvalidatePricingCache() {
 
 // GetVendors 返回当前定价接口使用到的供应商信息
 func GetVendors() []PricingVendor {
-	if time.Since(lastGetPricingTime) > time.Minute*1 || len(pricingMap) == 0 {
+	if pricingCacheStale() {
 		// 保证先刷新一次
 		GetPricing()
 	}
@@ -565,6 +577,7 @@ func updatePricing() {
 	}
 	modelEnableGroupsLock.Unlock()
 
+	pricingPluginGeneration.Store(pluginGeneration.Number)
 	lastGetPricingTime = time.Now()
 }
 
